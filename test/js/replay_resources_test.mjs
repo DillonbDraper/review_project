@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createReplayResources,parseReplayFile} from '../../assets/js/replay_native.mjs';
+import {createReplayResources,createReplayPlayer,parseReplayFile} from '../../assets/js/replay_native.mjs';
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {resolve,promise};};
 function setup(){
  const workers=[],inputs=[],events=[],renderers=[],listeners=new Map();
@@ -57,4 +57,16 @@ test('pagehide releases parsed local data even if the document enters the back-f
  t.listeners.get('pagehide')();
  assert.equal(t.renderers[0].destroyed,true);
  await assert.rejects(t.resources.scene(source),/released/);
+});
+
+test('native replay caches paused presentation while the supplied Elixir callback owns frame conversion',async()=>{
+ let clock=0,tick,calls=0,destroyed=0;const rendered=[],scene={dataset:{},remove(){}};
+ const entry={scene,renderer:{frame:value=>rendered.push(value),destroy(){destroyed++;}},replay:{frames:Array(120)}};
+ const env={performance:{now:()=>clock},requestAnimationFrame:callback=>{tick=callback;return 1;},cancelAnimationFrame(){},ReviewReplayResources:{scene:async()=>entry}};
+ const player=await createReplayPlayer({replaceChildren(){}},{delivery:'local'},'replay',{env,frameAt:(at,duration)=>{calls++;assert.equal(duration,2);return at<1?17:42;}});
+ tick();tick();assert.equal(calls,1);assert.deepEqual(rendered,[17]);
+ player.seekTo(1.2);tick();assert.deepEqual(rendered,[17,42]);assert.equal(calls,2);
+ player.playVideo();clock=100;tick();assert.equal(calls,3);assert.deepEqual(rendered,[17,42]);
+ player.pauseVideo();tick();assert.equal(calls,3);
+ player.destroy();tick();assert.equal(destroyed,1);assert.equal(entry.renderer,null);
 });

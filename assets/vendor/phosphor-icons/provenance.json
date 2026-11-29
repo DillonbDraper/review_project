@@ -1,0 +1,52 @@
+{
+  "repository": "https://github.com/phosphor-icons/core",
+  "revision": "2b75f3ad12b420c9504ef05df8d2564a28f8500e",
+  "weight": "regular",
+  "assets": [
+    {
+      "file": "pencil-line.svg",
+      "upstreamPath": "assets/regular/pencil-line.svg",
+      "sha256": "a397be7c6a6428a897244d55bc9693c0ceaa880056057f9b372768e866bd7c37"
+    },
+    {
+      "file": "highlighter.svg",
+      "upstreamPath": "assets/regular/highlighter.svg",
+      "sha256": "a845539f79ae5c696b46f9a1142fb9180e46bd2098c0912f3b90a4365be9c730"
+    },
+    {
+      "file": "arrow-down.svg",
+      "upstreamPath": "assets/regular/arrow-down.svg",
+      "sha256": "cc6416ae83e20660f14b11f5525c6d05ee679c3f26cee41b696cb37aa905d4f5"
+    },
+    {
+      "file": "eraser.svg",
+      "upstreamPath": "assets/regular/eraser.svg",
+      "sha256": "3e2e2a1f466051a32abed16cd8e6eadf30f9c560aeb6dcf2545f9c8a95ddfdef"
+    },
+    {
+      "file": "bomb.svg",
+      "upstreamPath": "assets/regular/bomb.svg",
+      "sha256": "b63bde971c113ac1eca3f879487d1c442c8bcd48e5153dc67755e37405117b0d"
+    },
+    {
+      "file": "arrow-counter-clockwise.svg",
+      "upstreamPath": "assets/regular/arrow-counter-clockwise.svg",
+      "sha256": "4eb160d5ae781107c674481ac081962e6bce6281a646129e6c3f960b9dd5dac6"
+    },
+    {
+      "file": "floppy-disk.svg",
+      "upstreamPath": "assets/regular/floppy-disk.svg",
+      "sha256": "067b385ee62469be500d2d5bcd10e2aedd7529cd615ed180fa8414aaef0e40ab"
+    },
+    {
+      "file": "trash.svg",
+      "upstreamPath": "assets/regular/trash.svg",
+      "sha256": "e6a830c0409f9e101e3695c981eef98427d39fd01f502b9cbd6900930b01f19c"
+    },
+    {
+      "file": "LICENSE",
+      "upstreamPath": "LICENSE",
+      "sha256": "b5b1f1da112d18ea2147decfd48ddc1bf2b5aeb6c265381579340e95b15a2bb2"
+    }
+  ]
+}

@@ -2,6 +2,7 @@
    https://tailwindcss.com/docs/configuration */
 
 @import "tailwindcss" source(none);
+@import "../vendor/phosphor-icons/icons.css";
 @source "../css";
 @source "../js";
 @source "../../lib/review_project_web";
@@ -376,3 +377,25 @@
 .profile-item:hover { background: #eef2e8; }
 .profile-trigger:focus-visible, .profile-item:focus-visible { outline: 3px solid #80a789; outline-offset: 3px; }
 @media (max-width: 760px) { .profile-trigger { max-width: 190px; } }
+
+/* The canvas covers media content only; native player controls remain exposed. */
+.drawing-overlay-host { position: absolute; inset: 0; pointer-events: none; }
+.drawing-canvas { position: absolute; touch-action: none; cursor: crosshair; }
+.drawing-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; padding: 1rem 1.25rem; border-top: 1px solid #dce7df; background: #f5f9f6; }
+.drawing-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.drawing-toolbar .secondary-button, .drawing-toolbar .primary-button { padding: .45rem .7rem; font-size: .8rem; transition: background-color .15s, box-shadow .15s; }
+.drawing-icon-button { display: inline-flex; align-items: center; justify-content: center; }
+.drawing-tool[aria-pressed="true"] { background: #d5eedf; box-shadow: inset 0 0 0 1px #367250; }
+.drawing-toolbar > p { flex-basis: 100%; margin: 0; }
+.drawing-colors { position: relative; }
+.drawing-actions { display: flex; flex-shrink: 0; align-items: center; gap: .4rem; margin-left: auto; padding-left: .75rem; border-left: 1px solid #dce7df; }
+.drawing-color-toggle { display: flex; align-items: center; gap: .45rem; cursor: pointer; padding: .4rem; border-radius: .5rem; font-size: .8rem; }
+.drawing-swatch { display: inline-block; width: 1.2rem; height: 1.2rem; border: 1px solid #0003; border-radius: 50%; background: var(--drawing-color); }
+.drawing-rgb-host { position: fixed; inset: auto; margin: 0; max-width: calc(100vw - 32px); z-index: 20; padding: .75rem; border-radius: .75rem; background: white; box-shadow: 0 6px 30px #183e2c26; }
+.drawing-rgb-host rgb-color-picker { width: 200px; height: 180px; }
+.drawing-link { text-decoration: underline; text-underline-offset: .2em; color: #326147; cursor: pointer; }
+.drawing-link:disabled { text-decoration: none; color: #65756b; cursor: default; }
+.drawing-toolbar[data-unavailable="true"] { background: #eceeed; border-color: #d5d9d6; color: #787f7a; cursor: default; }
+.drawing-toolbar[data-unavailable="true"] :is(.drawing-tools, .drawing-actions) button { background: #dde1de; border-color: #cdd3ce; color: #858c87; box-shadow: none; opacity: .65; cursor: default; transform: none; }
+.drawing-toolbar[data-unavailable="true"] .field-hint { color: #787f7a; }
+.drawing-unavailable-info { flex-shrink: 0; }

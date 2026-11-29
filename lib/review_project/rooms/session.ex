@@ -6,7 +6,7 @@ defmodule ReviewProject.Rooms.Session do
   Only those processes may make requests.
   """
   use GenServer, restart: :transient
-  alias ReviewProject.Rooms.{Conference, ICE, LocalFile, Store, Timeline}
+  alias ReviewProject.Rooms.{Conference, DrawingSession, ICE, LocalFile, Store, Timeline}
 
   def start_link(opts) do
     name = Keyword.get(opts, :name, via(Keyword.fetch!(opts, :room_id)))
@@ -58,6 +58,9 @@ defmodule ReviewProject.Rooms.Session do
           roster_revision: 0,
           peer_generations: %{},
           timeline: Timeline.new(now),
+          drawing: nil,
+          drawing_revision: 0,
+          drawing_receipts: %{},
           replay_path: nil,
           replay_token: nil,
           replay_selection: nil,
@@ -94,6 +97,10 @@ defmodule ReviewProject.Rooms.Session do
         case Store.admit(scope, state.room.id, identity, invitation, name, state.wall_clock.()) do
           {:ok, %{seat: seat}} ->
             old = state.members[seat.id]
+
+            state =
+              if old && old.pid && seat.slot == 0, do: DrawingSession.discard(state), else: state
+
             state = if old && old.pid, do: source_departed(state, seat.id), else: state
             state = detach(state, old)
 
@@ -144,7 +151,7 @@ defmodule ReviewProject.Rooms.Session do
           if member.seat.slot == 0 and Store.owner_id(scope) != state.room.owner_id do
             {:reply, {:error, :authentication_required}, state}
           else
-            operate(operation, id, member, state)
+            save_before_operation(operation, id, member, state)
           end
       end
     else
@@ -175,7 +182,7 @@ defmodule ReviewProject.Rooms.Session do
              id,
              member.seat.connection_generation
            ) do
-        :ok -> operate(operation, id, member, state)
+        :ok -> save_before_operation(operation, id, member, state)
         error -> {:reply, error, state}
       end
     else
@@ -213,6 +220,7 @@ defmodule ReviewProject.Rooms.Session do
              ) do
           {:ok, seat} ->
             deadline = if seat.slot > 0, do: state.clock.() + 30_000
+            state = if member.seat.slot == 0, do: DrawingSession.discard(state), else: state
             state = source_departed(state, id)
             state = detach(state, member)
 
@@ -242,6 +250,67 @@ defmodule ReviewProject.Rooms.Session do
     state = maintain_state(state)
     schedule(state)
     {:noreply, state}
+  end
+
+  defp save_before_operation(operation, id, member, state) do
+    moving? =
+      case operation do
+        {:control, %{"op" => op}} -> op in ["video", "play", "seek", "set_playback"]
+        :leave -> member.seat.slot == 0
+        _ -> false
+      end
+
+    authorization =
+      case operation do
+        {:control, params} ->
+          with :ok <- authorize_control(state, id, params),
+               {:ok, _timeline} <- apply_control(state, params),
+               do: :ok
+
+        _ ->
+          :ok
+      end
+
+    with :ok <- authorization,
+         {:ok, next} <- if(moving?, do: DrawingSession.save_and_hide(state), else: {:ok, state}) do
+      operate(operation, id, member, next)
+    else
+      {:error, reason} -> {:reply, {:error, reason}, state}
+    end
+  end
+
+  defp operate({:drawing, %{"op" => "sync"} = params}, _id, member, state) do
+    {:ok, state, payload} = DrawingSession.request(state, member, params)
+    {:reply, {:ok, payload}, state}
+  end
+
+  defp operate({:drawing, params}, _id, member, state) when is_map(params) do
+    case consume(member, :drawing, 240, state.clock.()) do
+      {:ok, member} ->
+        state = %{state | members: Map.put(state.members, member.seat.id, member)}
+
+        case DrawingSession.request(state, member, params) do
+          {:ok, next, payload} ->
+            next = touch_share(next)
+            if next.timeline != state.timeline, do: broadcast(next)
+
+            payload =
+              if params["op"] in ["begin", "reopen"],
+                do: Map.put(payload, :snapshot, snapshot(next)),
+                else: payload
+
+            {:reply, {:ok, payload}, next}
+
+          {:error, reason} ->
+            {:reply, {:error, reason}, state}
+
+          _ ->
+            {:reply, {:error, :invalid_operation}, state}
+        end
+
+      error ->
+        {:reply, error, state}
+    end
   end
 
   defp operate(:snapshot, _id, _member, state),
@@ -356,23 +425,14 @@ defmodule ReviewProject.Rooms.Session do
          :ok <- authorize_control(state, id, guards),
          true <- state.replay_selection == %{id: guards["selection"], seat: id},
          {:ok, owned_path} <- ReviewProject.Replays.Storage.accept(token) do
-      state = release_replay(state)
-      source = Map.merge(source, %{room_id: state.room.id, delivery: "server"})
-      timeline = Timeline.select_replay(state.timeline, source, state.clock.())
+      case DrawingSession.save_and_hide(state) do
+        {:ok, saved} ->
+          publish_replay(saved, source, token, owned_path)
 
-      state =
-        touch_share(%{
-          state
-          | timeline: timeline,
-            replay_path: owned_path,
-            replay_token: token,
-            replay_selection: nil,
-            file_page_id: nil,
-            file_peer_generations: %{}
-        })
-
-      broadcast(state)
-      {:reply, {:ok, snapshot(state)}, state}
+        {:error, reason} ->
+          ReviewProject.Replays.Storage.release(token)
+          {:reply, {:error, reason}, state}
+      end
     else
       false -> {:reply, {:error, :stale_selection}, state}
       {:error, reason} -> {:reply, {:error, reason}, state}
@@ -393,7 +453,8 @@ defmodule ReviewProject.Rooms.Session do
     with :ok <- current_connection(params, member, state),
          :ok <- authorize_control(state, id, params),
          {:ok, member} <- consume(member, :file_offer, 6, state.clock.()),
-         {:ok, source, page_id} <- LocalFile.descriptor(params, id, state.file_generation + 1) do
+         {:ok, source, page_id} <- LocalFile.descriptor(params, id, state.file_generation + 1),
+         {:ok, state} <- DrawingSession.save_and_hide(state) do
       state = release_replay(state)
 
       state =
@@ -591,6 +652,26 @@ defmodule ReviewProject.Rooms.Session do
   defp operate(_operation, _id, _member, state),
     do: {:reply, {:error, :invalid_operation}, state}
 
+  defp publish_replay(state, source, token, owned_path) do
+    state = release_replay(state)
+    source = Map.merge(source, %{room_id: state.room.id, delivery: "server"})
+    timeline = Timeline.select_replay(state.timeline, source, state.clock.())
+
+    state =
+      touch_share(%{
+        state
+        | timeline: timeline,
+          replay_path: owned_path,
+          replay_token: token,
+          replay_selection: nil,
+          file_page_id: nil,
+          file_peer_generations: %{}
+      })
+
+    broadcast(state)
+    {:reply, {:ok, snapshot(state)}, state}
+  end
+
   defp maintain_state(state) do
     state = maintain_share(state)
     now = state.clock.()
@@ -697,6 +778,8 @@ defmodule ReviewProject.Rooms.Session do
     do: Timeline.command(state.timeline, command, state.clock.())
 
   defp clear_file_source(%{timeline: %{video_source: %{kind: "local_file"}}} = state) do
+    state = DrawingSession.hide(state)
+
     state = %{
       state
       | timeline: Timeline.clear(state.timeline, state.clock.()),
@@ -709,6 +792,7 @@ defmodule ReviewProject.Rooms.Session do
   end
 
   defp clear_file_source(%{timeline: %{video_source: %{kind: "slippi_replay"}}} = state) do
+    state = DrawingSession.hide(state)
     state = release_replay(state)
     state = %{state | timeline: Timeline.clear(state.timeline, state.clock.())}
     broadcast(state)
@@ -838,17 +922,17 @@ defmodule ReviewProject.Rooms.Session do
     })
   end
 
-  defp public_message(message),
-    do:
-      Map.take(message, [
-        :id,
-        :room_id,
-        :sender_seat_id,
-        :sender_display_name,
-        :sequence,
-        :body,
-        :inserted_at
-      ])
+  defp public_message(message) do
+    drawing =
+      if message.kind == "drawing" do
+        case Store.drawing_reference(message.room_id, message.drawing_id) do
+          {:ok, drawing} -> drawing
+          {:error, _} -> nil
+        end
+      end
+
+    ReviewProject.Rooms.ChatRoomMessage.public_payload(message, drawing)
+  end
 
   defp broadcast(state), do: notify(state, :room_state, snapshot(state))
 

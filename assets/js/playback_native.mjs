@@ -11,6 +11,7 @@ export function createPlaybackNative(env = globalThis) {
     env.Hologram?.dispatchAction(action, "video-panel", params);
   const current = (r) => resource === r && !r.suspended && r.host.isConnected;
   const destroy = () => {
+    if(env.dispatchEvent)env.dispatchEvent(new env.CustomEvent("review:player-reset"));
     const r = resource;
     resource = null;
     if (!r) return;
@@ -25,6 +26,7 @@ export function createPlaybackNative(env = globalThis) {
       Object.assign(r.host.dataset, { resources: "0", ready: "false" });
   };
   const suspend = () => {
+    if(env.dispatchEvent)env.dispatchEvent(new env.CustomEvent("review:player-reset"));
     if (!resource) return;
     resource.replayAbort?.abort();
     resource.suspended = true;
@@ -59,6 +61,7 @@ export function createPlaybackNative(env = globalThis) {
         muted: typeof muted === "boolean" ? muted : r.muted,
         video_id: actualId(r),
         live: r.player.getVideoData?.()?.isLive === true,
+        frame_index: r.provider === "slippi_replay" ? Number(r.frame?.dataset.frame || 0) : null,
       };
     }
     return {
@@ -84,6 +87,7 @@ export function createPlaybackNative(env = globalThis) {
   const sample = (r) => {
     if (!current(r)) return;
     const values = read();
+    if(env.dispatchEvent)env.dispatchEvent(new env.CustomEvent("review:player-sample",{detail:values}));
     Object.assign(r.host.dataset, {
       generation: String(r.generation),
       resources: r.frame ? "1" : "0",
@@ -130,9 +134,10 @@ export function createPlaybackNative(env = globalThis) {
     }, 100);
     return generation;
   };
-  const load = (expected, videoId, source = null) => {
+  const load = (expected, videoId, source = null, frameAt = null) => {
     const r = resource;
     if (!r || r.generation !== expected || !current(r)) return;
+    if(env.dispatchEvent)env.dispatchEvent(new env.CustomEvent("review:player-reset"));
     const priorSample = read();
     if(priorSample) {r.volume=priorSample.volume;r.muted=priorSample.muted;}
     r.replayAbort?.abort();
@@ -148,7 +153,7 @@ export function createPlaybackNative(env = globalThis) {
       const controller = r.replayAbort = new AbortController();
       const valid = () => current(r) && r.loadVersion === version && !controller.signal.aborted;
       r.timeout = setTimeout(() => {if(valid()){(env.ReviewReplayResources || ReplayUpload).preparationFailed();r.error="Replay preparation timed out.";r.preparing=false;controller.abort();sample(r);}},30_000);
-      void createReplayPlayer(r.host, source, videoId, {signal:controller.signal, env, onChange:()=>{if(valid())sample(r);}}).then(player=>{
+      void createReplayPlayer(r.host, source, videoId, {signal:controller.signal, env, frameAt,onChange:()=>{if(valid())sample(r);}}).then(player=>{
         if (!valid()) { player.destroy(); return; }
         clearTimeout(r.timeout);
         r.player=player; r.frame=r.host.firstElementChild; r.ready=true; r.preparing=false; sample(r);

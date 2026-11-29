@@ -7,7 +7,8 @@ test("adapter cues before readiness and isolates replaced, suspended and dispose
   t.after(() => (globalThis.YT = prior));
   const players = [],
     events = [],
-    calls = [];
+    calls = [],
+    nativeEvents = [];
   class Player {
     constructor(frame, { events }) {
       this.frame = frame;
@@ -79,6 +80,8 @@ test("adapter cues before readiness and isolates replaced, suspended and dispose
   };
   const env = {
     document,
+    CustomEvent,
+    dispatchEvent: event => nativeEvents.push(event),
     location: { origin: "https://example.test" },
     performance: { now: () => 100 },
     Hologram: {
@@ -105,6 +108,10 @@ test("adapter cues before readiness and isolates replaced, suspended and dispose
   players[0].events.onStateChange();
   assert.equal(events.at(-1).ready, true);
   assert.equal(events.at(-1).generation, gen);
+  assert.equal(nativeEvents.at(-1).type, "review:player-sample");
+  assert.deepEqual(nativeEvents.at(-1).detail, Object.fromEntries(
+    Object.entries(events.at(-1)).filter(([key]) => !["action", "target"].includes(key)),
+  ), "the normal component action still receives the complete native sample");
   assert.equal(
     events.at(-1).volume,
     80,
@@ -130,6 +137,7 @@ test("adapter cues before readiness and isolates replaced, suspended and dispose
   assert.equal(events.at(-1).ready, true);
   assert.equal(events.at(-1).video_id, "aqz-KE-bpKQ");
   bridge.suspend();
+  assert.equal(nativeEvents.at(-1).type, "review:player-reset");
   const count = events.length;
   players[0].events.onStateChange();
   assert.equal(

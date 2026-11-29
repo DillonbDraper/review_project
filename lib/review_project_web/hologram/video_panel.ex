@@ -3,9 +3,13 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
   use Hologram.Component
   use Hologram.JS
 
-  alias ReviewProject.VideoSource
+  alias ReviewProject.{ReplayTimeline, VideoSource}
+  alias ReviewProject.Rooms.DrawingRules
 
   alias ReviewProjectWeb.Hologram.{
+    DrawingBrowser,
+    DrawingPresentation,
+    DrawingState,
     PlaybackState,
     FileShareBrowser,
     FileShareState,
@@ -25,9 +29,13 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
     put_state(
       component,
       Map.merge(
-        Map.merge(PlaybackState.view(state), FileShareState.view(FileShareState.new())),
+        Map.merge(
+          Map.merge(PlaybackState.view(state), FileShareState.view(FileShareState.new())),
+          DrawingState.view(DrawingState.new(), state)
+        ),
         %{
           playback: state,
+          drawing: DrawingState.new(),
           switch_open: false,
           replay_selection: ReplaySelectionState.new(),
           replay_open: false,
@@ -42,6 +50,7 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
   @impl Component
   def template do
     ~HOLO"""
+    <window $resize="position_popovers" $scroll="position_popovers" />
     <section id="video-panel" class="workspace-card" aria-label="Video player" data-connected={@connected} data-controller={@can_control} data-playing={@playing} data-timeline-at={@timeline_at} data-rtt={@rtt}>
       <header class="video-header">
         {%if @video_id}
@@ -69,6 +78,7 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
       </header>
       <div id="video-stage" class="video-stage">
         <div id="video-player-host" class="video-player-host"></div>
+        <div id="drawing-overlay-host" class="drawing-overlay-host"></div>
         {%if !@video_id}
           <div id="video-empty" class="video-empty">
             <span class="video-orbit" aria-hidden="true"><span class="play-shape"></span></span>
@@ -96,7 +106,6 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
           {/if}
           {%if @replay_source}<span class="field-hint">Approximate Slippi replay · No game audio</span>{/if}
           {%if !@replay_source && @video_id && (!@enabled || @blocked)}
-            <window $resize="position_playback_info" $scroll="position_playback_info" />
             <div class="playback-enable-controls">
               <button id="video-enable" type="button" class="secondary-button" $click="enable" disabled={!@ready || !@connected || @unsupported}>Enable playback on this device</button>
               <button id="video-enable-info" type="button" class="playback-info-button" popovertarget="video-enable-explanation" aria-label="Why enable playback on this device?" $click="playback_info_clicked">
@@ -111,6 +120,34 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
         </div>
         <p id="video-playback-status" class="field-hint" role="status">{@playback_status}</p>
         <p id="video-player-error" class="field-error" role="status">{@player_error}</p>
+      </div>
+      <div id="drawing-toolbar" class="drawing-toolbar" aria-label="Drawing controls" data-unavailable={@drawing_youtube}>
+        <div class="drawing-tools">
+          {%for tool <- DrawingRules.tool_names()}
+            <button id="drawing-{tool}" type="button" class="secondary-button drawing-tool drawing-icon-button" title={String.capitalize(tool)} aria-label={String.capitalize(tool)} aria-pressed={if(@drawing_editing && @drawing_tool == tool, do: "true", else: "false")} $click={:drawing_tool, tool: tool} disabled={!@drawing_supported || !@drawing_owner || !@ready || @busy || @drawing_busy || @drawing_error != ""}><ReviewProjectWeb.Hologram.Icon id="drawing-{tool}-icon" name={DrawingPresentation.icon_name(tool)} /></button>
+          {/for}
+          <button id="drawing-undo" type="button" class="secondary-button drawing-icon-button" title="Undo" aria-label="Undo" $click="drawing_undo" disabled={!@drawing_input}><ReviewProjectWeb.Hologram.Icon id="drawing-undo-icon" name="arrow-counter-clockwise" /></button>
+          <span id="drawing-timestamp" class="playback-time">{@drawing_timestamp}</span>
+        </div>
+        {%if @drawing_supported}
+        <div id="drawing-colors" class="drawing-colors">
+          <button id="drawing-color-toggle" type="button" popovertarget="drawing-rgb-host" class="drawing-color-toggle" title="Color" aria-label="Drawing color" style="--drawing-color: {@drawing_color}" $click="palette_clicked"><span class="drawing-swatch" aria-hidden="true"></span>Color</button>
+          <div id="drawing-rgb-host" class="drawing-rgb-host" popover="auto"></div>
+        </div>
+        {/if}
+        {%if @drawing_youtube}
+          <button id="drawing-unavailable-info" type="button" class="playback-info-button drawing-unavailable-info" popovertarget="drawing-unavailable-explanation" title="Why is drawing disabled for YouTube?" aria-label="Why is drawing disabled for YouTube?" $click="drawing_info_clicked"><span class="hero-information-circle size-5" aria-hidden="true"></span></button>
+          <div id="drawing-unavailable-explanation" class="playback-info-popover" popover="auto">Youtube forbids drawing over the Youtube iframe.  We apologize for the inconvenience!</div>
+        {/if}
+        <div id="drawing-actions" class="drawing-actions" role="group" aria-label="Save or discard drawing">
+          <button id="drawing-save" type="button" class="primary-button drawing-icon-button" title="Save" aria-label="Save" $click="drawing_save" disabled={!@drawing_owner || !@drawing_editing || @drawing_busy || @drawing_error != ""}><ReviewProjectWeb.Hologram.Icon id="drawing-save-icon" name="floppy-disk" /></button>
+          <button id="drawing-discard" type="button" class="secondary-button drawing-icon-button" title="Discard" aria-label="Discard" $click="drawing_discard" disabled={!@drawing_owner || !@drawing_active || @drawing_busy}><ReviewProjectWeb.Hologram.Icon id="drawing-discard-icon" name="trash" /></button>
+        </div>
+        <p id="drawing-status" class="field-hint" role="status">{@drawing_status}</p>
+        {%if @drawing_error != ""}
+          <p id="drawing-error" class="field-error" role="alert">{@drawing_error}</p>
+          <button id="drawing-retry" type="button" class="secondary-button" title="Retry" $click="drawing_retry">Retry</button>
+        {/if}
       </div>
       <ReviewProjectWeb.Hologram.ShareDialog id="share-dialog" solo={@solo} can_control={@can_control} share_message={@share_message} />
       <dialog id="replay-dialog" class="room-dialog" aria-labelledby="replay-heading" $key_down.escape.prevent_default="close_replay">
@@ -180,8 +217,36 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
             {:stopped, Map.put(params, :generation, generation)}
         end
 
+      drawing =
+        if params.kind == :joined,
+          do: %{DrawingState.new() | connection_generation: params.connection_generation},
+          else: if(params.kind == :stopped, do: DrawingState.new(), else: component.state.drawing)
+
+      component = put_state(component, :drawing, drawing)
       component = transition(component, event, data)
-      %{component | next_action: Map.get(params, :next_action)}
+
+      if params.kind == :joined do
+        JS.call(:Browser, :push, [
+          "drawing",
+          %{op: "sync"},
+          "video-panel",
+          "drawing_synced",
+          %{room_generation: params.room_generation}
+        ])
+      end
+
+      drawing = component.state.drawing
+
+      put_action(component,
+        name: :drawing_context,
+        target: "chat-panel",
+        params: %{
+          owner: drawing.owner,
+          epoch: drawing.epoch,
+          source_id: drawing.source_id,
+          next_action: Map.get(params, :next_action)
+        }
+      )
     else
       %{component | next_action: Map.get(params, :next_action)}
     end
@@ -195,8 +260,7 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
   def action(:close_replay, _, component), do: replay_transition(component, :close, %{})
 
   def action(:choose_replay, _, component) do
-    activity(component)
-    replay_transition(component, :choose, %{})
+    drawing_barrier(component, :choose_replay, %{})
   end
 
   def action(:replay_result, params, component),
@@ -268,12 +332,142 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
   end
 
   def action(:choose_share, _, component) do
-    activity(component)
-    share_transition(component, :choose, %{})
+    drawing_barrier(component, :choose_share, %{})
   end
 
   def action(:cancel_share, _, component), do: share_transition(component, :cancel, %{})
   def action(:close_share, _, component), do: share_transition(component, :close, %{})
+
+  def action(:drawing_tool, %{tool: tool}, component) do
+    if component.state.drawing_owner and component.state.drawing_supported and
+         tool in DrawingRules.tool_names() do
+      if component.state.drawing_editing do
+        drawing_render(put_state(component, :drawing, %{component.state.drawing | tool: tool}))
+      else
+        DrawingBrowser.prepare(tool)
+        component
+      end
+    else
+      component
+    end
+  end
+
+  def action(:drawing_prepared, params, component) do
+    params =
+      Map.put(params, :position, DrawingState.begin_position(params.position, params.frame_index))
+
+    params =
+      if component.state.drawing.active,
+        do: Map.put(params, :id, component.state.drawing.active.id),
+        else: params
+
+    component = put_state(component, :drawing, %{component.state.drawing | tool: params.tool})
+
+    drawing_enqueue(
+      component,
+      Map.merge(Map.take(params, [:id, :position, :frame_index, :geometry]), %{op: "begin"})
+    )
+  end
+
+  def action(:drawing_prepare_failed, _, component),
+    do:
+      drawing_render(
+        put_state(component, :drawing, %{
+          component.state.drawing
+          | error: "Exit fullscreen and retry drawing."
+        })
+      )
+
+  def action(:drawing_color, %{rgb: rgb}, component),
+    do: action(:drawing_color, %{color: DrawingPresentation.rgb_to_hex(rgb)}, component)
+
+  def action(:drawing_color, %{color: color}, component) do
+    if is_binary(color) and String.length(color) == 7,
+      do:
+        drawing_render(put_state(component, :drawing, %{component.state.drawing | color: color})),
+      else: component
+  end
+
+  def action(:drawing_mutation, %{mutation: mutation}, component),
+    do: drawing_enqueue(component, %{op: "update", mutation: mutation})
+
+  def action(:drawing_undo, _, component),
+    do: drawing_enqueue(component, %{op: "update", mutation: %{op: "undo"}})
+
+  def action(:drawing_save, _, component),
+    do:
+      drawing_enqueue(drawing_flush(component), %{
+        op: "commit",
+        commit_id: DrawingBrowser.uuid()
+      })
+
+  def action(:drawing_discard, _, component) do
+    leaving =
+      component.state.drawing.continuation != nil and
+        component.state.drawing.continuation.event == :leave
+
+    DrawingBrowser.suspend()
+    {state, effects} = DrawingState.discard(component.state.drawing, component.state.playback)
+    component = drawing_apply(component, state, effects)
+
+    if leaving,
+      do: put_action(component, name: :drawing_leave_cancelled, target: "room-controls"),
+      else: component
+  end
+
+  def action(:drawing_retry, _, component) do
+    {state, effects} = DrawingState.retry(component.state.drawing, component.state.playback)
+    drawing_apply(component, state, effects)
+  end
+
+  def action(:drawing_result, params, component) do
+    if params.generation == component.state.playback.generation do
+      component =
+        if params.status == "ok" and Map.has_key?(params.result, :snapshot),
+          do:
+            transition_now(component, :room_snapshot, %{
+              snapshot: params.result.snapshot,
+              room_generation: component.state.playback.room_generation
+            }),
+          else: component
+
+      {state, effects} =
+        DrawingState.result(component.state.drawing, params, component.state.playback)
+
+      drawing_apply(component, state, effects)
+    else
+      component
+    end
+  end
+
+  def action(:drawing_synced, params, component) do
+    if params.room_generation == component.state.playback.room_generation and
+         params.status == "ok",
+       do: action(:drawing_received, params.result, component),
+       else: component
+  end
+
+  def action(:drawing_received, payload, component) do
+    drawing_render(
+      put_state(component, :drawing, DrawingState.receive_sync(component.state.drawing, payload))
+    )
+  end
+
+  def action(:drawing_reopen, %{id: id}, component),
+    do: drawing_enqueue(drawing_flush(component), %{op: "reopen", id: id})
+
+  def action(:drawing_native_move, params, component) do
+    JS.call(:Player, :command, [component.state.playback.generation, "pause", nil])
+    draft = component.state.drawing.active
+
+    if draft,
+      do:
+        JS.call(:Player, :command, [component.state.playback.generation, "seek", draft.position])
+
+    drawing_barrier(component, :native_move, params)
+  end
+
+  def action(:drawing_leave, _, component), do: drawing_barrier(component, :leave, %{})
 
   def action(:player_activity, params, component) do
     if Map.get(params, :generation) == component.state.playback.generation,
@@ -286,14 +480,61 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
 
   def action(:player_sample, params, component) do
     now = JS.call(:Player, :now, []) || params.now
-    if now - params.now <= 500, do: transition(component, :sample, params), else: component
+
+    if params.generation == component.state.playback.generation and now - params.now <= 500 do
+      drawing = component.state.drawing
+
+      if DrawingState.moving?(drawing, component.state.playback, params) and drawing.owner do
+        action(
+          :drawing_native_move,
+          %{position: params.position, playing: params.state == 1},
+          component
+        )
+      else
+        transition(component, :sample, params)
+      end
+    else
+      component
+    end
   end
 
   def action(:player_visible, params, component), do: transition(component, :visible, params)
 
+  def action(:position_popovers, _, component) do
+    JS.call(:PlaybackInfo, :position, [])
+
+    JS.call(:PlaybackInfo, :position, [
+      "drawing-unavailable-explanation",
+      "drawing-unavailable-info"
+    ])
+
+    JS.call(:PlaybackInfo, :position, ["drawing-rgb-host", "drawing-color-toggle"])
+    component
+  end
+
   def action(:playback_info_clicked, _params, component) do
     # The native click default opens/closes the popover after this action returns.
     put_action(component, name: :position_playback_info, delay: 1)
+  end
+
+  def action(:palette_clicked, _, component),
+    do: put_action(component, name: :position_palette, delay: 1)
+
+  def action(:position_palette, _, component) do
+    JS.call(:PlaybackInfo, :position, ["drawing-rgb-host", "drawing-color-toggle"])
+    component
+  end
+
+  def action(:drawing_info_clicked, _, component),
+    do: put_action(component, name: :position_drawing_info, delay: 1)
+
+  def action(:position_drawing_info, _, component) do
+    JS.call(:PlaybackInfo, :position, [
+      "drawing-unavailable-explanation",
+      "drawing-unavailable-info"
+    ])
+
+    component
   end
 
   def action(:position_playback_info, _params, component) do
@@ -458,6 +699,14 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
   end
 
   defp transition(component, event, params) do
+    if event in [:toggle, :seek, :select, :local_replay] and component.state.drawing.active != nil do
+      drawing_barrier(component, event, params)
+    else
+      transition_now(component, event, params)
+    end
+  end
+
+  defp transition_now(component, event, params) do
     previous = component.state.playback
 
     if event in [
@@ -493,7 +742,142 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
         component
       end
 
-    Enum.reduce(effects, component, fn effect, component -> perform(component, state, effect) end)
+    component =
+      Enum.reduce(effects, component, fn effect, component ->
+        perform(component, state, effect)
+      end)
+
+    drawing_render(component)
+  end
+
+  defp drawing_flush(component) do
+    case DrawingBrowser.flush() do
+      mutations when is_list(mutations) ->
+        Enum.reduce(mutations, component, fn mutation, c ->
+          drawing_enqueue(c, %{op: "update", mutation: mutation})
+        end)
+
+      _ ->
+        component
+    end
+  end
+
+  defp drawing_enqueue(component, operation) do
+    operation =
+      if operation.op == "commit" and operation.commit_id == nil,
+        do: %{operation | commit_id: DrawingBrowser.uuid()},
+        else: operation
+
+    {state, effects} =
+      DrawingState.enqueue(component.state.drawing, operation, component.state.playback)
+
+    drawing_apply(component, state, effects)
+  end
+
+  defp drawing_barrier(component, event, params) do
+    component = drawing_flush(component)
+    DrawingBrowser.suspend()
+
+    {state, effects} =
+      DrawingState.barrier(
+        component.state.drawing,
+        %{event: event, params: params},
+        component.state.playback
+      )
+
+    # Each commit keeps its UUID across a timeout and Retry.
+    drawing_apply(component, state, effects)
+  end
+
+  defp drawing_apply(component, state, effects) do
+    component = drawing_render(put_state(component, :drawing, state))
+
+    Enum.reduce(effects, component, fn
+      {:settle_preview, id}, c ->
+        DrawingBrowser.settle(id)
+        c
+
+      {:request, payload, request}, c ->
+        payload =
+          if payload.op == "commit" and payload.commit_id == nil,
+            do: %{payload | commit_id: DrawingBrowser.uuid()},
+            else: payload
+
+        mutation_id = Map.get(payload, :mutation_id) || DrawingBrowser.uuid()
+        payload = Map.put(payload, :mutation_id, mutation_id)
+        drawing = c.state.drawing
+
+        drawing =
+          put_in(
+            drawing.pending.operation,
+            Map.put(drawing.pending.operation, :mutation_id, mutation_id)
+          )
+
+        drawing =
+          if payload.op == "commit",
+            do: put_in(drawing.pending.operation.commit_id, payload.commit_id),
+            else: drawing
+
+        JS.call(:Browser, :push, [
+          "drawing",
+          payload,
+          "video-panel",
+          "drawing_result",
+          %{generation: c.state.playback.generation, request: request}
+        ])
+
+        put_state(c, :drawing, drawing)
+
+      {:pause}, c ->
+        JS.call(:Player, :command, [c.state.playback.generation, "pause", nil])
+        c
+
+      {:local_pause, position}, c ->
+        transition_now(c, :drawing_pause, %{position: position})
+
+      {:continue, %{event: :leave}}, c ->
+        put_action(c, name: :leave_saved, target: "room-controls")
+
+      {:continue, %{event: :choose_replay}}, c ->
+        replay_transition(c, :choose, %{})
+
+      {:continue, %{event: :choose_share}}, c ->
+        share_transition(c, :choose, %{})
+
+      {:continue, %{event: :native_move, params: params}}, c ->
+        transition_now(c, :drawing_move, params)
+
+      {:continue, %{event: event, params: params}}, c ->
+        transition_now(c, event, params)
+    end)
+  end
+
+  defp drawing_render(component) do
+    state = DrawingState.context(component.state.drawing, component.state.playback)
+    view = DrawingState.view(state, component.state.playback)
+
+    component =
+      if state.active != nil and not view.drawing_visible and
+           component.state.playback.sample.ready and
+           component.state.playback.desired != nil and
+           not component.state.playback.desired.playing and
+           state.error == "" do
+        {playback, effects} =
+          PlaybackState.event(component.state.playback, :drawing_align, %{
+            position: state.active.position
+          })
+
+        component =
+          put_state(component, Map.put(PlaybackState.view(playback), :playback, playback))
+
+        Enum.reduce(effects, component, fn effect, c -> perform(c, playback, effect) end)
+      else
+        component
+      end
+
+    DrawingBrowser.configure(state, component.state.playback, view)
+
+    put_state(component, Map.put(view, :drawing, state))
   end
 
   defp perform(component, state, {:resolve, source, request}),
@@ -505,15 +889,19 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
       })
 
   defp perform(component, _state, {:clear_player}) do
+    DrawingBrowser.reset()
     JS.call(:Player, :clear, [])
     component
   end
 
   defp perform(component, state, {:load, id}) do
+    DrawingBrowser.reset()
+
     JS.call(:Player, :load, [
       state.generation,
       id,
-      state.desired && Map.get(state.desired, :video_source)
+      state.desired && Map.get(state.desired, :video_source),
+      &ReplayTimeline.frame_at/2
     ])
 
     component

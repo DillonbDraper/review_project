@@ -7,6 +7,13 @@
     <.live_title default="ReviewProject" suffix=" · Phoenix Framework">
       {assigns[:page_title]}
     </.live_title>
+    <link
+      rel="icon"
+      type="image/x-icon"
+      sizes="16x16 32x32 48x48"
+      href={ReviewProjectWeb.Favicon.path(:ico)}
+    />
+    <link rel="icon" type="image/svg+xml" sizes="any" href={ReviewProjectWeb.Favicon.path(:svg)} />
     <link phx-track-static rel="stylesheet" href={~p"/assets/css/app.css"} />
     <script defer phx-track-static type="text/javascript" src={~p"/assets/js/app.js"}>
     </script>

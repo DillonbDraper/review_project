@@ -15,6 +15,8 @@ defmodule ReviewProjectWeb.Hologram.WorkspaceLayout do
     {put_state(component,
        stylesheet_path: stylesheet_path,
        script_path: script_path,
+       favicon_path: ReviewProjectWeb.Favicon.path(:svg),
+       favicon_fallback_path: ReviewProjectWeb.Favicon.path(:ico),
        csrf_token: csrf_token
      ), server}
   end
@@ -31,6 +33,8 @@ defmodule ReviewProjectWeb.Hologram.WorkspaceLayout do
         <meta name="description" content="A focused workspace for watching videos, collecting thoughts, and making room for ideas." />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
         <title>Video workspace · Review</title>
+        <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href={@favicon_fallback_path} />
+        <link rel="icon" type="image/svg+xml" sizes="any" href={@favicon_path} />
         <link rel="stylesheet" href={@stylesheet_path} />
         <script defer src={@script_path}></script>
         <Hologram.UI.Runtime />

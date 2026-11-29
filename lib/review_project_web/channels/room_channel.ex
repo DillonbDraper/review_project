@@ -62,6 +62,13 @@ defmodule ReviewProjectWeb.RoomChannel do
           {"replay_grant", _} ->
             Rooms.request(socket.assigns.current_scope, socket.assigns.room_id, :replay_grant)
 
+          {"drawing", params} when is_map(params) ->
+            Rooms.request(
+              socket.assigns.current_scope,
+              socket.assigns.room_id,
+              {:drawing, params}
+            )
+
           {"snapshot", _} ->
             Rooms.request(socket.assigns.current_scope, socket.assigns.room_id, :snapshot)
 
@@ -134,6 +141,11 @@ defmodule ReviewProjectWeb.RoomChannel do
   @impl true
   def handle_info({:room_state, snapshot}, socket) do
     push(socket, "room_state", snapshot)
+    {:noreply, socket}
+  end
+
+  def handle_info({:room_drawing, drawing}, socket) do
+    push(socket, "drawing", drawing)
     {:noreply, socket}
   end
 

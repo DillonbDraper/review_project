@@ -133,7 +133,7 @@ export function createReplayResources(env=globalThis, {mountReplay=mount}={}) {
 }
 export const ReplayUpload = globalThis.ReviewReplayResources ||= createReplayResources();
 
-export async function createReplayPlayer(host, source, videoId, {signal,onChange,env=globalThis}={}) {
+export async function createReplayPlayer(host, source, videoId, {signal,onChange,frameAt,env=globalThis}={}) {
   const resources=env.ReviewReplayResources||ReplayUpload;
   let scene,renderer,duration,localEntry;
   if(source.delivery==='local'){
@@ -147,12 +147,16 @@ export async function createReplayPlayer(host, source, videoId, {signal,onChange
   }
   if(signal?.aborted){renderer.destroy();scene.remove();throw Error('Replay preparation cancelled.');}
   host.replaceChildren(scene);
-  let position=0,anchor=env.performance.now(),playing=false,rate=1,destroyed=false,raf;
+  let position=0,anchor=env.performance.now(),playing=false,rate=1,destroyed=false,raf,paintedFrame=-1,paintedPosition=-1;
   const current=()=>Math.min(duration,position+(playing?(env.performance.now()-anchor)*rate/1000:0));
   const paint=()=>{
     if(destroyed)return;
-    const at=current(),frame=Math.min(Math.round(duration*60)-1,Math.floor(at*60));
-    renderer.frame(frame);scene.dataset.frame=String(frame);
+    const at=current();
+    if(at!==paintedPosition){
+      const frame=frameAt(at,duration);
+      if(frame!==paintedFrame){renderer.frame(frame);scene.dataset.frame=String(frame);paintedFrame=frame;}
+      paintedPosition=at;
+    }
     if(at>=duration&&playing){position=duration;playing=false;onChange?.();}
   };
   const tick=()=>{paint();if(!destroyed)raf=env.requestAnimationFrame(tick);};

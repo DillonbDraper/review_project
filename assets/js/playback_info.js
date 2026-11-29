@@ -1,9 +1,9 @@
 // Called by Hologram after the native toggle, and on viewport changes. Native
 // popovers handle toggling, Escape and outside clicks; no global listeners here.
-function position() {
-  const popover = document.querySelector("#video-enable-explanation:popover-open")
-  const trigger = document.getElementById("video-enable-info")
-  if (!popover || !trigger) return
+function position(popoverId = "video-enable-explanation", triggerId = "video-enable-info") {
+  const popover = document.getElementById(popoverId)
+  const trigger = document.getElementById(triggerId)
+  if (!popover || !trigger || !popover.matches(":popover-open")) return
 
   const anchor = trigger.getBoundingClientRect()
   const {width, height} = popover.getBoundingClientRect()

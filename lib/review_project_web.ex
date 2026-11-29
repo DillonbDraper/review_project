@@ -17,7 +17,8 @@ defmodule ReviewProjectWeb do
   those modules here.
   """
 
-  def static_paths, do: ~w(assets fonts images hologram local-media-sw.js favicon.ico robots.txt)
+  def static_paths,
+    do: ~w(assets fonts images hologram local-media-sw.js favicon.ico favicon.svg robots.txt)
 
   def router do
     quote do

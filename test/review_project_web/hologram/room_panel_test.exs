@@ -303,10 +303,13 @@ defmodule ReviewProjectWeb.Hologram.RoomPanelTest do
     assert poll.params.generation == updated.state.generation
   end
 
-  test "leaving clears conference intent before a server acknowledgement arrives" do
+  test "leaving waits for the drawing save barrier before releasing the conference" do
     component = joined_component()
     leaving = RoomPanel.action(:leave, %{}, component)
     assert leaving.state.busy
+    assert leaving.next_action.name == :drawing_leave
+    assert leaving.next_action.target == "video-panel"
+    leaving = RoomPanel.action(:leave_saved, %{}, leaving)
     assert leaving.next_action.name == :stopped
     assert leaving.next_action.params.mode == "stop"
     assert leaving.next_action.params.generation > component.state.conference_generation
@@ -371,7 +374,13 @@ defmodule ReviewProjectWeb.Hologram.RoomPanelTest do
     assert continuation.target == "video-panel"
     video = ReviewProjectWeb.Hologram.VideoPanel.init(%{room_id: "room"}, %Component{}, %Server{})
 
-    ReviewProjectWeb.Hologram.VideoPanel.action(continuation.name, continuation.params, video).next_action
+    context =
+      ReviewProjectWeb.Hologram.VideoPanel.action(continuation.name, continuation.params, video).next_action
+
+    assert context.name == :drawing_context
+    assert context.target == "chat-panel"
+    chat = ReviewProjectWeb.Hologram.ChatPanel.init(%{}, %Component{}, %Server{})
+    ReviewProjectWeb.Hologram.ChatPanel.action(context.name, context.params, chat).next_action
   end
 
   defp snapshot do

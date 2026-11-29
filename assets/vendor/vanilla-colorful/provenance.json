@@ -1,0 +1,9 @@
+{
+  "name": "vanilla-colorful",
+  "version": "0.7.2",
+  "source": "https://github.com/web-padawan/vanilla-colorful",
+  "archive": "https://registry.npmjs.org/vanilla-colorful/-/vanilla-colorful-0.7.2.tgz",
+  "integrity": "sha512-z2YZusTFC6KnLERx1cgoIRX2CjPRP0W75N+3CC6gbvdX5Ch47rZkEMGO2Xnf+IEmi3RiFLxS18gayMA27iU7Kg==",
+  "license": "MIT",
+  "files": "RGB entry point and transitive modules, copied without modification"
+}

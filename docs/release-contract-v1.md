@@ -16,8 +16,8 @@ provide historical context and do not override these decisions.
 | Video sources | YouTube, original prerecorded MP4/WebM files shared directly from a participant’s browser, and Slippi replays; integration approved 2026-11-27. |
 | Participants | Five total per room, including the host. |
 | Session duration | No application-imposed time limit. |
-| Features | Synchronized YouTube/local-file/replay playback, solo local replay review, mesh voice/video conferencing, and chat. |
-| Recording and drawing | Neither included. No recording of any kind in the free tier. |
+| Features | Synchronized YouTube/local-file/replay playback, solo local replay review, mesh voice/video conferencing, chat, and synchronized video/replay drawing. |
+| Recording | No recording of any kind in the free tier. Drawing stores vector annotations only. |
 | Access | Host signs in; guests join by invitation link without accounts and choose display names. |
 | Browsers | Current desktop Chrome, Edge, Firefox, and Safari. Mobile support is deferred. |
 | Playback authority | Host normally selects the video and controls shared playback; a connected guest takes control during host absence. |
@@ -26,6 +26,10 @@ provide historical context and do not override these decisions.
 | Future capabilities | Determined by the room owner's subscription, rather than individual guests' subscriptions. |
 
 ## Expected session experience
+
+The favicon uses the owner's supplied magnifying-glass SVG, including its chosen
+background and colors. The owner selected this on 2026-11-28 and subsequently
+provided a replacement SVG with its own background.
 
 Signed-in users have a profile dropdown in every application header, showing
 their email beside the supplied silhouette icon. Clicking it reveals User
@@ -264,13 +268,80 @@ See [replay operations and validation](slippi-replays.md). The
 [integration spike](slippi-integration-spike.md) remains historical evidence;
 its results are not proof of the full integration's release targets.
 
+## Screen drawing and durable annotations
+
+On 2026-11-28 the owner approved drawing over direct local-file videos and Slippi
+replays, including in-memory solo replay drawing. This supersedes the earlier
+drawing deferral and removal of the old workspace drawing-board placeholder.
+Drawing is an overlay on the embedded player, with controls below playback;
+YouTube drawing remains disabled. Implementation and verification are distinct.
+
+- Only the authenticated room host may draw, edit or reopen an annotation, even
+  during guest playback handoff. Guests follow live drawing and see read-only
+  timestamps. Solo replay reviewers may draw locally without accounts.
+- Pencil, Marker, Arrow, section Eraser, whole-stroke Destroy, Undo, Save
+  and Discard are included. Pencil/arrow width is 3 px and opaque marker width is 12 px at a
+  720 px media-content height, scaling with the content. The initial color is red;
+  an RGB picker chooses other colors. No pressure sensitivity, redo, text,
+  export or additional shapes are included.
+  On 2026-11-28, the owner revised Eraser to remove only the area swept over;
+  Destroy retains whole-stroke/arrow removal. Eraser paths are vectors, preserve strokes drawn afterward, and Undo
+  reverses an eraser gesture. The owner also requested a greyed-out YouTube
+  toolbar with default cursors and an information popover explaining:
+  "Youtube forbids drawing over the Youtube iframe.  We apologize for the inconvenience!"
+  Save stays enabled during stroke synchronization and queues behind pending
+  batches, becoming disabled only while its save or another lifecycle action runs.
+  The owner subsequently requested a circular Eraser cursor and closing the color
+  palette when clicking outside it; these interactions are included.
+  The owner then removed Clear entirely, renamed Done to Save, and grouped Save
+  and Discard separately on the right side of the drawing toolbar.
+  The owner selected icon-only drawing buttons using Phosphor: Pencil uses
+  pencil-line, Marker highlighter, Arrow arrow-down, Eraser eraser, Destroy bomb,
+  Undo arrow-counter-clockwise, Save floppy-disk and Discard trash. All buttons
+  show their current name/function on hover. The owner subsequently reverted
+  the requested size increase, retaining compact padding without a minimum
+  button width. Accessible names remain available to assistive technology.
+- Choosing a tool establishes a shared paused position; input waits for the
+  accepted pause and local alignment. Preserve the exact replay frame as well
+  as timeline position. Normalize coordinates to media content, excluding bars.
+- Save commits and exits drawing mode, retaining the paused overlay. Play, seek,
+  explicit source replacement and explicit room leave save completed draft
+  strokes first, then hide it. Saving failures retain the draft and pause
+  playback, with Retry and Discard. Manual pauses do not reopen drawings.
+- Undo reverses drawing, erasing and Destroy in the current draft. Discard abandons
+  a new draft or restores the last saved version of an existing annotation.
+- A server-authored Drawing Bot timestamp lets the host pause and seek the room
+  to that annotation. Reopening and editing updates it in place without another
+  chat message or a change to its posting time. An empty new draft creates no
+  annotation/message; emptying an existing annotation preserves its entry.
+- Store vector geometry only, linked to source identity, room epoch, media
+  position and optional replay frame. Do not persist screenshots, video frames
+  or media bytes. Annotation creation and its ordered bot message are atomic;
+  retries are idempotent and edits check revisions. Ordinary chat history and
+  playback snapshots exclude geometry; active drawing synchronizes separately.
+- Late joins and reconnects restore active drawing. Abrupt host loss or seat
+  replacement discards uncommitted work, retaining the last saved version.
+  Coordinator restart loses drafts, while saved entries remain durable.
+- Reopening requires the original source identity and room epoch. Replacement,
+  expiry or coordinator restart marks the entry Source unavailable. A temporary
+  supplier interruption preserves the association if that source returns.
+  There is no drawing-only preview or media reattachment flow.
+- Retain saved drawings with chat, subject to future retention decisions and
+  room deletion. Solo annotations remain in memory for the open replay; they
+  have no chat entries and never transfer automatically into a room.
+- Drawing uses the existing authenticated Hologram entry points and the
+  membership-authorized room channel. Deliberate drawing extends media idle
+  timers; background synchronization does not.
+
+See [drawing operations and validation](screen-drawing.md) for implementation
+bounds and recorded verification, including unperformed browser checks.
+
 ## Explicitly deferred
 
 - Paid tiers, billing, and subscription purchase flows.
 - A permanently saved media library, object storage, persistent media volumes,
   transcoding, and providers other than YouTube, the approved direct local-file path,
   or the approved Slippi replay path.
-- Drawing and annotation features.
 - Session recording, recording exports, and screen-capture features.
 - Mobile browser support.
 - Host conferencing moderation controls, including removing or muting others.

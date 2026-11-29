@@ -39,6 +39,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
     %{
       now: 0,
       position: 0,
+      frame_index: nil,
       duration: 0,
       state: -1,
       playback_rate: 1.0,
@@ -320,6 +321,21 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
       {state, []}
     end
   end
+
+  defp handle(state, :drawing_pause, %{position: position}),
+    do: submit(state, %{op: "set_playback", position: position, playing: false})
+
+  defp handle(state, :drawing_align, %{position: position}) do
+    if state.sample.now - state.last_seek >= 200 do
+      {%{state | last_seek: state.sample.now},
+       [{:native, "pause", nil}, {:native, "seek", position}]}
+    else
+      {state, []}
+    end
+  end
+
+  defp handle(state, :drawing_move, %{position: position, playing: playing}),
+    do: submit(state, %{op: "set_playback", position: position, playing: playing})
 
   defp handle(state, :source, %{value: value}), do: {%{state | source: value, error: ""}, []}
 

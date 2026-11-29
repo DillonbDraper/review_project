@@ -12,7 +12,27 @@ defmodule ReviewProject.Rooms.ChatRoomMessage do
     field :sender_display_name, :string
     field :sequence, :integer
     field :body, :string
+    field :kind, :string, default: "user"
+    belongs_to :drawing, ReviewProject.Rooms.Drawing
     timestamps(type: :utc_datetime_usec, updated_at: false)
+  end
+
+  def public_payload(message, drawing \\ nil) do
+    reference = drawing && Map.take(drawing, [:id, :epoch, :source_id, :position, :frame_index])
+
+    message
+    |> Map.take([
+      :id,
+      :room_id,
+      :sender_seat_id,
+      :sender_display_name,
+      :sequence,
+      :body,
+      :kind,
+      :drawing_id,
+      :inserted_at
+    ])
+    |> Map.put(:drawing, reference)
   end
 
   def changeset(message, attrs) do

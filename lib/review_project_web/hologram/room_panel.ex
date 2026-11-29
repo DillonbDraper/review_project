@@ -351,6 +351,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
                     "chat_message",
                     "conference_signal",
                     "conference_peer",
+                    "drawing",
                     "file_signal",
                     "file_peer"
                   ]
@@ -424,7 +425,15 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
     end
   end
 
-  def action(:leave, _params, component) do
+  def action(:leave, _, component),
+    do:
+      component
+      |> put_state(busy: true)
+      |> put_action(name: :drawing_leave, target: "video-panel")
+
+  def action(:drawing_leave_cancelled, _, component), do: put_state(component, busy: false)
+
+  def action(:leave_saved, _params, component) do
     component = stop_conference(component)
 
     JS.call(:Browser, :push, [
@@ -614,6 +623,10 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
     if component.state.joined,
       do: component |> accept(snapshot) |> conference(:roster, %{snapshot: snapshot}),
       else: component
+  end
+
+  defp transport("drawing", payload, component) do
+    put_action(component, name: :drawing_received, target: "video-panel", params: payload)
   end
 
   defp transport("chat_message", message, component) do

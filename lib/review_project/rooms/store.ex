@@ -2,7 +2,7 @@ defmodule ReviewProject.Rooms.Store do
   @moduledoc false
   import Ecto.Query
   alias ReviewProject.Repo
-  alias ReviewProject.Rooms.{ChatRoomMessage, Invitation, Room, Seat}
+  alias ReviewProject.Rooms.{ChatRoomMessage, Drawing, Invitation, Room, Seat}
 
   # The scope must come from verified authentication, never request parameters.
   def owner_id(%{user: %{id: id}}) when is_integer(id) and id > 0, do: id
@@ -253,6 +253,118 @@ defmodule ReviewProject.Rooms.Store do
       )
 
     {:ok, messages}
+  end
+
+  def drawing(room_id, id) do
+    with {:ok, id} <- Ecto.UUID.cast(id),
+         %Drawing{} = drawing <- Repo.get_by(Drawing, id: id, room_id: room_id) do
+      {:ok, drawing}
+    else
+      _ -> {:error, :source_unavailable}
+    end
+  end
+
+  def drawing_reference(room_id, id) do
+    with {:ok, id} <- Ecto.UUID.cast(id),
+         reference when not is_nil(reference) <-
+           Repo.one(
+             from d in Drawing,
+               where: d.room_id == ^room_id and d.id == ^id,
+               select: map(d, [:id, :epoch, :source_id, :position, :frame_index])
+           ) do
+      {:ok, reference}
+    else
+      _ -> {:error, :source_unavailable}
+    end
+  end
+
+  # The room lock shares the ordered chat sequence with ordinary messages.
+  # Commit receipts make both inserts and edits safe after uncertain replies.
+  def save_drawing(room_id, draft, commit_id) do
+    Repo.transaction(fn ->
+      room = lock_room!(room_id)
+      require_open!(room)
+      {:ok, commit_id} = Ecto.UUID.cast(commit_id)
+
+      receipt =
+        Repo.one(
+          from c in "room_drawing_commits",
+            where: c.id == type(^commit_id, :binary_id),
+            select: type(c.drawing_id, :binary_id)
+        )
+
+      existing = Repo.get_by(Drawing, id: draft.id, room_id: room_id)
+
+      cond do
+        receipt == draft.id and existing != nil ->
+          %{drawing: existing, message: nil}
+
+        receipt != nil ->
+          Repo.rollback(:commit_conflict)
+
+        existing != nil and existing.edit_revision != draft.edit_revision ->
+          Repo.rollback(:edit_conflict)
+
+        existing == nil and draft.edit_revision != 0 ->
+          Repo.rollback(:edit_conflict)
+
+        existing == nil and draft.elements == [] ->
+          %{drawing: nil, message: nil}
+
+        true ->
+          data =
+            Map.take(draft, [:epoch, :source_id, :position, :frame_index, :geometry, :elements])
+
+          revision = draft.edit_revision + 1
+          drawing = existing || %Drawing{id: draft.id, room_id: room_id}
+          drawing = insert_or_update_drawing!(drawing, Map.put(data, :edit_revision, revision))
+
+          Repo.insert_all("room_drawing_commits", [
+            %{
+              id: Ecto.UUID.dump!(commit_id),
+              drawing_id: Ecto.UUID.dump!(drawing.id),
+              edit_revision: revision
+            }
+          ])
+
+          message =
+            if existing == nil do
+              message =
+                Repo.insert!(%ChatRoomMessage{
+                  room_id: room_id,
+                  drawing_id: drawing.id,
+                  kind: "drawing",
+                  sender_display_name: "Drawing Bot",
+                  sequence: room.next_chat_sequence,
+                  body: "Drawing at " <> drawing_timestamp(drawing.position)
+                })
+
+              update!(
+                Ecto.Changeset.change(room, next_chat_sequence: room.next_chat_sequence + 1)
+              )
+
+              message
+            end
+
+          %{drawing: drawing, message: message}
+      end
+    end)
+  rescue
+    _error in [Postgrex.Error, DBConnection.ConnectionError] -> {:error, :drawing_save_failed}
+  end
+
+  defp insert_or_update_drawing!(%{__meta__: %{state: :built}} = drawing, attrs),
+    do: Repo.insert!(Ecto.Changeset.change(drawing, attrs))
+
+  defp insert_or_update_drawing!(drawing, attrs),
+    do: Repo.update!(Ecto.Changeset.change(drawing, attrs))
+
+  def drawing_timestamp(position) do
+    ms = round(position * 1000)
+    minutes = div(ms, 60_000) |> Integer.to_string() |> String.pad_leading(2, "0")
+    seconds = div(rem(ms, 60_000), 1000) |> Integer.to_string() |> String.pad_leading(2, "0")
+    fraction = rem(ms, 1000) |> Integer.to_string() |> String.pad_leading(3, "0")
+    minutes <> ":" <> seconds <> "." <> fraction
   end
 
   defp new_guest!(room, seats, digest) do

@@ -10,6 +10,7 @@ defmodule ReviewProjectWeb.Hologram.ChatPanel do
   @impl Component
   def init(_props, component, _server) do
     put_state(component,
+      drawing_context: %{owner: false, epoch: nil, source_id: nil},
       draft: "",
       draft_length: 0,
       messages: [],
@@ -52,7 +53,11 @@ defmodule ReviewProjectWeb.Hologram.ChatPanel do
             <span class="message-avatar" aria-hidden="true">{message.initial}</span>
             <div class="min-w-0">
               <div class="message-meta"><strong>{message.sender_display_name}</strong>{%if message.mine}<span>You</span>{/if}<time datetime={message.inserted_at}>{message.time}</time></div>
-              <p>{message.body}</p>
+              {%if message.drawing != nil}
+                <button id="drawing-reference-{message.id}" type="button" class="drawing-link" $click={:reopen_drawing, id: message.drawing.id} disabled={!message.drawing_available || !@drawing_context.owner}>{%if message.drawing_available}{message.body}{%else}Source unavailable · {message.body}{/if}</button>
+              {%else}
+                <p>{message.body}</p>
+              {/if}
             </div>
           </article>
         {/for}
@@ -74,6 +79,23 @@ defmodule ReviewProjectWeb.Hologram.ChatPanel do
   end
 
   @impl Component
+  def action(:drawing_context, params, component) do
+    context = Map.take(params, [:owner, :epoch, :source_id])
+    messages = Enum.map(component.state.messages, &drawing_status(&1, context))
+    component = put_state(component, drawing_context: context, messages: messages)
+    %{component | next_action: Map.get(params, :next_action)}
+  end
+
+  def action(:reopen_drawing, %{id: id}, component) do
+    if component.state.drawing_context.owner and
+         Enum.any?(
+           component.state.messages,
+           &(&1.drawing != nil and &1.drawing.id == id and &1.drawing_available)
+         ),
+       do: put_action(component, name: :drawing_reopen, target: "video-panel", params: %{id: id}),
+       else: component
+  end
+
   def action(:update_draft, %{event: %{value: value}}, component) do
     put_state(component, draft: value, draft_length: length(String.to_charlist(value)))
   end
@@ -100,7 +122,10 @@ defmodule ReviewProjectWeb.Hologram.ChatPanel do
   def action(:activate, params, component) do
     messages =
       params.messages
-      |> Enum.map(&decorate(&1, params.self_id))
+      |> Enum.map(
+        &(decorate(&1, params.self_id)
+          |> drawing_status(component.state.drawing_context))
+      )
       |> merge([])
 
     uncertain = component.state.uncertain or params.uncertain
@@ -243,7 +268,13 @@ defmodule ReviewProjectWeb.Hologram.ChatPanel do
       case params.status do
         "ok" ->
           position = position()
-          messages = Enum.map(params.result, &decorate(&1, component.state.self_id))
+
+          messages =
+            Enum.map(
+              params.result,
+              &(decorate(&1, component.state.self_id)
+                |> drawing_status(component.state.drawing_context))
+            )
 
           component
           |> put_state(
@@ -261,7 +292,9 @@ defmodule ReviewProjectWeb.Hologram.ChatPanel do
 
   defp receive_message(component, raw) do
     position = position()
-    message = decorate(raw, component.state.self_id)
+
+    message =
+      decorate(raw, component.state.self_id) |> drawing_status(component.state.drawing_context)
 
     component
     |> put_state(messages: merge(component.state.messages, [message]))
@@ -332,8 +365,20 @@ defmodule ReviewProjectWeb.Hologram.ChatPanel do
     Map.merge(message, %{
       mine: message.sender_seat_id == self_id,
       initial: String.upcase(String.first(message.sender_display_name) || "?"),
-      time: time
+      time: time,
+      drawing: Map.get(message, :drawing),
+      drawing_available: false
     })
+  end
+
+  defp drawing_status(message, context) do
+    drawing = message.drawing
+
+    Map.put(
+      message,
+      :drawing_available,
+      drawing != nil and drawing.epoch == context.epoch and drawing.source_id == context.source_id
+    )
   end
 
   defp merge(left, right),

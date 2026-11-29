@@ -362,6 +362,66 @@ defmodule ReviewProjectWeb.Hologram.VideoPanelTest do
     assert stale.state.video_id == nil
   end
 
+  test "Destroy can be selected while editing a supported source" do
+    component = VideoPanel.init(%{}, %Component{}, %Server{})
+
+    component =
+      Component.put_state(component,
+        drawing_owner: true,
+        drawing_supported: true,
+        drawing_editing: true
+      )
+
+    updated = VideoPanel.action(:drawing_tool, %{tool: "destroy"}, component)
+    assert updated.state.drawing.tool == "destroy"
+  end
+
+  test "YouTube drawing panel is visibly unavailable with an explanatory popover" do
+    workspace = VideoPanel.init(%{}, %Component{}, %Server{})
+    doc = document(select(workspace, "M7lc1UVf-VE"))
+    assert Enum.count(LazyHTML.query(doc, "#drawing-toolbar[data-unavailable='true']")) == 1
+
+    assert Enum.count(
+             LazyHTML.query(
+               doc,
+               "#drawing-destroy[disabled], #drawing-eraser[disabled], #drawing-actions #drawing-save[disabled]"
+             )
+           ) == 3
+
+    assert Enum.count(
+             LazyHTML.query(
+               doc,
+               "#drawing-unavailable-info:not([disabled])[popovertarget='drawing-unavailable-explanation']"
+             )
+           ) == 1
+
+    assert LazyHTML.text(LazyHTML.query(doc, "#drawing-unavailable-explanation[popover='auto']")) =~
+             "Youtube forbids drawing over the Youtube iframe."
+
+    assert Enum.empty?(LazyHTML.query(doc, "#drawing-colors"))
+    assert Enum.empty?(LazyHTML.query(doc, "#drawing-clear, #drawing-done"))
+
+    for {button, label, icon} <- [
+          {"pencil", "Pencil", "pencil-line"},
+          {"marker", "Marker", "highlighter"},
+          {"arrow", "Arrow", "arrow-down"},
+          {"eraser", "Eraser", "eraser"},
+          {"destroy", "Destroy", "bomb"},
+          {"undo", "Undo", "arrow-counter-clockwise"},
+          {"save", "Save", "floppy-disk"},
+          {"discard", "Discard", "trash"}
+        ] do
+      assert Enum.count(
+               LazyHTML.query(
+                 doc,
+                 "#drawing-#{button}[title='#{label}'][aria-label='#{label}'] [data-icon='#{icon}'][aria-hidden='true']"
+               )
+             ) == 1
+    end
+
+    assert Enum.count(LazyHTML.query(doc, "#drawing-actions #drawing-discard")) == 1
+  end
+
   defp document(component) do
     {html, _, _} =
       Renderer.render_dom(VideoPanel.template().(component.state), %Renderer.Env{}, %Server{})
