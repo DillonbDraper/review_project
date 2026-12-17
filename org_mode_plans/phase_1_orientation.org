@@ -1,0 +1,15 @@
+* Plans to begin orientation for phase one.
+- Many different paths possible for a first step.  Some can be simultaneous, some should be focused on until satisfactory.
+- Possible first steps include:
+  1. Choosing a compositor: smelter, FFMPEG, or other options (need to explore, can probably be done in parallel.)
+  2. Building a player: Hologram is an extremley young ecosystem. We need to determine whether it makes more sense to build a player from scratch, port an existing one from the JS ecosystem, find a way to wrap one (is that even possible?), or call to one in a form of interop.
+  3. Building a chat interface.  This should be relatively simple, as hologram examples exist and we can use normal phoenix channels rather than anything webrtc related.
+  4. Designing the event/logging schemas/behavior.  By this I mean recording pauses, skips, when chat messages are sent, etc.  Logically, this seems like it would go first, but on the flipside chat/player shape may influence it.
+  5. Validating/implementing a TURN (coturn most likely) server for development.  Can probably be done in parallel to another option.
+  6. Room architecture and access model. Another strong "do this first" candidate.
+
+** Changes
+I have also thought a great deal about the shape of this application and production since our phase 0 spikes.  Some additional plans/product shape I've thought about are as follows:
+
+1. SFU vs Mesh.  We definitely want to go with SFU instead of mesh for a *paid* version of this application, but we want to make sure that we also ship a free version that uses mesh.  The mesh/free version will also have no need of final video compositing - that can be a premium feature, and it's also too expensive for me in terms of compute/hosting costs to offer for the free version.  This makes me lean towards wanting focus on the free version first because it's simpler, but I was initially counselled to make sure I implement SFU first and then add on mesh later, as that would be cleaner.
+2. Youtube/Vimeo/etc. vs hosting the video ourselves.  Initially, I decided in the planning phase of this application to handle all of the video hosting/playing within the application. However, upon further review, I believe a fairly large set of users will be unwilling to download/have the ability to download the video for themselves.  This makes it so that we should allow them to select videos from external URLs and embed them (hopefully also using our playing) into the application.  This makes for legal concerns, so we should not composit or download these videos in the same way as the ones we host.  Instead, the final "recording" for paid users in this case will probably just have to be a recording of the host/session managers screen.  Additionally, these externally sourced videos should probably be the *only* source for free users, which should further cut down on hosting costs.

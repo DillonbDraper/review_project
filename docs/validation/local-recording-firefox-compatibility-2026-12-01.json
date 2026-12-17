@@ -1,0 +1,951 @@
+{
+  "date": "2026-12-01T23:53:15.269Z",
+  "scope": "Firefox recording compatibility research; no production recording feature",
+  "root": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201",
+  "hardware": {
+    "host": "Intel i7-12700KF; simulated browser budget, not a measured low-end laptop",
+    "browser_cpus": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "physical_cores": 2,
+    "hardware_threads": 4,
+    "cpu_quota_percent": 400,
+    "memory_limit_gib": 3,
+    "fixture_cpus": "4-15"
+  },
+  "audio_scope": "Private Firefox browser-instance playback sink and monitor; separate Chrome guest playback sink. Per-tab audio isolation is not established.",
+  "dependencies_added": [],
+  "cases": [
+    {
+      "name": "bitrate-6m-1",
+      "mode": "quality",
+      "runner_result": "fail",
+      "driver_result": "interrupted-before-final-driver-report",
+      "report": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/bitrate-6m-1/quality.json",
+      "validation": null,
+      "error": "Error: Timed out: native permission panel /\\(\\d+, \\d+, 394, 122\\) Firefox$/\n    at until (file:///home/dillon/review_project/scripts/lib/spike_browser.mjs:20:9)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/firefox-compat-runner.mjs:55:4",
+      "owned_processes_stopped": true
+    },
+    {
+      "name": "bitrate-6m-2",
+      "mode": "quality",
+      "runner_result": "interrupted-during-manual-picker",
+      "driver_result": "interrupted-before-final-driver-report",
+      "report": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/bitrate-6m-2/quality.json",
+      "validation": null,
+      "error": "Runner received SIGTERM while native picker was inspected; no recording result claimed",
+      "owned_processes_stopped": false
+    },
+    {
+      "name": "bitrate-6m-3",
+      "mode": "quality",
+      "runner_result": "fail",
+      "report": null,
+      "validation": null,
+      "error": "Error: Timed out: Chrome guests\n    at until (file:///home/dillon/review_project/scripts/lib/spike_browser.mjs:20:9)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/firefox-compat-runner.mjs:42:2",
+      "owned_processes_stopped": true
+    },
+    {
+      "name": "bitrate-6m-4",
+      "mode": "quality",
+      "runner_result": "interrupted",
+      "driver_result": "interrupted-before-final-driver-report",
+      "report": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/bitrate-6m-4/quality.json",
+      "validation": null,
+      "owned_processes_stopped": false
+    },
+    {
+      "name": "bitrate-6m-5",
+      "mode": "quality",
+      "runner_result": "fail",
+      "driver_result": "captured-awaiting-file-validation",
+      "validation_result": "transition-quality-fail",
+      "report": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/bitrate-6m-5/quality.json",
+      "validation": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/bitrate-6m-5/quality-validation.json",
+      "error": "AssertionError [ERR_ASSERTION]: validation failed; inspect log\n\n1 !== 0\n\n    at run (file:///home/dillon/review_project/scripts/local_recording_spike/firefox-compat-runner.mjs:34:120)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/firefox-compat-runner.mjs:81:2",
+      "budget_pass": true,
+      "owned_processes_stopped": true,
+      "duration_ms": 156639.5,
+      "capture_mode": "automatic capture up to 60 Hz; worker paints 30 Hz",
+      "timestamp_repair": {
+        "policy": "preserve"
+      },
+      "bookmarks": {
+        "count": 35,
+        "max_event_frame_error_ms": 196,
+        "event_timestamps_unchanged": true,
+        "postcall_recheck": false
+      },
+      "audio_channels": 2,
+      "encoded_transient_min_fps": 22.333333333333332,
+      "encoded_steady_min_fps": 28.257624226914054,
+      "directed_source_type_edges": [
+        "local->local",
+        "local->embedded",
+        "embedded->embedded",
+        "embedded->slippi",
+        "slippi->slippi",
+        "slippi->embedded",
+        "embedded->local",
+        "local->slippi",
+        "slippi->local"
+      ],
+      "content_pass": true,
+      "strict_timestamps": false,
+      "minimum_host_mono_amplitude": 0.011634609482570207,
+      "peak_memory_gib": 2.5646591186523438,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+    },
+    {
+      "name": "direct-1",
+      "mode": "quality",
+      "runner_result": "fail",
+      "report": null,
+      "validation": null,
+      "error": "Error: Timed out: Chrome guests\n    at until (file:///home/dillon/review_project/scripts/lib/spike_browser.mjs:20:9)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/firefox-compat-runner.mjs:53:2",
+      "owned_processes_stopped": true
+    },
+    {
+      "name": "direct-2",
+      "mode": "quality",
+      "runner_result": "fail",
+      "driver_result": "captured-awaiting-file-validation",
+      "validation_result": "steady-quality-fail",
+      "report": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/direct-2/quality.json",
+      "validation": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/direct-2/quality-validation.json",
+      "error": "AssertionError [ERR_ASSERTION]: validation failed; inspect log\n\n1 !== 0\n\n    at run (file:///home/dillon/review_project/scripts/local_recording_spike/firefox-compat-runner.mjs:34:120)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/firefox-compat-runner.mjs:85:2",
+      "budget_pass": true,
+      "owned_processes_stopped": true,
+      "duration_ms": 63133,
+      "capture_mode": "Explicit canvas frames through Mediabunny / WebCodecs",
+      "engine": {
+        "engine": "Mediabunny CanvasSource / WebCodecs",
+        "video_packets": 833,
+        "audio_packets": 3154,
+        "max_pending_mux_bytes": 396496,
+        "video_config": {
+          "codec": "vp8",
+          "width": 1280,
+          "height": 720,
+          "displayWidth": 1280,
+          "displayHeight": 720,
+          "bitrate": 2500000,
+          "bitrateMode": "variable",
+          "alpha": "discard",
+          "framerate": 30,
+          "latencyMode": "quality"
+        },
+        "audio_config": {
+          "codec": "opus",
+          "numberOfChannels": 2,
+          "sampleRate": 48000,
+          "bitrate": 128000,
+          "opus": {
+            "format": "opus"
+          }
+        }
+      },
+      "timestamp_repair": {
+        "policy": "preserve"
+      },
+      "bookmarks": {
+        "count": 12,
+        "max_event_frame_error_ms": 324,
+        "event_timestamps_unchanged": true,
+        "postcall_recheck": false
+      },
+      "audio_channels": 2,
+      "encoded_transient_min_fps": 11.666666666666666,
+      "encoded_steady_min_fps": 13.571428571428571,
+      "directed_source_type_edges": [
+        "local->local"
+      ],
+      "content_pass": true,
+      "strict_timestamps": false,
+      "minimum_host_mono_amplitude": 0.01184448169307414,
+      "peak_memory_gib": 2.3602371215820312,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+    },
+    {
+      "name": "direct-compact-1",
+      "mode": "quality",
+      "runner_result": "fail",
+      "driver_result": "captured-awaiting-file-validation",
+      "validation_result": "steady-quality-fail",
+      "report": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/direct-compact-1/quality.json",
+      "validation": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/direct-compact-1/quality-validation.json",
+      "error": "AssertionError [ERR_ASSERTION]: validation failed; inspect log\n\n1 !== 0\n\n    at run (file:///home/dillon/review_project/scripts/local_recording_spike/firefox-compat-runner.mjs:34:120)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/firefox-compat-runner.mjs:91:2",
+      "budget_pass": true,
+      "owned_processes_stopped": true,
+      "duration_ms": 158500,
+      "capture_mode": "Explicit canvas frames through Mediabunny / WebCodecs",
+      "engine": {
+        "engine": "Mediabunny CanvasSource / WebCodecs",
+        "video_packets": 4702,
+        "audio_packets": 7924,
+        "max_pending_mux_bytes": 1154278,
+        "audio_config": {
+          "codec": "opus",
+          "numberOfChannels": 2,
+          "sampleRate": 48000,
+          "bitrate": 128000,
+          "opus": {
+            "format": "opus"
+          }
+        },
+        "video_config": {
+          "codec": "vp8",
+          "width": 1280,
+          "height": 720,
+          "displayWidth": 1280,
+          "displayHeight": 720,
+          "bitrate": 2500000,
+          "bitrateMode": "variable",
+          "alpha": "discard",
+          "framerate": 30,
+          "latencyMode": "realtime"
+        }
+      },
+      "timestamp_repair": {
+        "policy": "preserve"
+      },
+      "bookmarks": {
+        "count": 35,
+        "max_event_frame_error_ms": 196,
+        "event_timestamps_unchanged": true,
+        "postcall_recheck": false
+      },
+      "audio_channels": 2,
+      "encoded_transient_min_fps": 29.666666666666668,
+      "encoded_steady_min_fps": 29.84599044078598,
+      "directed_source_type_edges": [
+        "local->local",
+        "local->embedded",
+        "embedded->embedded",
+        "embedded->slippi",
+        "slippi->slippi",
+        "slippi->embedded",
+        "embedded->local",
+        "local->slippi",
+        "slippi->local"
+      ],
+      "content_pass": true,
+      "strict_timestamps": false,
+      "source_transient_min_fps": 22,
+      "source_steady_min_fps": 20.61198470038249,
+      "minimum_host_mono_amplitude": 0.011756959811005064,
+      "peak_memory_gib": 2.4630661010742188,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+    },
+    {
+      "name": "direct-narrow-1",
+      "mode": "quality",
+      "runner_result": "fail",
+      "driver_result": "fail",
+      "validation_result": "fail",
+      "report": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/direct-narrow-1/quality.json",
+      "validation": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/direct-narrow-1/quality-validation.json",
+      "error": "Error: Protocol timeout: browsingContext.setViewport\n    at Timeout._onTimeout (file:///home/dillon/review_project/scripts/lib/spike_browser.mjs:90:72)\n    at listOnTimeout (node:internal/timers:605:17)\n    at process.processTimers (node:internal/timers:541:7)",
+      "owned_processes_stopped": true
+    },
+    {
+      "name": "direct-narrow-2",
+      "mode": "quality",
+      "runner_result": "fail",
+      "driver_result": "fail",
+      "validation_result": "fail",
+      "report": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/direct-narrow-2/quality.json",
+      "validation": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/direct-narrow-2/quality-validation.json",
+      "error": "Error: Timed out: native viewport resize\n    at until (file:///home/dillon/review_project/scripts/lib/spike_browser.mjs:20:9)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/quality-harness.mjs:61:3",
+      "owned_processes_stopped": true
+    },
+    {
+      "name": "direct-narrow-3",
+      "mode": "quality",
+      "runner_result": "fail",
+      "driver_result": "fail",
+      "validation_result": "fail",
+      "report": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/direct-narrow-3/quality.json",
+      "validation": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/direct-narrow-3/quality-validation.json",
+      "error": "Error: Timed out: capture granted\n    at until (file:///home/dillon/review_project/scripts/lib/spike_browser.mjs:20:9)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/quality-harness.mjs:113:3",
+      "owned_processes_stopped": true
+    },
+    {
+      "name": "direct-narrow-4",
+      "mode": "quality",
+      "runner_result": "fail",
+      "driver_result": "fail",
+      "validation_result": "fail",
+      "report": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/direct-narrow-4/quality.json",
+      "validation": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/direct-narrow-4/quality-validation.json",
+      "error": "Error: {\"type\":\"error\",\"id\":181,\"error\":\"move target out of bounds\",\"message\":\"Move target (282, 657) is out of bounds of viewport dimensions (959.9000244140625, 620.5999755859375)\",\"stacktrace\":\"RemoteError@chrome://remote/content/shared/RemoteError.sys.mjs:14:8\\nWebDriverError@chrome://remote/content/shared/webdriver/Errors.sys.mjs:169:5\\nMoveTargetOutOfBoundsError@chrome://remote/content/shared/webdriver/Errors.sys.mjs:488:5\\nassertTargetInViewPort@chrome://remote/content/shared/webdriver/Actions.sys.mjs:3280:11\\n_assertInViewPort@chrome://remote/content/webdriver-bidi/modules/windowglobal/input.sys.mjs:208:17\\nhandleCommand@chrome://remote/content/shared/messagehandler/MessageHandler.sys.mjs:299:33\\nreceiveMessage@chrome://remote/content/shared/messagehandler/transports/js-window-actors/MessageHandlerFrameChild.sys.mjs:78:37\\n\"}\n    at WebSocket.<anonymous> (file:///home/dillon/review_project/scripts/lib/spike_browser.mjs:42:43)\n    at [nodejs.internal.kHybridDispatch] (node:internal/event_target:843:20)\n    at WebSocket.dispatchEvent (node:internal/event_target:776:26)\n    at fireEvent (node:internal/deps/undici/undici:14147:14)\n    at #onMessage (node:internal/deps/undici/undici:15425:9)\n    at Object.onMessage (node:internal/deps/undici/undici:15138:76)\n    at websocketMessageReceived (node:internal/deps/undici/undici:14151:15)\n    at ByteParser.run (node:internal/deps/undici/undici:14840:19)\n    at ByteParser._write (node:internal/deps/undici/undici:14734:14)\n    at writeOrBuffer (node:internal/streams/writable:570:12)",
+      "owned_processes_stopped": true,
+      "duration_ms": 14366,
+      "capture_mode": "Explicit canvas frames through Mediabunny / WebCodecs",
+      "engine": {
+        "engine": "Mediabunny CanvasSource / WebCodecs",
+        "video_packets": 423,
+        "audio_packets": 713,
+        "max_pending_mux_bytes": 671101,
+        "audio_config": {
+          "codec": "opus",
+          "numberOfChannels": 2,
+          "sampleRate": 48000,
+          "bitrate": 128000,
+          "opus": {
+            "format": "opus"
+          }
+        },
+        "video_config": {
+          "codec": "vp8",
+          "width": 1280,
+          "height": 720,
+          "displayWidth": 1280,
+          "displayHeight": 720,
+          "bitrate": 2500000,
+          "bitrateMode": "variable",
+          "alpha": "discard",
+          "framerate": 30,
+          "latencyMode": "realtime"
+        }
+      },
+      "timestamp_repair": {
+        "policy": "preserve"
+      },
+      "audio_channels": 2
+    },
+    {
+      "name": "direct-realtime-1",
+      "mode": "quality",
+      "runner_result": "fail",
+      "driver_result": "captured-awaiting-file-validation",
+      "validation_result": "transition-quality-fail",
+      "report": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/direct-realtime-1/quality.json",
+      "validation": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/direct-realtime-1/quality-validation.json",
+      "error": "AssertionError [ERR_ASSERTION]: validation failed; inspect log\n\n1 !== 0\n\n    at run (file:///home/dillon/review_project/scripts/local_recording_spike/firefox-compat-runner.mjs:34:120)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/firefox-compat-runner.mjs:85:2",
+      "budget_pass": true,
+      "owned_processes_stopped": true,
+      "duration_ms": 57300.00000000001,
+      "capture_mode": "Explicit canvas frames through Mediabunny / WebCodecs",
+      "engine": {
+        "engine": "Mediabunny CanvasSource / WebCodecs",
+        "video_packets": 1704,
+        "audio_packets": 2859,
+        "max_pending_mux_bytes": 1056987,
+        "video_config": {
+          "codec": "vp8",
+          "width": 1280,
+          "height": 720,
+          "displayWidth": 1280,
+          "displayHeight": 720,
+          "bitrate": 2500000,
+          "bitrateMode": "variable",
+          "alpha": "discard",
+          "framerate": 30,
+          "latencyMode": "realtime"
+        },
+        "audio_config": {
+          "codec": "opus",
+          "numberOfChannels": 2,
+          "sampleRate": 48000,
+          "bitrate": 128000,
+          "opus": {
+            "format": "opus"
+          }
+        }
+      },
+      "timestamp_repair": {
+        "policy": "preserve"
+      },
+      "bookmarks": {
+        "count": 12,
+        "max_event_frame_error_ms": 49,
+        "event_timestamps_unchanged": true,
+        "postcall_recheck": false
+      },
+      "audio_channels": 2,
+      "encoded_transient_min_fps": 29.666666666666668,
+      "encoded_steady_min_fps": 29.950969942442978,
+      "directed_source_type_edges": [
+        "local->local"
+      ],
+      "content_pass": true,
+      "strict_timestamps": false,
+      "source_transient_min_fps": 24,
+      "source_steady_min_fps": 26.628833351522427,
+      "minimum_host_mono_amplitude": 0.011916124653805137,
+      "peak_memory_gib": 2.2284202575683594,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+    },
+    {
+      "name": "direct-realtime-60-1",
+      "mode": "quality",
+      "runner_result": "fail",
+      "driver_result": "captured-awaiting-file-validation",
+      "validation_result": "steady-quality-fail",
+      "report": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/direct-realtime-60-1/quality.json",
+      "validation": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/direct-realtime-60-1/quality-validation.json",
+      "error": "AssertionError [ERR_ASSERTION]: validation failed; inspect log\n\n1 !== 0\n\n    at run (file:///home/dillon/review_project/scripts/local_recording_spike/firefox-compat-runner.mjs:34:120)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/firefox-compat-runner.mjs:85:2",
+      "budget_pass": true,
+      "owned_processes_stopped": true,
+      "duration_ms": 163200,
+      "capture_mode": "Explicit canvas frames through Mediabunny / WebCodecs",
+      "engine": {
+        "engine": "Mediabunny CanvasSource / WebCodecs",
+        "video_packets": 4830,
+        "audio_packets": 8154,
+        "max_pending_mux_bytes": 872507,
+        "audio_config": {
+          "codec": "opus",
+          "numberOfChannels": 2,
+          "sampleRate": 48000,
+          "bitrate": 128000,
+          "opus": {
+            "format": "opus"
+          }
+        },
+        "video_config": {
+          "codec": "vp8",
+          "width": 1280,
+          "height": 720,
+          "displayWidth": 1280,
+          "displayHeight": 720,
+          "bitrate": 2500000,
+          "bitrateMode": "variable",
+          "alpha": "discard",
+          "framerate": 30,
+          "latencyMode": "realtime"
+        }
+      },
+      "timestamp_repair": {
+        "policy": "preserve"
+      },
+      "bookmarks": {
+        "count": 35,
+        "max_event_frame_error_ms": 312,
+        "event_timestamps_unchanged": true,
+        "postcall_recheck": false
+      },
+      "audio_channels": 2,
+      "encoded_transient_min_fps": 29,
+      "encoded_steady_min_fps": 29.852309626060542,
+      "directed_source_type_edges": [
+        "local->local",
+        "local->embedded",
+        "embedded->embedded",
+        "embedded->slippi",
+        "slippi->slippi",
+        "slippi->embedded",
+        "embedded->local",
+        "local->slippi",
+        "slippi->local"
+      ],
+      "content_pass": true,
+      "strict_timestamps": false,
+      "source_transient_min_fps": 23.666666666666668,
+      "source_steady_min_fps": 21.011508816386865,
+      "minimum_host_mono_amplitude": 0.010003015631952555,
+      "peak_memory_gib": 2.8195724487304688,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+    },
+    {
+      "name": "direct-vfr-1",
+      "mode": "quality",
+      "runner_result": "fail",
+      "driver_result": "captured-awaiting-file-validation",
+      "validation_result": "transition-quality-fail",
+      "report": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/direct-vfr-1/quality.json",
+      "validation": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/direct-vfr-1/quality-validation.json",
+      "error": "AssertionError [ERR_ASSERTION]: validation failed; inspect log\n\n1 !== 0\n\n    at run (file:///home/dillon/review_project/scripts/local_recording_spike/firefox-compat-runner.mjs:34:120)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/firefox-compat-runner.mjs:91:2",
+      "budget_pass": true,
+      "owned_processes_stopped": true,
+      "duration_ms": 156533,
+      "capture_mode": "Explicit canvas frames through Mediabunny / WebCodecs",
+      "engine": {
+        "engine": "Mediabunny CanvasSource / WebCodecs",
+        "video_packets": 4645,
+        "audio_packets": 7826,
+        "max_pending_mux_bytes": 900301,
+        "video_config": {
+          "codec": "vp8",
+          "width": 1280,
+          "height": 720,
+          "displayWidth": 1280,
+          "displayHeight": 720,
+          "bitrate": 2500000,
+          "bitrateMode": "variable",
+          "alpha": "discard",
+          "latencyMode": "realtime"
+        },
+        "audio_config": {
+          "codec": "opus",
+          "numberOfChannels": 2,
+          "sampleRate": 48000,
+          "bitrate": 128000,
+          "opus": {
+            "format": "opus"
+          }
+        }
+      },
+      "timestamp_repair": {
+        "policy": "preserve"
+      },
+      "bookmarks": {
+        "count": 37,
+        "max_event_frame_error_ms": 30,
+        "event_timestamps_unchanged": true,
+        "postcall_recheck": false
+      },
+      "audio_channels": 2,
+      "encoded_transient_min_fps": 29.333333333333332,
+      "encoded_steady_min_fps": 29.801324503311257,
+      "directed_source_type_edges": [
+        "local->local",
+        "local->embedded",
+        "embedded->embedded",
+        "embedded->slippi",
+        "slippi->slippi",
+        "slippi->embedded",
+        "embedded->local",
+        "local->slippi",
+        "slippi->local"
+      ],
+      "content_pass": true,
+      "strict_timestamps": true,
+      "source_transient_min_fps": 19.333333333333332,
+      "source_steady_min_fps": 25.492973090750628,
+      "minimum_host_mono_amplitude": 0.011867364570518894,
+      "peak_memory_gib": 2.712726593017578,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+    },
+    {
+      "name": "direct-vfr-540p-1",
+      "mode": "quality",
+      "runner_result": "fail",
+      "driver_result": "captured-awaiting-file-validation",
+      "validation_result": "transition-quality-fail",
+      "report": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/direct-vfr-540p-1/quality.json",
+      "validation": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/direct-vfr-540p-1/quality-validation.json",
+      "error": "AssertionError [ERR_ASSERTION]: validation failed; inspect log\n\n1 !== 0\n\n    at run (file:///home/dillon/review_project/scripts/local_recording_spike/firefox-compat-runner.mjs:34:120)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/firefox-compat-runner.mjs:91:2",
+      "budget_pass": true,
+      "owned_processes_stopped": true,
+      "duration_ms": 153486,
+      "capture_mode": "Explicit canvas frames through Mediabunny / WebCodecs",
+      "engine": {
+        "engine": "Mediabunny CanvasSource / WebCodecs",
+        "video_packets": 4567,
+        "audio_packets": 7672,
+        "max_pending_mux_bytes": 433622,
+        "video_config": {
+          "codec": "vp8",
+          "width": 960,
+          "height": 540,
+          "displayWidth": 960,
+          "displayHeight": 540,
+          "bitrate": 2500000,
+          "bitrateMode": "variable",
+          "alpha": "discard",
+          "latencyMode": "realtime"
+        },
+        "audio_config": {
+          "codec": "opus",
+          "numberOfChannels": 2,
+          "sampleRate": 48000,
+          "bitrate": 128000,
+          "opus": {
+            "format": "opus"
+          }
+        }
+      },
+      "timestamp_repair": {
+        "policy": "preserve"
+      },
+      "bookmarks": {
+        "count": 37,
+        "max_event_frame_error_ms": 19,
+        "event_timestamps_unchanged": true,
+        "postcall_recheck": false
+      },
+      "audio_channels": 2,
+      "encoded_transient_min_fps": 29.666666666666668,
+      "encoded_steady_min_fps": 29.9150016558119,
+      "directed_source_type_edges": [
+        "local->local",
+        "local->embedded",
+        "embedded->embedded",
+        "embedded->slippi",
+        "slippi->slippi",
+        "slippi->embedded",
+        "embedded->local",
+        "local->slippi",
+        "slippi->local"
+      ],
+      "content_pass": true,
+      "strict_timestamps": true,
+      "source_transient_min_fps": 21,
+      "source_steady_min_fps": 26.284218562547714,
+      "minimum_host_mono_amplitude": 0.011656200400763348,
+      "peak_memory_gib": 2.5737762451171875,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+    },
+    {
+      "name": "hybrid-1",
+      "mode": "quality",
+      "runner_result": "fail",
+      "driver_result": "fail",
+      "validation_result": "fail",
+      "report": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/hybrid-1/quality.json",
+      "validation": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/hybrid-1/quality-validation.json",
+      "error": "AssertionError [ERR_ASSERTION]: No real focus loss\n    at file:///home/dillon/review_project/scripts/local_recording_spike/quality-harness.mjs:116:57",
+      "owned_processes_stopped": true,
+      "duration_ms": 158779.5,
+      "capture_mode": "automatic capture up to 60 Hz; worker paints 30 Hz",
+      "timestamp_repair": {
+        "policy": "preserve"
+      },
+      "audio_channels": 2
+    },
+    {
+      "name": "native-all-1",
+      "mode": "quality",
+      "runner_result": "fail",
+      "driver_result": "fail",
+      "validation_result": "fail",
+      "report": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/native-all-1/quality.json",
+      "validation": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/native-all-1/quality-validation.json",
+      "error": "AssertionError [ERR_ASSERTION]: No real focus loss\n    at file:///home/dillon/review_project/scripts/local_recording_spike/quality-harness.mjs:116:57",
+      "owned_processes_stopped": true,
+      "duration_ms": 158439.5,
+      "capture_mode": "automatic capture up to 60 Hz; worker paints 30 Hz",
+      "timestamp_repair": {
+        "policy": "preserve"
+      },
+      "audio_channels": 2
+    },
+    {
+      "name": "on-change-1",
+      "mode": "quality",
+      "runner_result": "fail",
+      "driver_result": "fail",
+      "validation_result": "fail",
+      "report": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/on-change-1/quality.json",
+      "validation": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/on-change-1/quality-validation.json",
+      "error": "Error: Timed out: capture granted\n    at until (file:///home/dillon/review_project/scripts/lib/spike_browser.mjs:20:9)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/quality-harness.mjs:98:3",
+      "owned_processes_stopped": true
+    },
+    {
+      "name": "on-change-2",
+      "mode": "quality",
+      "runner_result": "fail",
+      "driver_result": "captured-awaiting-file-validation",
+      "validation_result": "transition-quality-fail",
+      "report": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/on-change-2/quality.json",
+      "validation": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/on-change-2/quality-validation.json",
+      "error": "AssertionError [ERR_ASSERTION]: validation failed; inspect log\n\n1 !== 0\n\n    at run (file:///home/dillon/review_project/scripts/local_recording_spike/firefox-compat-runner.mjs:34:120)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/firefox-compat-runner.mjs:81:2",
+      "budget_pass": true,
+      "owned_processes_stopped": true,
+      "duration_ms": 156739.50000000003,
+      "capture_mode": "automatic capture on canvas changes; worker paints 30 Hz",
+      "timestamp_repair": {
+        "policy": "preserve"
+      },
+      "bookmarks": {
+        "count": 37,
+        "max_event_frame_error_ms": 138,
+        "event_timestamps_unchanged": true,
+        "postcall_recheck": false
+      },
+      "audio_channels": 2,
+      "encoded_transient_min_fps": 22.333333333333332,
+      "encoded_steady_min_fps": 29.399187513363266,
+      "directed_source_type_edges": [
+        "local->local",
+        "local->embedded",
+        "embedded->embedded",
+        "embedded->slippi",
+        "slippi->slippi",
+        "slippi->embedded",
+        "embedded->local",
+        "local->slippi",
+        "slippi->local"
+      ],
+      "content_pass": true,
+      "strict_timestamps": false,
+      "minimum_host_mono_amplitude": 0.011916694863975327,
+      "peak_memory_gib": 2.5353736877441406,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+    },
+    {
+      "name": "refresh-1",
+      "mode": "quality",
+      "runner_result": "fail",
+      "driver_result": "captured-awaiting-file-validation",
+      "validation_result": "transition-quality-fail",
+      "report": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/refresh-1/quality.json",
+      "validation": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/refresh-1/quality-validation.json",
+      "error": "AssertionError [ERR_ASSERTION]: validation failed; inspect log\n\n1 !== 0\n\n    at run (file:///home/dillon/review_project/scripts/local_recording_spike/firefox-compat-runner.mjs:34:120)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/firefox-compat-runner.mjs:81:2",
+      "budget_pass": true,
+      "owned_processes_stopped": true,
+      "duration_ms": 57399.5,
+      "capture_mode": "automatic capture up to 60 Hz; worker paints 30 Hz",
+      "timestamp_repair": {
+        "policy": "preserve"
+      },
+      "bookmarks": {
+        "count": 12,
+        "max_event_frame_error_ms": 99,
+        "event_timestamps_unchanged": true,
+        "postcall_recheck": false
+      },
+      "audio_channels": 2,
+      "encoded_transient_min_fps": 21.666666666666668,
+      "encoded_steady_min_fps": 29.3805685193042,
+      "directed_source_type_edges": [
+        "local->local"
+      ],
+      "content_pass": true,
+      "strict_timestamps": true,
+      "minimum_host_mono_amplitude": 0.011916082437361492,
+      "peak_memory_gib": 2.3170089721679688,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+    },
+    {
+      "name": "youtube-1",
+      "mode": "youtube",
+      "runner_result": "fail",
+      "driver_result": "fail",
+      "report": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/youtube-1/youtube-recording.json",
+      "validation": null,
+      "error": "Error: Timed out: player playing\n    at until (file:///home/dillon/review_project/scripts/lib/spike_browser.mjs:20:9)\n    at async playback (file:///home/dillon/review_project/scripts/local_recording_spike/youtube-firefox-harness.mjs:27:2)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/youtube-firefox-harness.mjs:56:2",
+      "owned_processes_stopped": true,
+      "video_id": "YE7VzlLtp-4",
+      "saved_phase_min_fps": null,
+      "attribution": {
+        "title": "Big Buck Bunny",
+        "author": "Blender Foundation",
+        "source": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/",
+        "license_statement": "https://peach.blender.org/about/",
+        "credit": "(c) copyright 2008, Blender Foundation / www.bigbuckbunny.org",
+        "changes": "Excerpts captured from the visible YouTube player, scaled and combined with synthetic conference participants."
+      }
+    },
+    {
+      "name": "youtube-2",
+      "mode": "youtube",
+      "runner_result": "interrupted",
+      "report": null,
+      "validation": null,
+      "owned_processes_stopped": false
+    },
+    {
+      "name": "youtube-3",
+      "mode": "youtube",
+      "runner_result": "fail",
+      "report": null,
+      "validation": null,
+      "error": "Error: Timed out: Chrome guests\n    at until (file:///home/dillon/review_project/scripts/lib/spike_browser.mjs:20:9)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/firefox-compat-runner.mjs:49:2",
+      "owned_processes_stopped": true
+    },
+    {
+      "name": "youtube-4",
+      "mode": "youtube",
+      "runner_result": "fail",
+      "driver_result": "captured-awaiting-validation",
+      "validation_result": "fail",
+      "report": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/youtube-4/youtube-recording.json",
+      "validation": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/youtube-4/youtube-recording-validation.json",
+      "error": "AssertionError [ERR_ASSERTION]: validation failed; inspect log\n\n1 !== 0\n\n    at run (file:///home/dillon/review_project/scripts/local_recording_spike/firefox-compat-runner.mjs:34:120)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/firefox-compat-runner.mjs:80:2",
+      "budget_pass": false,
+      "owned_processes_stopped": true,
+      "duration_ms": 79459.49999999999,
+      "capture_mode": "automatic capture up to 60 Hz; worker paints 30 Hz",
+      "timestamp_repair": {
+        "policy": "preserve"
+      },
+      "audio_channels": 2,
+      "video_id": "YE7VzlLtp-4",
+      "saved_phase_min_fps": null,
+      "attribution": {
+        "title": "Big Buck Bunny",
+        "author": "Blender Foundation",
+        "source": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/",
+        "license_statement": "https://peach.blender.org/about/",
+        "credit": "(c) copyright 2008, Blender Foundation / www.bigbuckbunny.org",
+        "changes": "Excerpts captured from the visible YouTube player, scaled and combined with synthetic conference participants."
+      },
+      "peak_memory_gib": 2.264751434326172,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+    },
+    {
+      "name": "youtube-5",
+      "mode": "youtube",
+      "runner_result": "fail",
+      "driver_result": "fail",
+      "validation_result": "fail",
+      "report": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/youtube-5/youtube-recording.json",
+      "validation": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/youtube-5/youtube-recording-validation.json",
+      "error": "Error: Timed out: authenticated workspace\n    at until (file:///home/dillon/review_project/scripts/lib/spike_browser.mjs:20:9)\n    at async createRoom (file:///home/dillon/review_project/scripts/local_recording_spike/harness.mjs:105:3)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/youtube-firefox-harness.mjs:53:10",
+      "owned_processes_stopped": true,
+      "video_id": "YE7VzlLtp-4",
+      "saved_phase_min_fps": null,
+      "attribution": {
+        "title": "Big Buck Bunny",
+        "author": "Blender Foundation",
+        "source": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/",
+        "license_statement": "https://peach.blender.org/about/",
+        "credit": "(c) copyright 2008, Blender Foundation / www.bigbuckbunny.org",
+        "changes": "Excerpts captured from the visible YouTube player, scaled and combined with synthetic conference participants."
+      }
+    },
+    {
+      "name": "youtube-6",
+      "mode": "youtube",
+      "runner_result": "fail",
+      "driver_result": "fail",
+      "validation_result": "fail",
+      "report": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/youtube-6/youtube-recording.json",
+      "validation": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/youtube-6/youtube-recording-validation.json",
+      "error": "Error: Timed out: official player direct click\n    at until (file:///home/dillon/review_project/scripts/lib/spike_browser.mjs:20:9)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/youtube-firefox-harness.mjs:61:3",
+      "owned_processes_stopped": true,
+      "video_id": "YE7VzlLtp-4",
+      "saved_phase_min_fps": null,
+      "attribution": {
+        "title": "Big Buck Bunny",
+        "author": "Blender Foundation",
+        "source": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/",
+        "license_statement": "https://peach.blender.org/about/",
+        "credit": "(c) copyright 2008, Blender Foundation / www.bigbuckbunny.org",
+        "changes": "Excerpts captured from the visible YouTube player, scaled and combined with synthetic conference participants."
+      }
+    },
+    {
+      "name": "youtube-7",
+      "mode": "youtube",
+      "runner_result": "fail",
+      "driver_result": "fail",
+      "validation_result": "fail",
+      "report": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/youtube-7/youtube-recording.json",
+      "validation": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/youtube-7/youtube-recording-validation.json",
+      "error": "Error: Timed out: official player direct click\n    at until (file:///home/dillon/review_project/scripts/lib/spike_browser.mjs:20:9)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/youtube-firefox-harness.mjs:61:3",
+      "owned_processes_stopped": true,
+      "video_id": "YE7VzlLtp-4",
+      "saved_phase_min_fps": null,
+      "attribution": {
+        "title": "Big Buck Bunny",
+        "author": "Blender Foundation",
+        "source": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/",
+        "license_statement": "https://peach.blender.org/about/",
+        "credit": "(c) copyright 2008, Blender Foundation / www.bigbuckbunny.org",
+        "changes": "Excerpts captured from the visible YouTube player, scaled and combined with synthetic conference participants."
+      }
+    },
+    {
+      "name": "youtube-8",
+      "mode": "youtube",
+      "runner_result": "fail",
+      "driver_result": "fail",
+      "validation_result": "fail",
+      "report": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/youtube-8/youtube-recording.json",
+      "validation": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/youtube-8/youtube-recording-validation.json",
+      "error": "Error: Protocol timeout: browsingContext.create\n    at Timeout._onTimeout (file:///home/dillon/review_project/scripts/lib/spike_browser.mjs:90:72)\n    at listOnTimeout (node:internal/timers:605:17)\n    at process.processTimers (node:internal/timers:541:7)",
+      "owned_processes_stopped": true,
+      "duration_ms": 95039.49999999999,
+      "capture_mode": "automatic capture up to 60 Hz; worker paints 30 Hz",
+      "timestamp_repair": {
+        "policy": "bounded-video-ms-v1",
+        "tick_ms": 1,
+        "max_allowed_shift_ms": 2,
+        "repaired_packets": 0,
+        "repaired_runs": 0,
+        "max_shift_ms": 0,
+        "packets": 2823
+      },
+      "audio_channels": 2,
+      "video_id": "YE7VzlLtp-4",
+      "saved_phase_min_fps": null,
+      "attribution": {
+        "title": "Big Buck Bunny",
+        "author": "Blender Foundation",
+        "source": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/",
+        "license_statement": "https://peach.blender.org/about/",
+        "credit": "(c) copyright 2008, Blender Foundation / www.bigbuckbunny.org",
+        "changes": "Excerpts captured from the visible YouTube player, scaled and combined with synthetic conference participants."
+      }
+    },
+    {
+      "name": "youtube-9",
+      "mode": "youtube",
+      "runner_result": "pass",
+      "driver_result": "captured-awaiting-validation",
+      "validation_result": "pass",
+      "report": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/youtube-9/youtube-recording.json",
+      "validation": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/youtube-9/youtube-recording-validation.json",
+      "budget_pass": true,
+      "owned_processes_stopped": true,
+      "duration_ms": 96819.49999999999,
+      "capture_mode": "automatic capture up to 60 Hz; worker paints 30 Hz",
+      "timestamp_repair": {
+        "policy": "bounded-video-ms-v1",
+        "tick_ms": 1,
+        "max_allowed_shift_ms": 2,
+        "repaired_packets": 3,
+        "repaired_runs": 3,
+        "max_shift_ms": 1,
+        "packets": 2846
+      },
+      "bookmarks": {
+        "count": 15,
+        "max_event_frame_error_ms": 56
+      },
+      "audio_channels": 2,
+      "video_id": "YE7VzlLtp-4",
+      "same_window_tab": {
+        "all_hidden": true,
+        "all_source_available": true
+      },
+      "background": {
+        "samples": 20,
+        "all_unfocused": true,
+        "source_advanced_s": 20.260332923706052,
+        "source_rgb_change": 77.66550925925925
+      },
+      "saved_phase_min_fps": 29.244068420084606,
+      "attribution": {
+        "title": "Big Buck Bunny",
+        "author": "Blender Foundation",
+        "source": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/",
+        "license_statement": "https://peach.blender.org/about/",
+        "credit": "(c) copyright 2008, Blender Foundation / www.bigbuckbunny.org",
+        "changes": "Excerpts captured from the visible YouTube player, scaled and combined with synthetic conference participants."
+      },
+      "peak_memory_gib": 2.1649856567382812,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+    }
+  ],
+  "earlier_repaired_youtube": {
+    "result": "pass",
+    "report": "/home/dillon/review_project/tmp/local-recording-spike/firefox-compat-20261201/youtube-4/repaired/youtube-recording-validation.json",
+    "note": "Functionality proof only; original capture had an escaped thread. Later youtube-9 qualifies the hardware budget.",
+    "bookmarks": {
+      "count": 14,
+      "max_event_frame_error_ms": 120
+    }
+  }
+}

@@ -1,0 +1,1036 @@
+{
+  "local_date": "2026-11-29",
+  "timezone": "America/Chicago",
+  "status": "Isolated research; final full-duration pipeline and bounded WebM repair validated on this machine",
+  "production_changes": false,
+  "release_contract_changed": false,
+  "new_dependencies": false,
+  "recording_media_uploaded": false,
+  "environment": {
+    "cpu": "Intel i7-12700KF, 20 logical CPUs",
+    "ram": "approximately 47 GiB",
+    "os": "Linux",
+    "chrome": "Chrome/158.0.8127.36",
+    "firefox": "160.0.1",
+    "mode": "Headless; launched with --disable-gpu; no background-throttling exemptions",
+    "devices": "Synthetic cameras with independently advancing clocks and distinct test tones; actual browser WebRTC, MediaRecorder, IndexedDB and OPFS",
+    "meaning": "High-end development desktop; five clients are simulated locally. Not ordinary-laptop, physical-device, WAN/TURN, Edge, Safari or cross-platform acceptance."
+  },
+  "timestamp_semantics": "Monotonic local receipt/visibility mapped to each recording, preserving message IDs/server UTC separately; not exact server acceptance time.",
+  "clock_measurement": "Embedded frame clock has 10 ms resolution. Reported errors are sampled measurements, not bounds for every possible event. Frame-clock alignment, event-to-frame offset, and seek target/presented-media-time offset are distinct.",
+  "final_full_run": {
+    "source": "tmp/local-recording-spike/final-soak-20261129/soak.json",
+    "result": "pass",
+    "browser": "Chrome/158.0.8127.36",
+    "participants": 5,
+    "persistent_host": true,
+    "continuous_source": true,
+    "duration_ms": 1802113,
+    "bytes": 440215048,
+    "video_packets": 52107,
+    "effective_encoded_fps": 28.914391050949636,
+    "stop_to_file_ms": 6431.299999999814,
+    "stats": {
+      "frames": 52109,
+      "max_frame_gap_ms": 424.79999999981374,
+      "paint_cpu_ms": 137801.7000056319,
+      "pending_peak_bytes": 305008
+    },
+    "remux": {
+      "bytes": 440215048,
+      "duration_ms": 1802113,
+      "last_video_ms": 1802068,
+      "clusters": 2661,
+      "keyframes": 895,
+      "samples": {
+        "1": 30035,
+        "2": 52107
+      },
+      "tracks": [
+        {
+          "number": 1,
+          "type": 2,
+          "codec": "A_OPUS"
+        },
+        {
+          "number": 2,
+          "type": 1,
+          "codec": "V_VP8"
+        }
+      ],
+      "trimmed_tail": false,
+      "trimmed_tail_bytes": 0,
+      "container_seek_index": "rebuilt SeekHead and video keyframe Cues",
+      "mode": "local-streaming-webm-remux"
+    },
+    "bookmarks": {
+      "count": 36,
+      "max_recorded_clock_error_ms": 40,
+      "max_event_to_recorded_frame_ms": 55.700000000186265,
+      "max_event_to_media_time_ms": 75.90000000037253,
+      "max_target_to_media_time_ms": 97.76666666666279,
+      "seek_latency_ms": {
+        "min": 17,
+        "p95": 132.69999999925494,
+        "max": 132.70000000018626
+      }
+    },
+    "heap_bytes": {
+      "min": 15906520,
+      "max": 49204604,
+      "first": 22499988,
+      "last": 27645592
+    },
+    "profile_rss_kib": {
+      "before": 4365664,
+      "after": 4701292,
+      "scope": "Sum of process RSS with five simulated participants; shared pages may be counted repeatedly; no recording-only cost/control."
+    },
+    "events": [
+      {
+        "at_seconds": 180.733600054,
+        "action": "recording tab hidden"
+      },
+      {
+        "at_seconds": 601.21837985,
+        "action": "guest camera/microphone off and on"
+      },
+      {
+        "at_seconds": 720.987600027,
+        "action": "recording tab visible"
+      },
+      {
+        "at_seconds": 900.536841516,
+        "action": "all microphones off and source muted"
+      },
+      {
+        "at_seconds": 900.536841516,
+        "action": "recording tab hidden"
+      },
+      {
+        "at_seconds": 1201.4961629240001,
+        "action": "guest explicitly leaves and a fresh guest joins"
+      },
+      {
+        "at_seconds": 1440.0325851429998,
+        "action": "microphones and source audio restored"
+      },
+      {
+        "at_seconds": 1440.0325851429998,
+        "action": "recording tab visible"
+      }
+    ],
+    "decoder": "",
+    "implementation_sha256": {
+      "recorder.mjs": "3ae44745d2c4c7c1283a74408db12128d783d94085d109116666acd6738af73f",
+      "storage.mjs": "6c3cd49b7a63ddc3be385009dc912c214dfd40646e48f02b5d04762df230ebb6",
+      "remux.mjs": "631758881a7256e8aab024d42f64a2789458ef3cebb251f0c83ec9e0a5029115",
+      "frame-clock.mjs": "b5a4f787548cf7c7b65985a23f64e4b0020d2d89fb4a6211983a790c25f13e87",
+      "background-fixture.mjs": "a1a90c358066b26620c79e63466c710a00f79d3e755b33cd13abd04a45367ab3",
+      "harness.mjs": "260387cb5982f33f4106e7bdff3f03e9f857cee4bacb8f9b99ead9ba45088d02",
+      "soak.mjs": "25e8740d32469285f7d26b0623168730439cc7650db60a5c1897fa31d792d983"
+    }
+  },
+  "independent_validation": {
+    "source": "tmp/local-recording-spike/final-soak-20261129/independent-validation.json",
+    "date": "2026-11-29T15:10:02.083Z",
+    "result": "pass",
+    "scope": "Independent decoded audio and per-stream packet timing of the continuous-source soak",
+    "streams": [
+      {
+        "index": 0,
+        "packets": 30035,
+        "nonincreasing_dts": 0,
+        "min_gap_ms": 49.999999999954525,
+        "p95_gap_ms": 66.0000000000025,
+        "max_gap_ms": 68.00000000001205,
+        "keyframes": 30035
+      },
+      {
+        "index": 1,
+        "packets": 52107,
+        "nonincreasing_dts": 0,
+        "min_gap_ms": 5.999999999858119,
+        "p95_gap_ms": 48.00000000000182,
+        "max_gap_ms": 426.00000000015825,
+        "keyframes": 895
+      }
+    ],
+    "audio": [
+      {
+        "label": "mixed",
+        "at_seconds": 30,
+        "rms": 0.03034130332742285,
+        "amplitudes": {
+          "220": 0.019990488731334896,
+          "440": 0.016908843125759392,
+          "660": 0.016790320322493606,
+          "770": 0.016860741192559824,
+          "880": 0.017270816891879884,
+          "990": 0.017091695179036602
+        }
+      },
+      {
+        "label": "silent hidden",
+        "at_seconds": 1170,
+        "rms": 0,
+        "amplitudes": {
+          "220": 0,
+          "440": 0,
+          "660": 0,
+          "770": 0,
+          "880": 0,
+          "990": 0
+        }
+      },
+      {
+        "label": "restored",
+        "at_seconds": 1620,
+        "rms": 0.03035109705266263,
+        "amplitudes": {
+          "220": 0.019587361325682884,
+          "440": 0.01717099421569377,
+          "660": 0.01722520852449411,
+          "770": 0.01712120379636541,
+          "880": 0.016924882146190635,
+          "990": 0.016895012612645827
+        }
+      }
+    ],
+    "decoder": ""
+  },
+  "long_tail_repair": {
+    "source": "tmp/local-recording-spike/final-soak-20261129/long-repair.json",
+    "result": "pass",
+    "scope": "Simulated incomplete last saved block in the retained long WebM journal; original journal/export preserved. Actual process crashes are a separate test.",
+    "repair": {
+      "wall_ms": 6408.299999999814,
+      "removed_input_bytes": 137,
+      "original_raw_chunks": 1765,
+      "retained_raw_chunks": 1765,
+      "duration_ms": 1802113,
+      "bytes": 440208317,
+      "remux": {
+        "bytes": 440208317,
+        "duration_ms": 1802113,
+        "last_video_ms": 1802034,
+        "clusters": 2661,
+        "keyframes": 895,
+        "samples": {
+          "1": 30035,
+          "2": 52106
+        },
+        "tracks": [
+          {
+            "number": 1,
+            "type": 2,
+            "codec": "A_OPUS"
+          },
+          {
+            "number": 2,
+            "type": 1,
+            "codec": "V_VP8"
+          }
+        ],
+        "trimmed_tail": true,
+        "trimmed_tail_bytes": 6594,
+        "container_seek_index": "rebuilt SeekHead and video keyframe Cues",
+        "mode": "local-streaming-webm-remux"
+      }
+    },
+    "payload_integrity": {
+      "original_packets": 82142,
+      "retained_packets": 82141,
+      "all_retained_packet_hashes_match_original_prefix": true,
+      "all_retained_timestamps_match_original_prefix": true
+    },
+    "decoder": "",
+    "reopened_bookmarks": 36,
+    "max_recorded_clock_error_ms": 40
+  },
+  "real_browser_process_crashes": {
+    "source": "tmp/local-recording-spike/background-20261129/crash-matrix.json",
+    "result": "pass",
+    "scope": "Dedicated 9254 normal-profile Chrome process SIGKILL at different strict-commit counts; local browser remux after restart",
+    "cases": [
+      {
+        "result": "pass",
+        "chunks_before": 1,
+        "chunks_after": 1,
+        "recovered_ms": 924.3333333333334,
+        "bytes": 161016,
+        "remux": {
+          "bytes": 161016,
+          "duration_ms": 924.3333333333334,
+          "last_video_ms": 891,
+          "clusters": 1,
+          "keyframes": 1,
+          "samples": {
+            "1": 15,
+            "2": 28
+          },
+          "tracks": [
+            {
+              "number": 1,
+              "type": 2,
+              "codec": "A_OPUS"
+            },
+            {
+              "number": 2,
+              "type": 1,
+              "codec": "V_VP8"
+            }
+          ],
+          "trimmed_tail": true,
+          "trimmed_tail_bytes": 1,
+          "container_seek_index": "rebuilt SeekHead and video keyframe Cues",
+          "mode": "local-streaming-webm-remux"
+        },
+        "decoder": "",
+        "bookmark_checks": [
+          {
+            "id": "local-bookmark-0af921e8-e49a-4937-8d81-05999b37903c",
+            "event_ms": 219.5,
+            "target_ms": 233.43333333333334,
+            "presented_ms": 211,
+            "encoded_recording_ms": 230,
+            "source_seconds": 0,
+            "seek_latency_ms": 18.700000000186265,
+            "camera_markers_ms": [
+              210,
+              190,
+              0,
+              0,
+              0
+            ],
+            "clock_error_ms": 19
+          }
+        ]
+      },
+      {
+        "result": "pass",
+        "chunks_before": 2,
+        "chunks_after": 2,
+        "recovered_ms": 1953.3333333333333,
+        "bytes": 320379,
+        "remux": {
+          "bytes": 320379,
+          "duration_ms": 1953.3333333333333,
+          "last_video_ms": 1920,
+          "clusters": 2,
+          "keyframes": 1,
+          "samples": {
+            "1": 32,
+            "2": 55
+          },
+          "tracks": [
+            {
+              "number": 1,
+              "type": 2,
+              "codec": "A_OPUS"
+            },
+            {
+              "number": 2,
+              "type": 1,
+              "codec": "V_VP8"
+            }
+          ],
+          "trimmed_tail": true,
+          "trimmed_tail_bytes": 1,
+          "container_seek_index": "rebuilt SeekHead and video keyframe Cues",
+          "mode": "local-streaming-webm-remux"
+        },
+        "decoder": "",
+        "bookmark_checks": [
+          {
+            "id": "local-bookmark-c9f0ae3b-4669-4886-a96f-07e69a2e302c",
+            "event_ms": 206,
+            "target_ms": 233.43333333333334,
+            "presented_ms": 203,
+            "encoded_recording_ms": 240,
+            "source_seconds": 0,
+            "seek_latency_ms": 15.100000000093132,
+            "camera_markers_ms": [
+              220,
+              190,
+              0,
+              0,
+              0
+            ],
+            "clock_error_ms": 37
+          }
+        ]
+      },
+      {
+        "result": "pass",
+        "chunks_before": 7,
+        "chunks_after": 7,
+        "recovered_ms": 7027,
+        "bytes": 1022419,
+        "remux": {
+          "bytes": 1022419,
+          "duration_ms": 7027,
+          "last_video_ms": 6979,
+          "clusters": 10,
+          "keyframes": 4,
+          "samples": {
+            "1": 117,
+            "2": 201
+          },
+          "tracks": [
+            {
+              "number": 1,
+              "type": 2,
+              "codec": "A_OPUS"
+            },
+            {
+              "number": 2,
+              "type": 1,
+              "codec": "V_VP8"
+            }
+          ],
+          "trimmed_tail": true,
+          "trimmed_tail_bytes": 1,
+          "container_seek_index": "rebuilt SeekHead and video keyframe Cues",
+          "mode": "local-streaming-webm-remux"
+        },
+        "decoder": "",
+        "bookmark_checks": [
+          {
+            "id": "local-bookmark-dc9ef9b8-d45d-433e-bc4e-008a5e92b58a",
+            "event_ms": 220.79999999981374,
+            "target_ms": 233.43333333333334,
+            "presented_ms": 213,
+            "encoded_recording_ms": 230,
+            "source_seconds": 0,
+            "seek_latency_ms": 15.699999999720603,
+            "camera_markers_ms": [
+              230,
+              190,
+              0,
+              0,
+              0
+            ],
+            "clock_error_ms": 17
+          }
+        ]
+      }
+    ]
+  },
+  "short_hidden_checks": {
+    "source": "tmp/local-recording-spike/continuous-20261129/background.json",
+    "result": "pass",
+    "cases": [
+      {
+        "name": "hidden with mixed audio",
+        "result": "pass",
+        "hidden_paint_fps": 29.446505514981002,
+        "hidden_ms": 12021.800000000047,
+        "visibility": "hidden",
+        "bookmarks": [
+          {
+            "id": "local-bookmark-ac725213-0671-406a-9437-1e8c65c01807",
+            "event_ms": 1414.5,
+            "target_ms": 1433.4333333333332,
+            "presented_ms": 1351,
+            "encoded_recording_ms": 1390,
+            "source_seconds": 1.2,
+            "seek_latency_ms": 115.0999999998603,
+            "camera_markers_ms": [
+              1360,
+              1340,
+              0,
+              0,
+              0
+            ],
+            "clock_error_ms": 39
+          },
+          {
+            "id": "local-bookmark-94d45e0a-4475-4062-aa75-416a0b4939d2",
+            "event_ms": 4424.09999999986,
+            "target_ms": 4433.433333333333,
+            "presented_ms": 4422,
+            "encoded_recording_ms": 4460,
+            "source_seconds": 4.233333333333333,
+            "seek_latency_ms": 53.199999999953434,
+            "camera_markers_ms": [
+              4430,
+              4450,
+              0,
+              0,
+              0
+            ],
+            "clock_error_ms": 38
+          },
+          {
+            "id": "local-bookmark-5129b597-8c78-496f-baf3-9ffb3a021b31",
+            "event_ms": 10425.799999999814,
+            "target_ms": 10433.433333333334,
+            "presented_ms": 10426,
+            "encoded_recording_ms": 10470,
+            "source_seconds": 10.233333333333333,
+            "seek_latency_ms": 48.5,
+            "camera_markers_ms": [
+              10440,
+              10450,
+              0,
+              0,
+              0
+            ],
+            "clock_error_ms": 44
+          },
+          {
+            "id": "local-bookmark-e9f62234-7ed1-4645-a68d-48e519cb90cf",
+            "event_ms": 13432.799999999814,
+            "target_ms": 13433.433333333334,
+            "presented_ms": 13424,
+            "encoded_recording_ms": 13470,
+            "source_seconds": 13.266666666666667,
+            "seek_latency_ms": 163.30000000004657,
+            "camera_markers_ms": [
+              13410,
+              13420,
+              0,
+              0,
+              0
+            ],
+            "clock_error_ms": 46
+          }
+        ],
+        "decoder": ""
+      },
+      {
+        "name": "hidden with source muted and microphones off",
+        "result": "pass",
+        "hidden_paint_fps": 29.175193946028273,
+        "hidden_ms": 42022,
+        "visibility": "hidden",
+        "bookmarks": [
+          {
+            "id": "local-bookmark-6320a527-5cf5-4629-b18b-0b766fa541aa",
+            "event_ms": 1357.7000000001863,
+            "target_ms": 1366.7666666666667,
+            "presented_ms": 1329,
+            "encoded_recording_ms": 1320,
+            "source_seconds": 18.2,
+            "seek_latency_ms": 128.19999999995343,
+            "camera_markers_ms": [
+              1310,
+              1290,
+              0,
+              0,
+              0
+            ],
+            "clock_error_ms": -9
+          },
+          {
+            "id": "local-bookmark-97a751a4-bc12-4043-8704-c9b57ee96e1e",
+            "event_ms": 4365,
+            "target_ms": 4366.766666666667,
+            "presented_ms": 4363,
+            "encoded_recording_ms": 4360,
+            "source_seconds": 21.2,
+            "seek_latency_ms": 39.10000000009313,
+            "camera_markers_ms": [
+              4350,
+              4330,
+              0,
+              0,
+              0
+            ],
+            "clock_error_ms": -3
+          },
+          {
+            "id": "local-bookmark-f19f59df-10ce-46ea-af40-b88f3cc8e132",
+            "event_ms": 40369.80000000005,
+            "target_ms": 40400.1,
+            "presented_ms": 40400,
+            "encoded_recording_ms": 40390,
+            "source_seconds": 57.233333333333334,
+            "seek_latency_ms": 34.60000000009313,
+            "camera_markers_ms": [
+              40380,
+              40360,
+              0,
+              0,
+              0
+            ],
+            "clock_error_ms": -10
+          },
+          {
+            "id": "local-bookmark-6382833e-20e6-47f7-ab13-4bb764f8d61c",
+            "event_ms": 43373.90000000014,
+            "target_ms": 43400.1,
+            "presented_ms": 43369,
+            "encoded_recording_ms": 43360,
+            "source_seconds": 60.166666666666664,
+            "seek_latency_ms": 57,
+            "camera_markers_ms": [
+              43350,
+              43330,
+              0,
+              0,
+              0
+            ],
+            "clock_error_ms": -9
+          }
+        ],
+        "decoder": ""
+      }
+    ]
+  },
+  "firefox": {
+    "source": "tmp/local-recording-spike/firefox-20261129/cases.json",
+    "result": "pass",
+    "formats": [
+      {
+        "mime": "video/webm;codecs=vp8,opus",
+        "supported": true
+      },
+      {
+        "mime": "video/webm;codecs=vp9,opus",
+        "supported": false
+      },
+      {
+        "mime": "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+        "supported": false
+      },
+      {
+        "mime": "video/mp4",
+        "supported": false
+      }
+    ],
+    "cases": [
+      {
+        "name": "format video/webm;codecs=vp8,opus",
+        "result": "pass",
+        "duration_ms": 3959.5,
+        "capture_mode": "automatic capture up to 60 Hz; worker paints 30 Hz",
+        "video_packets": 108,
+        "bookmarks": 1,
+        "max_recorded_clock_error_ms": 30.099999999999994
+      },
+      {
+        "name": "format video/webm;codecs=vp9,opus",
+        "result": "unsupported"
+      },
+      {
+        "name": "format video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+        "result": "unsupported"
+      },
+      {
+        "name": "format video/mp4",
+        "result": "unsupported"
+      },
+      {
+        "name": "slow first metadata write does not move recording zero",
+        "result": "pass",
+        "duration_ms": 1520.3333333333333,
+        "capture_mode": "automatic capture up to 60 Hz; worker paints 30 Hz",
+        "bookmarks": 1,
+        "max_recorded_clock_error_ms": 26.76700000000001
+      },
+      {
+        "name": "quota failure stops visibly and preserves previously committed chunks",
+        "result": "pass",
+        "duration_ms": 2059.5,
+        "capture_mode": "automatic capture up to 60 Hz; worker paints 30 Hz"
+      },
+      {
+        "name": "page reload recovers committed recording data without stopping cleanly",
+        "result": "pass",
+        "duration_ms": 2019.5,
+        "capture_mode": "automatic capture up to 60 Hz; worker paints 30 Hz",
+        "bookmarks": 1,
+        "max_recorded_clock_error_ms": 26.76700000000001
+      }
+    ],
+    "hidden": {
+      "source": "tmp/local-recording-spike/firefox-20261129/background-revalidated.json",
+      "result": "pass",
+      "scope": "Independent revalidation of retained Firefox hidden captures using their original VFR timebase; original failed report retained",
+      "cases": [
+        {
+          "name": "hidden with mixed audio",
+          "result": "pass",
+          "hidden_paint_fps": 26.136740789910387,
+          "video_packets": 381,
+          "nonincreasing_input_dts": 0,
+          "decoder": ""
+        },
+        {
+          "name": "hidden with source muted and microphones off",
+          "result": "pass",
+          "hidden_paint_fps": 26.586763691707688,
+          "video_packets": 1178,
+          "nonincreasing_input_dts": 0,
+          "decoder": ""
+        }
+      ]
+    },
+    "limitation": "Short host-source recording checks only. Guest original-file delivery and long Firefox capture are not accepted here."
+  },
+  "suspension": {
+    "source": "tmp/local-recording-spike/background-20261129/freeze.json",
+    "result": "observed-suspension-gap",
+    "largest_encoded_gap_ms": 5149,
+    "decoder": "",
+    "scope": "Deliberate CDP lifecycle freeze of the dedicated synthetic recorder; suspension is distinct from an ordinary hidden tab",
+    "meaning": "A worker clock is not a guarantee against browser/OS suspension. A decodable container can still contain a real capture gap."
+  },
+  "short_source_av_sync": {
+    "source": "tmp/local-recording-spike/sync-20261129/sync-hidden.json",
+    "result": "pass",
+    "participants": 1,
+    "visibility": "hidden",
+    "offsets_ms": [
+      10.000000000000009,
+      40.000000000000036,
+      50.00000000000027,
+      25.9999999999998,
+      36.99999999999992,
+      46.99999999999971
+    ],
+    "analysis": "20-ms audio RMS windows after bandpass filtering; video decoded frame timestamps; positive offset means audio follows video; filter/window delay is included",
+    "limitation": "Six short flash/beep pairs; filter and 20 ms RMS-window delay included. Not a long-run lip-sync drift bound."
+  },
+  "final_drawing_and_chat": {
+    "source": "tmp/local-recording-spike/background-20261129/smoke.json",
+    "result": "pass",
+    "browser": "Chrome/158.0.8127.36",
+    "duration_ms": 9306.333333333334,
+    "bytes": 2401497,
+    "video_packets": 254,
+    "effective_encoded_fps": 27.29324116193273,
+    "stop_to_file_ms": 526.2999999998137,
+    "stats": {
+      "frames": 254,
+      "max_frame_gap_ms": 64.3000000002794,
+      "paint_cpu_ms": 682.2999999718741,
+      "pending_peak_bytes": 420466
+    },
+    "remux": {
+      "bytes": 2401497,
+      "duration_ms": 9306.333333333334,
+      "last_video_ms": 9273,
+      "clusters": 14,
+      "keyframes": 5,
+      "samples": {
+        "1": 155,
+        "2": 254
+      },
+      "tracks": [
+        {
+          "number": 1,
+          "type": 2,
+          "codec": "A_OPUS"
+        },
+        {
+          "number": 2,
+          "type": 1,
+          "codec": "V_VP8"
+        }
+      ],
+      "trimmed_tail": false,
+      "trimmed_tail_bytes": 0,
+      "container_seek_index": "rebuilt SeekHead and video keyframe Cues",
+      "mode": "local-streaming-webm-remux"
+    },
+    "bookmarks": {
+      "count": 5,
+      "max_recorded_clock_error_ms": 36,
+      "max_event_to_recorded_frame_ms": 48.39999999990687,
+      "max_event_to_media_time_ms": 56.200000000186265,
+      "max_target_to_media_time_ms": 61.10000000000002,
+      "seek_latency_ms": {
+        "min": 18,
+        "p95": 114.40000000037253,
+        "max": 114.40000000037253
+      }
+    },
+    "scope": "Two-person final pipeline: drawing/save/automated drawing message, pause, source backward seek, native download/reopen"
+  },
+  "short_five_person_regression": {
+    "source": "tmp/local-recording-spike/regression-20261129/soak.json",
+    "result": "pass",
+    "browser": "Chrome/158.0.8127.36",
+    "participants": 5,
+    "persistent_host": true,
+    "continuous_source": true,
+    "duration_ms": 62224,
+    "bytes": 15050117,
+    "video_packets": 1722,
+    "effective_encoded_fps": 27.67420930830548,
+    "stop_to_file_ms": 264.5,
+    "stats": {
+      "frames": 1725,
+      "max_frame_gap_ms": 658.5,
+      "paint_cpu_ms": 4713.500000051223,
+      "pending_peak_bytes": 304910
+    },
+    "remux": {
+      "bytes": 15050117,
+      "duration_ms": 62224,
+      "last_video_ms": 62182,
+      "clusters": 91,
+      "keyframes": 31,
+      "samples": {
+        "1": 1037,
+        "2": 1722
+      },
+      "tracks": [
+        {
+          "number": 1,
+          "type": 2,
+          "codec": "A_OPUS"
+        },
+        {
+          "number": 2,
+          "type": 1,
+          "codec": "V_VP8"
+        }
+      ],
+      "trimmed_tail": false,
+      "trimmed_tail_bytes": 0,
+      "container_seek_index": "rebuilt SeekHead and video keyframe Cues",
+      "mode": "local-streaming-webm-remux"
+    },
+    "bookmarks": {
+      "count": 6,
+      "max_recorded_clock_error_ms": 31,
+      "max_event_to_recorded_frame_ms": 39.89999999990687,
+      "max_event_to_media_time_ms": 52.700000000186265,
+      "max_target_to_media_time_ms": 85.09999999999854,
+      "seek_latency_ms": {
+        "min": 17.100000000093132,
+        "p95": 65.70000000018626,
+        "max": 65.70000000018626
+      }
+    },
+    "heap_bytes": {
+      "min": 20999012,
+      "max": 41190672,
+      "first": 22988132,
+      "last": 41190672
+    },
+    "profile_rss_kib": {
+      "before": 4379116,
+      "after": 4717940,
+      "scope": "Sum of process RSS with five simulated participants; shared pages may be counted repeatedly; no recording-only cost/control."
+    },
+    "events": [
+      {
+        "at_seconds": 6.016387181999999,
+        "action": "recording tab hidden"
+      },
+      {
+        "at_seconds": 21.063440159000002,
+        "action": "guest camera/microphone off and on"
+      },
+      {
+        "at_seconds": 24.393439287999996,
+        "action": "recording tab visible"
+      },
+      {
+        "at_seconds": 30.452491669,
+        "action": "all microphones off and source muted"
+      },
+      {
+        "at_seconds": 30.452491669,
+        "action": "recording tab hidden"
+      },
+      {
+        "at_seconds": 40.119617577,
+        "action": "guest explicitly leaves and a fresh guest joins"
+      },
+      {
+        "at_seconds": 48.56898479,
+        "action": "microphones and source audio restored"
+      },
+      {
+        "at_seconds": 48.56898479,
+        "action": "recording tab visible"
+      }
+    ],
+    "decoder": ""
+  },
+  "earlier_continuous_capture": {
+    "source": "tmp/local-recording-spike/continuous-20261129/soak.json",
+    "result": "complete-with-export-fix-and-fixture-warning",
+    "browser": "Chrome/158.0.8127.36",
+    "participants": 5,
+    "persistent_host": true,
+    "continuous_source": true,
+    "duration_ms": 1801351.3333333333,
+    "bytes": 435219278,
+    "video_packets": 51129,
+    "effective_encoded_fps": 28.383691206638574,
+    "reexport_wall_ms": 3936.5999999996275,
+    "stats": {
+      "frames": 51136,
+      "max_frame_gap_ms": 541,
+      "paint_cpu_ms": 162461.49999962887,
+      "pending_peak_bytes": 302921
+    },
+    "remux": {
+      "bytes": 435219278,
+      "duration_ms": 1801351.3333333333,
+      "last_video_ms": 1801318,
+      "clusters": 2659,
+      "keyframes": 894,
+      "samples": {
+        "1": 30022,
+        "2": 51129
+      },
+      "tracks": [
+        {
+          "number": 1,
+          "type": 2,
+          "codec": "A_OPUS"
+        },
+        {
+          "number": 2,
+          "type": 1,
+          "codec": "V_VP8"
+        }
+      ],
+      "trimmed_tail": false,
+      "trimmed_tail_bytes": 0,
+      "container_seek_index": "rebuilt SeekHead and video keyframe Cues",
+      "mode": "local-streaming-webm-remux"
+    },
+    "bookmarks": {
+      "count": 35,
+      "max_recorded_clock_error_ms": 42,
+      "max_event_to_recorded_frame_ms": 59.0999999998603,
+      "max_event_to_media_time_ms": 59.3000000002794,
+      "max_target_to_media_time_ms": 75.43333333334886,
+      "seek_latency_ms": {
+        "min": 15.899999999906868,
+        "p95": 102.10000000009313,
+        "max": 115.79999999981374
+      }
+    },
+    "heap_bytes": {
+      "min": 16220928,
+      "max": 45813016,
+      "first": 36408840,
+      "last": 30285284
+    },
+    "profile_rss_kib": {
+      "before": 4366816,
+      "after": 1481524,
+      "scope": "NOT COMPARABLE: after snapshot is from re-export after guest cleanup."
+    },
+    "events": [
+      {
+        "at_seconds": 180.98317049000002,
+        "action": "recording tab hidden"
+      },
+      {
+        "at_seconds": 600.992633607,
+        "action": "guest camera/microphone off and on"
+      },
+      {
+        "at_seconds": 720.554641085,
+        "action": "recording tab visible"
+      },
+      {
+        "at_seconds": 900.510100813,
+        "action": "all microphones off and source muted"
+      },
+      {
+        "at_seconds": 900.510100813,
+        "action": "recording tab hidden"
+      },
+      {
+        "at_seconds": 1200.86930454,
+        "action": "guest explicitly leaves and a fresh guest joins"
+      },
+      {
+        "at_seconds": 1440.681944276,
+        "action": "microphones and source audio restored"
+      },
+      {
+        "at_seconds": 1440.681944276,
+        "action": "recording tab visible"
+      }
+    ],
+    "decoder": "",
+    "camera_fixture_warnings": [
+      {
+        "original": {
+          "id": "local-bookmark-2f116e9e-13ec-40a7-8693-b79c50bf6ae7",
+          "event_ms": 1207067.9,
+          "target_ms": 1207100.1,
+          "presented_ms": 1207077,
+          "encoded_recording_ms": 1207110,
+          "source_seconds": 1206.8666666666666,
+          "seek_latency_ms": 81.89999999990687,
+          "camera_markers_ms": [
+            1207110,
+            1207100,
+            1207090,
+            1207100,
+            0
+          ],
+          "clock_error_ms": 33
+        },
+        "after_750_ms": {
+          "presented_ms": 1207802,
+          "encoded_recording_ms": 1207840,
+          "camera_markers_ms": [
+            1207820,
+            1207790,
+            1207820,
+            1207820,
+            1207690
+          ]
+        },
+        "meaning": "Replacement fixture enabled capture before its clock was calibrated. Its initial zero marker is retained as a warning; subsequent recorded camera clocks are fresh."
+      }
+    ],
+    "scope": "Capture completed; original exporter killed renderer via native Blob-reference error. Complete journal re-exported with bounded byte copy. One initial replacement-fixture clock was uncalibrated; 750 ms follow-up fresh. Final full run exercises the fixture/export fixes together."
+  },
+  "preserved_failures": [
+    {
+      "source": "tmp/local-recording-spike/soak-20261129/soak-original-finalization-attempt.json",
+      "reason": "Pilot 30-second input reached natural end while hidden driver seeks failed; also exposed Blob-composition renderer crash at finalization. Not continuous-source acceptance."
+    },
+    {
+      "source": "tmp/local-recording-spike/continuous-20261129/soak-original-finalization-attempt.json",
+      "reason": "Native Chrome BlobRegistry bad-reference termination during composed-Blob export; complete journal retained and later exported."
+    },
+    {
+      "source": "tmp/local-recording-spike/firefox-20261129/cases-request-frame-failure.json",
+      "reason": "Missing requestFrame method caused compositor exceptions. Earlier format-only result was not capture acceptance; capability fallback/error handling added."
+    },
+    {
+      "source": "tmp/local-recording-spike/firefox-20261129/background-default-null-timebase.json",
+      "reason": "Default null-output decoder rounded valid VFR timestamps to a coarse output timebase. Independent monotonic-DTS and demux-timebase revalidation is retained separately."
+    },
+    {
+      "source": "tmp/local-recording-spike/sync-20261129/sync-hidden-cfr-analysis-failure.json",
+      "reason": "Raw RGB extraction duplicated VFR frames at a guessed CFR, misaligning pixels with probed timestamps. Fixed with passthrough timebase and exact frame-count assertion."
+    },
+    {
+      "source": "tmp/local-recording-spike/final-soak-20261129/soak-form-submit-failure.json",
+      "reason": "Direct form submission did not complete room setup. Trusted pointer submission restored; no recording occurred in that attempt."
+    }
+  ],
+  "limits": [
+    "Browser/OS suspension can cause real gaps; worker scheduling is not an OS background service.",
+    "Main-document composition can stall; requested 30 fps is not a guaranteed sustained rate.",
+    "WebM repair is scoped to supported native VP8/VP9 + optional Opus layouts. No lacing/encryption/general Matroska repair.",
+    "Native MP4 remains unchanged; interrupted MP4 recovery is explicitly unsupported. H264/AAC output is unresolved.",
+    "Working copies use browser-origin storage and can be evicted/cleared. Journal, export and downloads consume separate storage.",
+    "Video and JSON remain separate files, matched by size in this lab. No permanent archive/retention/deletion UI.",
+    "JS working buffers are bounded, but total native/browser memory is not established by JS heap measurements."
+  ],
+  "checks": {
+    "node_focused_tests": 9,
+    "elixir_precommit_tests": 523,
+    "result": "pass"
+  },
+  "screenshot": "docs/validation/local-recording-background-2026-11-29.png"
+}

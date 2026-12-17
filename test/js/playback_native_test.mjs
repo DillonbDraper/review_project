@@ -20,10 +20,15 @@ test("adapter cues before readiness and isolates replaced, suspended and dispose
     getVideoUrl() {
       return `https://www.youtube.com/watch?v=${this.id}`;
     }
-    cueVideoById({ videoId }) {
+    cueVideoById({ videoId, startSeconds }) {
       this.id = videoId;
       this.state = 5;
-      calls.push(["cue", videoId]);
+      calls.push(["cue", videoId, startSeconds]);
+    }
+    loadVideoById(start) {
+      this.id = start.videoId;
+      this.state = 3;
+      calls.push(["load", start]);
     }
     getCurrentTime() {
       return 12.5;
@@ -155,6 +160,36 @@ test("adapter cues before readiness and isolates replaced, suspended and dispose
   players[1].events.onReady();
   players[1].events.onStateChange();
   assert.equal(events.at(-1).video_id, "aqz-KE-bpKQ");
+  const recoveredId = "aqz-KE-bpKQ";
+  await bridge.load(replacement, recoveredId, null, null, {playing: true, position: 82.3});
+  const recovering = players.at(-1);
+  assert.notEqual(recovering, players[1]);
+  assert.equal(new URL(recovering.frame.src).searchParams.get("start"), "82");
+  recovering.events.onReady();
+  assert.deepEqual(calls.at(-1), ["play"]);
+  recovering.id = recoveredId; // The embed URL selected this video.
+  assert.equal(bridge.read().ready, false);
+  recovering.state = 1;
+  recovering.events.onStateChange();
+  players[1].events.onError({data: 5});
+  assert.equal(bridge.read().ready, true);
+  assert.equal(bridge.read().error, "");
+  recovering.events.onError({data: 5});
+  assert.equal(bridge.read().youtube_error_code, 5);
+  await bridge.load(replacement, recoveredId, null, null, {playing: false, position: 125});
+  const paused = players.at(-1);
+  assert.equal(new URL(paused.frame.src).searchParams.get("start"), "125");
+  paused.events.onReady();
+  assert.deepEqual(calls.slice(-2), [["mute"], ["play"]]);
+  paused.id = recoveredId;
+  paused.state = 1;
+  paused.events.onStateChange();
+  assert.deepEqual(calls.at(-1), ["pause"]);
+  assert.equal(bridge.read().ready, false);
+  paused.state = 2;
+  paused.events.onStateChange();
+  assert.deepEqual(calls.at(-1), ["unmute"]);
+  assert.equal(bridge.read().ready, true);
   bridge.stop();
   const stopped = events.length;
   players[1].events.onError({ data: 100 });
@@ -165,7 +200,7 @@ test("adapter cues before readiness and isolates replaced, suspended and dispose
   await pending;
   assert.equal(
     players.length,
-    2,
+    4,
     "late SDK completion cannot recreate a disposed player",
   );
 });

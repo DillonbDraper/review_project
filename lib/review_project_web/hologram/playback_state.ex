@@ -28,6 +28,8 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
       enabled: false,
       resume_enabled: false,
       native: PlaybackIntent.new(),
+      youtube_seek_delay: 0.0,
+      youtube_recovery_revision: nil,
       last_seek: -10000,
       last_transport: -10000,
       next_check: 0,
@@ -99,6 +101,9 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
       playback_error: state.error,
       player_error: state.sample.error,
       ready: state.sample.ready,
+      transport_ready:
+        state.sample.ready or
+          (not solo?(state) and duration > 0 and state.youtube_recovery_revision != nil),
       unsupported: state.sample.live,
       can_control: controller?(state),
       connected: state.connected,
@@ -261,7 +266,13 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
   end
 
   defp handle(state, :sample, sample) do
-    state = %{state | sample: Map.merge(state.sample, Map.drop(sample, [:generation]))}
+    delay = youtube_seek_delay(state, sample)
+
+    state = %{
+      state
+      | sample: Map.merge(state.sample, Map.drop(sample, [:generation])),
+        youtube_seek_delay: delay
+    }
 
     state =
       if sample.ready and sample.focused and sample.state == 1,
@@ -533,6 +544,29 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
   defp local_sample(state),
     do: Map.merge(empty_sample(), Map.take(state.sample, [:volume, :muted]))
 
+  # Measure only a commanded seek that buffered and then resumed at its destination.
+  # A pause, unrelated buffering, or a user's native seek is not a latency sample.
+  defp youtube_seek_delay(
+         %{
+           native: %{expected: %{position: position, origin: %{state: 1}, issued_at: at}},
+           sample: %{state: 3},
+           desired: %{playing: true, video_id: id} = desired
+         } = state,
+         %{state: 1, video_id: id, ready: true} = sample
+       )
+       when is_number(position) do
+    elapsed = sample.now - at
+
+    if get_in(desired, [:video_source, :kind]) in [nil, "youtube"] and
+         elapsed >= 0 and elapsed <= 5000 and abs(sample.position - position) <= 0.75 do
+      min(elapsed / 1000, 2.5)
+    else
+      state.youtube_seek_delay
+    end
+  end
+
+  defp youtube_seek_delay(state, _sample), do: state.youtube_seek_delay
+
   defp expect_player(state, effects) do
     expected =
       Enum.reduce(effects, %{position: nil, playing: nil}, fn
@@ -792,6 +826,8 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
         {%{
            state
            | loaded_video: id,
+             youtube_seek_delay: 0.0,
+             youtube_recovery_revision: nil,
              sample: %{state.sample | ready: false, duration: 0, position: 0},
              native: PlaybackIntent.reset()
          }, [{:load, id}]}
@@ -802,6 +838,18 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
       not state.sample.preparing and state.sample.video_id not in ["", id] and
           state.sample.error == "" ->
         {%{state | native: PlaybackIntent.reset()}, [{:load, id}]}
+
+      recover_youtube?(state) ->
+        position = target(state, now)
+        duration = state.sample.duration
+        position = if duration > 0, do: min(position, duration), else: position
+
+        {%{
+           state
+           | native: PlaybackIntent.reset(),
+             youtube_seek_delay: 0.0,
+             youtube_recovery_revision: state.desired.revision
+         }, [{:recover_youtube, id, %{position: position, playing: state.desired.playing}}]}
 
       state.pending != nil or state.queued != nil or state.native.pending != nil or
           state.native.expected != nil ->
@@ -823,6 +871,26 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
     end
   end
 
+  defp recover_youtube?(state) do
+    expected = state.native.expected
+
+    # Ordinary Firefox seeks can buffer for about 1.9 seconds. Give those
+    # time to finish and exclude the small seeks used for drift correction.
+    stalled_seek =
+      state.sample.ready and state.sample.state == 3 and expected != nil and
+        is_number(expected.position) and
+        state.sample.now - expected.issued_at >= 2000 and
+        abs(expected.position - expected.origin.position) > 2.5
+
+    state.youtube_recovery_revision != state.desired.revision and state.enabled and
+      state.calibrated and not state.sample.blocked and
+      not state.sample.live and state.pending == nil and state.queued == nil and
+      state.sample.video_id == state.desired.video_id and
+      get_in(state.desired, [:video_source, :kind]) in [nil, "youtube"] and
+      ((state.sample.error == "" and stalled_seek) or
+         Map.get(state.sample, :youtube_error_code) == 5)
+  end
+
   defp correct(state) do
     now = state.sample.now
     state = %{state | next_check: now + 500}
@@ -839,7 +907,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
     # Repeated small HTML5 seeks can cost as much decode time as the drift they
     # correct, leaving the player in a seek/wait loop during an active call.
     # Correct modest playing drift with local speed; explicit/large jumps still
-    # seek, and YouTube keeps its existing reconciliation policy.
+    # seek.
     seek_tolerance = if uploaded? and playing and not state.force_seek, do: 0.5, else: tolerance
 
     seek =
@@ -872,7 +940,18 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
         do: [{:native, "rate", rate}],
         else: []
 
-    effects = effects ++ if(seek, do: [{:native, "seek", target}], else: [])
+    # The room clock advances while YouTube buffers a seek. Aim an automatic
+    # correction at the projected resume time, keeping explicit destinations exact.
+    seek_position =
+      if seek and playing and state.sample.state == 1 and not state.force_seek and
+           get_in(state.desired, [:video_source, :kind]) in [nil, "youtube"] do
+        projected = target + state.youtube_seek_delay
+        if duration > 0, do: min(projected, duration), else: projected
+      else
+        target
+      end
+
+    effects = effects ++ if(seek, do: [{:native, "seek", seek_position}], else: [])
     state = if seek, do: %{state | last_seek: now}, else: state
 
     {state, effects} =

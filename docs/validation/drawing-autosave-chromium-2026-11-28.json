@@ -1,0 +1,77 @@
+{
+  "date": "2026-11-28T23:45:15.084Z",
+  "browser": "Chrome/157.0.8103.38",
+  "videoFixture": "/tmp/uploaded-video-room.webm",
+  "consoleCapture": "in-page errors; CDP profiler log streaming disabled",
+  "checks": [
+    "solo replay: requested Phosphor icons with hover text, accessible names and compact buttons; right-aligned Save/Discard, Destroy/Undo/Discard and playback workflow",
+    "solo Eraser cuts only the swept section; Destroy removes the complete stroke; Undo and Save retain the correct geometry",
+    "pinned RGB picker mounts in Hologram, updates swatch and retains its Shadow DOM",
+    "navigation releases drawing and picker resources",
+    "five-participant room: live normalized drawing reaches four read-only guests",
+    "shared replay: unsaved Play saves once and stays playing despite delayed replies and duplicate drawing updates",
+    "partial erasing, Destroy and Undo synchronize across five participants; Save stays enabled during stroke batches",
+    "Drawing Bot host seek reopens and edits in place; guests cannot seek; one chat entry remains",
+    "Slippi letterboxing, resize and device-pixel-ratio geometry remain aligned",
+    "shared local video: unsaved Play saves once with no pause/rewind, timer gap or Retry under delayed updates",
+    "direct local video: automatic save before shared and native play, saved host revisit",
+    "uncertain commit acknowledgment retains paused overlay; Retry resumes pending play without duplicate bot entry",
+    "native video seek saves the draft before shared movement and leaves the new position paused",
+    "YouTube toolbar is greyed out with default cursors, disabled tools, and the requested dismissible info popover",
+    "YouTube excludes overlay and disables tools; replaced-source entries show Source unavailable"
+  ],
+  "result": "pass",
+  "autosaves": [
+    {
+      "label": "shared replay: unsaved Play saves once and stays playing despite delayed replies and duplicate drawing updates",
+      "elapsedMs": 1418.5,
+      "playDelayMs": 71.60000000149012,
+      "positionAdvance": 1.3466999999955296,
+      "replayFrameAdvance": 80,
+      "videoFrameAdvance": null,
+      "commands": [
+        {
+          "op": "play",
+          "value": null,
+          "at": 6837.80000000447
+        }
+      ],
+      "replies": [
+        {
+          "status": "ok",
+          "editing": false
+        }
+      ],
+      "error": "",
+      "state": 1,
+      "overlay": false,
+      "timelineGap": 0.04669999999552976
+    },
+    {
+      "label": "shared local video: unsaved Play saves once with no pause/rewind, timer gap or Retry under delayed updates",
+      "elapsedMs": 1448.2999999970198,
+      "playDelayMs": 108.59999999403954,
+      "positionAdvance": 1.3386,
+      "replayFrameAdvance": null,
+      "videoFrameAdvance": 21,
+      "commands": [
+        {
+          "op": "play",
+          "value": null,
+          "at": 12686.5
+        }
+      ],
+      "replies": [
+        {
+          "status": "ok",
+          "editing": false
+        }
+      ],
+      "error": "",
+      "state": 1,
+      "overlay": false,
+      "timelineGap": 0.03859999999999997
+    }
+  ],
+  "errors": []
+}

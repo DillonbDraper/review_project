@@ -24,7 +24,8 @@ has been removed from the worker. An upstream code license does not independentl
 establish rights to every game-derived asset; provenance is recorded here without
 claiming an additional asset license.
 
-Local changes include instance-scoped Solid stores, cancellable per-instance
+Local changes include instance-scoped reactive frame presentation with immutable
+replay/animation corpora kept outside deep Solid stores, cancellable per-instance
 animation caches, positional markers for absent optional animation fields,
 bounded raw-element parsing, rollback truncation, and required-player validation.
 `manifest.json` records SHA-256-derived worker/archive filenames. Build with

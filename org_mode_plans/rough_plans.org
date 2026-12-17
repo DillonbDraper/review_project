@@ -1,0 +1,130 @@
+#+TITLE: Collaborative Video Watch-Party Platform — High-Level Plan
+#+AUTHOR:
+#+DATE: 2026-06-25
+#+OPTIONS: toc:2 num:t
+#+STARTUP: overview
+
+* Overview
+  A web (and eventual PWA) platform where users watch self-hosted videos
+  together in a video/voice conference format. Designated user(s) control
+  playback; the watched video and its playback state are synchronized across
+  all participants. Sessions can be exported as a single composited MP4
+  recording (video + playback state + participant cams + drawing overlays).
+  An eventual feature: live client-side drawing/annotation over a paused frame.
+
+** Locked Constraints
+   - No YouTube scraping/recording. Users upload their own videos.
+   - Recording MUST bake in the watched video and its playback state
+     (a participants-only recording is NOT acceptable).
+   - Live client-side drawing over a paused frame is a first-class feature.
+
+** Tech Stack (chosen)
+   - *Hologram* (Elixir->JS transpiler) for client-side interactivity,
+     chosen specifically to enable live drawing without server round-trips.
+   - *Membrane Framework* (Elixir) for the WebRTC SFU + server-side media
+     compositing/recording pipeline — one Elixir system, one supervision tree.
+   - *Phoenix* (PubSub/Channels) for room state, presence, and broadcasting
+     the drawing-event log.
+
+* Guiding Architectural Principles
+  - *Event-sourced session model.* Playback events (play/pause/seek) and
+    drawing events are timestamped, video-anchored, normalized-coordinate
+    entries in a shared log. The SAME log drives (a) live sync, (b) live
+    drawing broadcast, and (c) the final server-side recompose.
+  - *Source-of-truth video stays server-side.* The recording recomposites
+    from the pristine uploaded file + event log, never from re-captured
+    client pixels. Full quality output, no sync drift.
+  - *One pipeline, two outputs.* The Membrane live SFU and the recording
+    compositor are branches of the same pipeline.
+
+* Phase 0 — De-risking Spikes (do FIRST, before committing architecture)
+  Each spike is throwaway code meant to validate a risky integration early.
+** Hologram interop spike
+   - Establish a WebRTC peer connection through Hologram's JS interop.
+   - Draw strokes on a canvas via Hologram, holding a long-lived JS object
+     reference across events and subscribing to JS event emitters.
+   - GOAL: confirm interop handles stateful, event-heavy native APIs cleanly.
+   *** We can call this a success, with a caveat that we are unsure if direct obj reference in hologram is acceptable, or if simply referencing a registry id is the way to go. 
+** Membrane recording-branch spike
+   - Take live WebRTC participant tracks + a source video file + an overlay
+     layer and mux them to a single synced MP4.
+   - GOAL: validate the riskiest integration (recompose) in weeks, not months.
+     *** Proven possible, but with a number of decisions still outstanding
+** Membrane RTC-layer decision
+   - Determine whether to build on raw =membrane_webrtc_plugin= or the
+     higher-level RTC engine (now under the Fishjam umbrella).
+   - Confirm current maintenance status, licensing, and native-dependency
+     (libnice / TURN) deploy story.
+     
+* Phase 1 — MVP: Synchronized Watch Party
+  A complete, independently useful product slice.
+** Rooms & session lifecycle
+   - Create/join rooms, presence, participant list.
+** WebRTC conferencing (cam/voice)
+   - Browsers connect to the Membrane SFU.
+   - Decide topology based on target concurrent-participants-per-room.
+** Video upload & hosting
+   - Upload, store, and serve user videos (transcode to a known codec set).
+** Synchronized playback
+   - Broadcast play/pause/seek events; drift correction / re-sync logic.
+** Role-based controls
+   - Designated controller(s) hold playback controls; others are viewers.
+** DELIVERABLE
+   - Rooms + WebRTC conferencing + uploaded-video synchronized playback
+     with role-based controls.
+
+* Phase 2 — Drawing as Shared, Persistent, Recordable State
+  The feature that justified the Hologram choice.
+** Local-instant rendering
+   - Strokes render on the drawer's canvas with no server round-trip (Hologram).
+** Live broadcast
+   - Drawing events shared near-real-time via Phoenix PubSub/Channels.
+** Video-time anchoring
+   - Each stroke stored as {video_timestamp, normalized_position, style},
+     so it reappears correctly on replay and across screen sizes.
+** Event-log persistence
+   - Drawings persisted as an ordered event log for deterministic replay.
+** Paused-state focus
+   - Annotation targets the paused frame (far cheaper than drawing over
+     playing video; benchmark continuous strokes on mid-range devices).
+
+* Phase 3 — Server-Side Recording / Export
+  Built last, once the media pipeline and event model are understood.
+** Recompose pipeline (Membrane)
+   - Source video file + playback event timeline + participant streams +
+     drawing-overlay layer -> mix audio -> overlay strokes -> mux to MP4.
+** Render job model
+   - Decide real-time-ish vs. background render job (depends on session
+     length and how fast the download must be ready).
+** Download delivery
+   - Store and serve the finished MP4 to users.
+
+* Phase 4 — PWA & Polish (eventual)
+  - PWA packaging / installability / offline-where-sensible.
+  - UX refinement, error handling, reconnection, scaling work.
+
+* Open Questions (drive infrastructure decisions)
+  - [ ] Max concurrent participants per room? (decides WebRTC mesh vs. SFU sizing)
+  - [ ] Typical session length? + How fast must the export be ready?
+        (real-time-ish vs. background render)
+  - [ ] Expected video lengths/resolutions? (storage + transcode cost)
+  - [ ] Auth / accounts / room access model?
+
+* Key Risks
+  - *Hologram maturity tax* — young, small-team framework; budget for
+    reading source / contacting maintainer when stuck.
+  - *Membrane native deps & ops* — libnice/TURN, NIFs, build complexity.
+  - *Recompose complexity* — "known hard," de-risked by the Phase 0 spike.
+  - *RTC-engine layer churn* — Fishjam spin-out; pin down what you build on.
+
+* Suggested Build Order (summary)
+  1. Phase 0 spikes (Hologram interop + Membrane recording branch).
+  2. Phase 1 MVP (rooms, conferencing, synced playback, roles).
+  3. Phase 2 drawing-event model (live + persisted).
+  4. Phase 3 server-side event-sourced recompose -> downloadable MP4.
+  5. Phase 4 PWA + polish.
+
+* Complete
+- Completed: 2026-06-26
+- Summary: Moved into =org_mode_plans/= as archived source material. Do not execute directly; use the active spike plans instead.
+- Status: Archived / reference only.

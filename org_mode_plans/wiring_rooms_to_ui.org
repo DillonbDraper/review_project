@@ -1,0 +1,9 @@
+* Wiring rooms to UI
+
+** Goals: We need to get our rooms working with our UI
+:PROPERTIES:
+:ROOST_TASK: 86f9c8b29c704a36
+:END:
+
+- Currently, we have a somewhat reasonable/usable page at "/".  However, it doesn't actually *do* anything.  We need to use the backend infrastructure at lib/rooms (and nearby) to wire it up so that we can actually begin using the application.  We should first begin to identify any missing steps we have ought to have taken before now, and then formulate a plan to get our rooms/chat working in a real (local) session.
+

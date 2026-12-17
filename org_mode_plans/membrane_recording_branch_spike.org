@@ -1,0 +1,209 @@
+#+TITLE: Membrane Recording Branch Spike Plan
+#+DATE: 2026-06-26
+#+STARTUP: overview
+
+* Seed / Source Context
+This plan covers the second Phase 0 de-risking spike from =rough_plans.org=: the Membrane recording-branch spike.
+
+The project requires final exports to be recomposed server-side from the pristine watched video, playback timeline, participant media, and drawing/overlay state. A participants-only recording is not acceptable.
+
+Relevant completed evidence:
+
+- =org_mode_plans/hologram_interop_summary.org= validates that Hologram can drive browser-side WebRTC/canvas interop for future live features.
+- Repo-root sample media files are available for this spike:
+  - =sample-30s-720p.mp4=
+  - =sample-10s-h265.mp4=
+
+User decisions captured before execution:
+
+- [X] Start with file-based simulated tracks before live WebRTC ingest.
+- [X] Temporary spike-only dependencies are acceptable, but they must be explicitly noted to the user.
+- [X] Generated spike files and output artifacts should live under =priv/media_spikes/recording_branch/=.
+- [X] Create this org-mode plan and archive completed root org files under =org_mode_plans/=.
+- [X] Produce an ADR after the spike to capture the export/composition strategy and evidence.
+
+-----
+* Collaborative Plan
+** Goal
+Validate the hardest media/export assumption early:
+
+#+begin_src text
+source/watched video + participant media tracks + overlay/drawing layer + mixed audio -> single synchronized MP4
+#+end_src
+
+The output must preserve the locked project constraints:
+
+- [ ] The watched/source video is included in the final export.
+- [ ] Playback state/timeline is represented in the export, not ignored.
+- [ ] Participant media is included as composited visual/audio content.
+- [ ] Overlay/drawing-like content is baked into the video.
+- [ ] The final artifact is a standard MP4 verified with =ffprobe= / =media_probe=.
+
+** Assumptions
+- Use =sample-30s-720p.mp4= as the primary source/watched video fixture.
+- Use =sample-10s-h265.mp4= as a compatibility/edge-case fixture after the H.264 path is understood.
+- Prefer file-based deterministic participant/test tracks first; do not require live browser/WebRTC ingest for the first success.
+- Keep spike code under =priv/media_spikes/recording_branch/= and treat it as throwaway/experimental unless promoted later.
+- Use existing project Membrane deps first, but allow temporary spike-only deps if video composition requires them.
+- Any temporary dependency must be recorded in this plan, the final summary, and the ADR follow-up.
+
+** Questions
+- [ ] Is the repo-root H.264 sample fast-start, or must the demuxer use seek/non-fast-start options?
+- [ ] Can the existing Membrane dependency set perform the required video composition, or do we need a compositor/filter plugin?
+- [ ] Is =membrane_smelter_plugin= usable with this project’s Elixir/dependency set now, despite the concern noted in =mix.exs= about =websockex= / Elixir 1.20?
+- [ ] Should the final product architecture use real-time branch recording, post-session recomposition, or a hybrid?
+- [ ] How much of WebRTC ingest should this spike prove before moving to the RTC-layer decision spike?
+
+** Milestones
+*** 1. Inspect media environment and sample fixtures
+**** Steps
+- [ ] Run =media_environment= to capture available local media tooling and native libraries.
+- [ ] Run =media_probe= on =sample-30s-720p.mp4=.
+- [ ] Run =media_probe= on =sample-10s-h265.mp4=.
+- [ ] Record codecs, stream counts, duration, frame rate, pixel format, audio codec/sample rate, and container details.
+- [ ] Note any missing tooling/native dependency as an environment issue, not an application workaround.
+
+**** Validation
+- [ ] Both sample files are probeable.
+- [ ] At least one sample is suitable as the primary deterministic source-video fixture.
+- [ ] The plan records whether H.265 is currently viable or deferred.
+
+*** 2. Create spike workspace and artifact layout
+**** Steps
+- [ ] Create =priv/media_spikes/recording_branch/README.md= or =SUMMARY.md= for commands, findings, and artifacts.
+- [ ] Create =priv/media_spikes/recording_branch/fixtures/= for generated/intermediate deterministic inputs if needed.
+- [ ] Create =priv/media_spikes/recording_branch/outputs/= for generated MP4 artifacts.
+- [ ] Keep large generated outputs reviewable and remove/regenerate as appropriate if they are too large for git.
+
+**** Validation
+- [ ] Paths are documented.
+- [ ] All generated artifacts have reproducible commands or pipeline entry points.
+
+*** 3. Minimal Membrane MP4 demux/remux
+**** Steps
+- [ ] Research/verify current API for =Membrane.Pipeline=, =Membrane.File.Source=, =Membrane.File.Sink=, =Membrane.MP4.Demuxer.ISOM=, and =Membrane.MP4.Muxer.ISOM=.
+- [ ] Build the smallest runnable pipeline/script that reads the primary sample MP4 and writes a new MP4.
+- [ ] Account for the MP4 demuxer’s fast-start requirement or use seek/non-fast-start options if needed.
+- [ ] Use =Membrane.File.Sink= for the muxer because =Membrane.MP4.Muxer.ISOM= may need seek support, especially with =fast_start: true=.
+
+**** Validation
+- [ ] Output MP4 exists under =priv/media_spikes/recording_branch/outputs/=.
+- [ ] =media_probe= verifies the output container and streams.
+- [ ] Output duration roughly matches input.
+- [ ] Any demux/mux limitations are documented.
+
+*** 4. Simulated participant media fixtures
+**** Steps
+- [ ] Generate or derive one short deterministic participant video fixture.
+- [ ] Generate or derive at least one participant audio fixture.
+- [ ] Prefer deterministic generated media over large committed binaries when possible.
+- [ ] Record exact generation commands and probe all generated fixtures.
+
+**** Validation
+- [ ] Fixture media is short, reproducible, and probeable.
+- [ ] Fixture codecs/formats are compatible with the planned pipeline stages.
+
+*** 5. Audio mixing branch
+**** Steps
+- [ ] Verify APIs and accepted formats for =Membrane.AudioMixer= and any required parsers/decoders/resamplers/encoders.
+- [ ] Convert source audio and participant/test audio to a shared raw PCM format.
+- [ ] Mix at least two audio sources.
+- [ ] Encode/mux the result as a single audio track in the output MP4.
+- [ ] Explicitly test or document offset/silence behavior for participant tracks.
+
+**** Validation
+- [ ] Final or intermediate output contains one mixed audio stream.
+- [ ] Mixed audio duration aligns with the composed video duration within a documented tolerance.
+- [ ] Any clipping/scaling strategy is documented.
+
+*** 6. Video composition and overlay branch
+**** Steps
+- [ ] Check whether existing deps can compose video, overlay images/text, or lay out participant video.
+- [ ] If existing deps are insufficient, evaluate a temporary spike-only dependency or external compositor option.
+- [ ] Before adding any dependency, note it to the user with reason, scope, and removal/promotion plan.
+- [ ] Produce an output with source video plus participant visual in a deterministic layout, e.g. side panel or picture-in-picture.
+- [ ] Add a simple overlay/drawing-like layer at known timestamps, e.g. rectangle, stroke, label, or pre-rendered transparent overlay.
+
+**** Validation
+- [ ] Output video visibly includes the watched/source video.
+- [ ] Output video visibly includes participant visual content.
+- [ ] Output video visibly includes overlay/drawing-like content.
+- [ ] Output dimensions, framerate, and duration are stable and documented.
+
+*** 7. Playback timeline recomposition proof
+**** Steps
+- [ ] Define a tiny fake playback event log in the spike docs or script.
+- [ ] Include at minimum play, pause/freeze, and resume/seek-like behavior.
+- [ ] Generate output where the source video timeline reflects those events, for example:
+  - 0s-3s: source plays normally,
+  - 3s-5s: source frame is held/frozen while overlay appears,
+  - 5s-end: source resumes.
+- [ ] Keep the event representation close to future event-sourced session needs.
+
+**** Validation
+- [ ] Manual inspection or frame sampling verifies the freeze/overlay interval.
+- [ ] The final summary explains how this maps to future playback/drawing event logs.
+
+*** 8. Optional WebRTC ingest compatibility check
+**** Steps
+- [ ] Only begin after file-based composition/muxing works.
+- [ ] Determine whether a minimal =membrane_webrtc_plugin= ingest path can feed compatible H.264/Opus-like participant tracks into the same recording assumptions.
+- [ ] Keep browser signaling/UI out of scope unless required.
+
+**** Validation
+- [ ] Either produce a minimal WebRTC-ingested artifact, or document why this remains for the RTC-layer decision spike.
+
+*** 9. Final spike summary and ADR
+**** Steps
+- [ ] Write =priv/media_spikes/recording_branch/SUMMARY.md= using the media spike output format:
+  - Hypothesis
+  - Inputs
+  - Commands / Pipeline
+  - Output Artifacts
+  - ffprobe Summary
+  - Result
+  - Follow-up
+- [ ] Create an ADR under =docs/adr/= for the recording/export composition strategy.
+- [ ] ADR should remain =Proposed= unless the user explicitly accepts it.
+- [ ] Capture temporary dependencies, failures, and unresolved risks.
+
+**** Validation
+- [ ] Summary references all generated output artifacts.
+- [ ] ADR records evidence and consequences.
+- [ ] Spike result is classified as pass, partial pass, fail, or inconclusive.
+
+** Execution Checklist
+- [ ] Probe environment with =media_environment=.
+- [ ] Probe repo-root sample MP4s with =media_probe=.
+- [ ] Build spike workspace under =priv/media_spikes/recording_branch/=.
+- [ ] Research required Membrane APIs before writing non-trivial pipeline code.
+- [ ] Implement minimal MP4 demux/remux.
+- [ ] Implement deterministic participant/test media fixtures.
+- [ ] Implement/prove audio mixing.
+- [ ] Implement/prove video composition and overlay.
+- [ ] Implement/prove basic playback timeline recomposition.
+- [ ] Optionally test WebRTC ingest compatibility.
+- [ ] Probe every output MP4.
+- [ ] Write final spike summary.
+- [ ] Create ADR for export/composition strategy.
+- [ ] Run relevant validation, including =direnv exec . mix precommit= if project code changed.
+
+** Completion Criteria
+- [X] A final MP4 artifact exists under =priv/media_spikes/recording_branch/outputs/=.
+- [X] The artifact includes source video, participant visual media, overlay/drawing-like content, and mixed audio, or clearly documents which part blocked.
+- [X] The artifact is verified with =media_probe= / =ffprobe=.
+- [X] The spike summary documents exact inputs, commands/pipelines, outputs, and result.
+- [X] Temporary dependencies are explicitly called out to the user.
+- [X] An ADR is created under =docs/adr/= capturing the export/composition direction and remaining risks.
+
+* Complete
+- Completed: 2026-06-26
+- Summary: Implemented the Phase 0 recording-branch spike. Membrane MP4 demux/remux succeeded for H.264/AAC and H.265/AAC samples. A deterministic final MP4 recomposition artifact was generated with source video, playback pause/freeze/resume behavior, participant PiP, overlay/drawing-like content, and mixed audio.
+- Result: Partial pass / evidence pass. Final composition used FFmpeg CLI as a deterministic compositor/oracle because no Membrane-native video compositor is pinned yet; this is documented as a follow-up risk.
+- Key artifacts:
+  - =priv/media_spikes/recording_branch/SUMMARY.md=
+  - =priv/media_spikes/recording_branch/outputs/watch_party_recompose_spike.mp4=
+  - =priv/media_spikes/recording_branch/outputs/membrane_remux_sample-30s-720p.mp4=
+  - =priv/media_spikes/recording_branch/outputs/membrane_remux_sample-10s-h265.mp4=
+  - =docs/adr/0001-proposed-recording-export-composition-strategy.md=
+- Validation: =media_probe= succeeded for the participant fixture, the Membrane remux outputs, and the final recomposition MP4. =direnv exec . bash priv/media_spikes/recording_branch/bin/build_spike_artifacts.sh= completed successfully.

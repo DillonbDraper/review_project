@@ -1,0 +1,11 @@
+{
+  "date": "2026-11-28T17:47:12.614Z",
+  "browser": "160.0.1",
+  "checks": [
+    "Firefox solo replay: selecting Pencil during play pauses, aligns the exact frame, draws and saves",
+    "Firefox pinned RGB picker mounts with Shadow DOM and updates Hologram color",
+    "Firefox play hides overlay and manual pause leaves it hidden"
+  ],
+  "result": "pass",
+  "errors": []
+}

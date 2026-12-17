@@ -1,0 +1,3080 @@
+{
+  "date": "2026-12-01T14:31:02.895Z",
+  "result": "pass",
+  "scope": "Actual visible official YouTube embed captured through native tab sharing; local standalone VP8/Opus export, source/voice audio and bookmarks. No media URL extraction/download.",
+  "actual_youtube_recorded": true,
+  "production_ready": false,
+  "browser": "Chrome/158.0.8127.36",
+  "participants": 2,
+  "source": {
+    "title": "Big Buck Bunny",
+    "author": "Blender Foundation",
+    "source": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "license_statement": "https://peach.blender.org/about/",
+    "credit": "(c) copyright 2008, Blender Foundation / www.bigbuckbunny.org",
+    "changes": "Excerpts captured from the visible YouTube player, scaled and combined with synthetic conference participants."
+  },
+  "embed": {
+    "src": "https://www.youtube-nocookie.com/embed/YE7VzlLtp-4?enablejsapi=1&origin=http%3A%2F%2Flocalhost%3A4510&autoplay=0&playsinline=1&controls=1",
+    "source": {
+      "generation": 3,
+      "now": 9088.899999999907,
+      "ready": true,
+      "blocked": false,
+      "error": "",
+      "preparing": false,
+      "position": 62.31170318119812,
+      "duration": 597,
+      "state": 1,
+      "volume": 100,
+      "muted": false,
+      "video_id": "YE7VzlLtp-4",
+      "live": false,
+      "seek_count": 1,
+      "playback_rate": 1,
+      "frame_index": null,
+      "hidden": false,
+      "focused": false
+    }
+  },
+  "capture": {
+    "error": "",
+    "settings": {
+      "aspectRatio": 1.7751479289940828,
+      "cursor": "motion",
+      "deviceId": "web-contents-media-stream://7:8",
+      "displaySurface": "browser",
+      "frameRate": 30,
+      "height": 338,
+      "logicalSurface": true,
+      "resizeMode": "crop-and-scale",
+      "width": 600
+    },
+    "audio": [
+      {
+        "autoGainControl": false,
+        "channelCount": 2,
+        "deviceId": "web-contents-media-stream://7:8",
+        "echoCancellation": false,
+        "latency": 0.01,
+        "noiseSuppression": false,
+        "restrictOwnAudio": false,
+        "sampleRate": 44100,
+        "sampleSize": 16,
+        "suppressLocalAudioPlayback": false,
+        "voiceIsolation": false
+      }
+    ]
+  },
+  "export": {
+    "video": "/home/dillon/review_project/tmp/local-recording-spike/youtube-recording-20261201/run-5/downloads/review-76551975-a2df-447f-8729-21c7693601ab.webm",
+    "sidecar": "/home/dillon/review_project/tmp/local-recording-spike/youtube-recording-20261201/run-5/downloads/review-76551975-a2df-447f-8729-21c7693601ab.json",
+    "bytes": 19287909,
+    "duration_ms": 76137,
+    "quality": {
+      "profile": "720p30",
+      "readback": "full",
+      "width": 1280,
+      "height": 720,
+      "fps": 30,
+      "scale": 1,
+      "sourceWidth": 960,
+      "sourceHeight": 540,
+      "minimumEncodedFps": 24
+    },
+    "remux": {
+      "bytes": 19287909,
+      "duration_ms": 76137,
+      "last_video_ms": 76071,
+      "clusters": 39,
+      "keyframes": 38,
+      "samples": {
+        "1": 2279,
+        "2": 1269
+      },
+      "video_end_ms": 76104.33333333333,
+      "tracks": [
+        {
+          "number": 1,
+          "type": "video",
+          "codec": "vp8",
+          "decoder_delay_ms": null
+        },
+        {
+          "number": 2,
+          "type": "audio",
+          "codec": "opus",
+          "decoder_delay_ms": 0
+        }
+      ],
+      "io": {
+        "input_cache_limit_bytes": 2097152,
+        "output_chunk_bytes": 1048576,
+        "max_source_request_bytes": 94355,
+        "max_output_write_bytes": 1048576,
+        "source_bytes_read": 19282994
+      },
+      "timestamp_repair": {
+        "policy": "preserve"
+      },
+      "container_seek_index": "Mediabunny SeekHead and Cues",
+      "mode": "mediabunny-encoded-packet-remux",
+      "library": "mediabunny@1.66.5",
+      "library_patch": "review-opus-metadata-v1"
+    }
+  },
+  "phases": [
+    {
+      "label": "YouTube playing",
+      "begin_ms": 143.29999999981374,
+      "end_ms": 12309.5,
+      "paint_fps": 30.001150729068602,
+      "expected_source_audio": true,
+      "source_begin": {
+        "generation": 3,
+        "now": 9494.19999999972,
+        "ready": true,
+        "blocked": false,
+        "error": "",
+        "preparing": false,
+        "position": 62.716740015258786,
+        "duration": 597,
+        "state": 1,
+        "volume": 100,
+        "muted": false,
+        "video_id": "YE7VzlLtp-4",
+        "live": false,
+        "seek_count": 1,
+        "playback_rate": 1,
+        "frame_index": null,
+        "hidden": false,
+        "focused": false
+      },
+      "samples": [
+        {
+          "at": 1145.3999999999069,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 10496,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 63.720297104904176,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 1,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 2146.5999999996275,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 11497.19999999972,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 64.72120306866455,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 1,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 3148.1999999997206,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 12498.799999999814,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 65.72301795994568,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 1,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 4294.5999999996275,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 13645.19999999972,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 66.8700560705719,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 1,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 5296.199999999721,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 14646.799999999814,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 67.87215296185303,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 1,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 6297.699999999721,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 15648.399999999907,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 68.87392709155273,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 1,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 7299.799999999814,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 16650.399999999907,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 69.87715591035462,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 1,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 8301.19999999972,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 17651.799999999814,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 70.8782061449585,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 1,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 9302.399999999907,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 18653,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 71.8811378703003,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 1,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 10304.19999999972,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 19654.899999999907,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 72.88223816593933,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 1,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 11305.099999999627,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 20655.69999999972,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 73.88417896376038,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 1,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 12308.69999999972,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 21659.299999999814,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 74.88814804196167,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 1,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        }
+      ],
+      "live_reference": {
+        "at_ms": 3149.399999999907,
+        "after_ms": 3292.7999999998137,
+        "viewport_screenshot": true,
+        "clip": {
+          "x": 531.3283309936523,
+          "y": 215.17909240722656,
+          "width": 572.8955078125,
+          "height": 322.25372314453125,
+          "device_pixel_ratio": 0.9999999767169356,
+          "viewport_width": 1501,
+          "viewport_height": 1100,
+          "parent_scroll_y": 0
+        },
+        "path": "/home/dillon/review_project/tmp/local-recording-spike/youtube-recording-20261201/run-5/YouTube-playing-live.png"
+      }
+    },
+    {
+      "label": "YouTube paused",
+      "begin_ms": 12573.799999999814,
+      "end_ms": 18731.899999999907,
+      "paint_fps": 30.04173365161287,
+      "expected_source_audio": false,
+      "source_begin": {
+        "generation": 3,
+        "now": 21924.69999999972,
+        "ready": true,
+        "blocked": false,
+        "error": "",
+        "preparing": false,
+        "position": 75.001279,
+        "duration": 597,
+        "state": 2,
+        "volume": 100,
+        "muted": false,
+        "video_id": "YE7VzlLtp-4",
+        "live": false,
+        "seek_count": 1,
+        "playback_rate": 1,
+        "frame_index": null,
+        "hidden": false,
+        "focused": false
+      },
+      "samples": [
+        {
+          "at": 13575.19999999972,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 22925.799999999814,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 75.001279,
+            "duration": 597,
+            "state": 2,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 1,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 14575.299999999814,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 23926,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 75.001279,
+            "duration": 597,
+            "state": 2,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 1,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 15577.099999999627,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 24927.799999999814,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 75.001279,
+            "duration": 597,
+            "state": 2,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 1,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 16727.299999999814,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 26078,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 75.001279,
+            "duration": 597,
+            "state": 2,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 1,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 17729.69999999972,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 27080.399999999907,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 75.001279,
+            "duration": 597,
+            "state": 2,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 1,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 18731.299999999814,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 28081.899999999907,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 75.001279,
+            "duration": 597,
+            "state": 2,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 1,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        }
+      ],
+      "live_reference": {
+        "at_ms": 15578.5,
+        "after_ms": 15725.599999999627,
+        "viewport_screenshot": true,
+        "clip": {
+          "x": 531.3283309936523,
+          "y": 45.149253845214844,
+          "width": 572.8955078125,
+          "height": 322.25372314453125,
+          "device_pixel_ratio": 0.9999999767169356,
+          "viewport_width": 1501,
+          "viewport_height": 1100,
+          "parent_scroll_y": 0
+        },
+        "path": "/home/dillon/review_project/tmp/local-recording-spike/youtube-recording-20261201/run-5/YouTube-paused-live.png"
+      }
+    },
+    {
+      "label": "YouTube backward seek paused",
+      "begin_ms": 20843.599999999627,
+      "end_ms": 24994,
+      "paint_fps": 30.117579028524666,
+      "expected_source_audio": false,
+      "source_begin": {
+        "generation": 3,
+        "now": 30194.899999999907,
+        "ready": true,
+        "blocked": false,
+        "error": "",
+        "preparing": false,
+        "position": 45,
+        "duration": 597,
+        "state": 2,
+        "volume": 100,
+        "muted": false,
+        "video_id": "YE7VzlLtp-4",
+        "live": false,
+        "seek_count": 2,
+        "playback_rate": 1,
+        "frame_index": null,
+        "hidden": false,
+        "focused": false
+      },
+      "samples": [
+        {
+          "at": 21845.599999999627,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 31196.299999999814,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 45,
+            "duration": 597,
+            "state": 2,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 22848.599999999627,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 32199.19999999972,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 45,
+            "duration": 597,
+            "state": 2,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 23851.599999999627,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 33202.299999999814,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 45,
+            "duration": 597,
+            "state": 2,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 24993.299999999814,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 34344,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 45,
+            "duration": 597,
+            "state": 2,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        }
+      ],
+      "live_reference": {
+        "at_ms": 23853.5,
+        "after_ms": 23991.799999999814,
+        "viewport_screenshot": true,
+        "clip": {
+          "x": 531.3283309936523,
+          "y": 45.149253845214844,
+          "width": 572.8955078125,
+          "height": 322.25372314453125,
+          "device_pixel_ratio": 0.9999999767169356,
+          "viewport_width": 1501,
+          "viewport_height": 1100,
+          "parent_scroll_y": 0
+        },
+        "path": "/home/dillon/review_project/tmp/local-recording-spike/youtube-recording-20261201/run-5/YouTube-backward-seek-paused-live.png"
+      }
+    },
+    {
+      "label": "YouTube resumed",
+      "begin_ms": 25354.099999999627,
+      "end_ms": 33370,
+      "paint_fps": 29.940493269625225,
+      "expected_source_audio": true,
+      "source_begin": {
+        "generation": 3,
+        "now": 34705.60000000009,
+        "ready": true,
+        "blocked": false,
+        "error": "",
+        "preparing": false,
+        "position": 45.24718495231628,
+        "duration": 597,
+        "state": 1,
+        "volume": 100,
+        "muted": false,
+        "video_id": "YE7VzlLtp-4",
+        "live": false,
+        "seek_count": 2,
+        "playback_rate": 1,
+        "frame_index": null,
+        "hidden": false,
+        "focused": false
+      },
+      "samples": [
+        {
+          "at": 26356.399999999907,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 35707,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 46.24923496948242,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 27358,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 36708.60000000009,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 47.250244057220456,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 28360.399999999907,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 37711,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 48.25422191798401,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 29362.399999999907,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 38713,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 49.25611517166138,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 30364.099999999627,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 39714.69999999972,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 50.25786793896484,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 31365.399999999907,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 40716.10000000009,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 51.260143101089476,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 32367.399999999907,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 41718.10000000009,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 52.263061919891356,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 33369.299999999814,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 42720,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 53.263895883651735,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        }
+      ]
+    },
+    {
+      "label": "YouTube muted",
+      "begin_ms": 33568.19999999972,
+      "end_ms": 39578,
+      "paint_fps": 29.95107990282399,
+      "expected_source_audio": false,
+      "source_begin": {
+        "generation": 3,
+        "now": 42919.19999999972,
+        "ready": true,
+        "blocked": false,
+        "error": "",
+        "preparing": false,
+        "position": 53.51145895040894,
+        "duration": 597,
+        "state": 1,
+        "volume": 100,
+        "muted": true,
+        "video_id": "YE7VzlLtp-4",
+        "live": false,
+        "seek_count": 2,
+        "playback_rate": 1,
+        "frame_index": null,
+        "hidden": false,
+        "focused": false
+      },
+      "samples": [
+        {
+          "at": 34571,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 43921.60000000009,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 54.51316698855591,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": true,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 35572.299999999814,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 44923,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 55.51369995231629,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": true,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 36573.299999999814,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 45924,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 56.516195009536744,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": true,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 37574.299999999814,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 46925,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 57.51671397329712,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": true,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 38576.19999999972,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 47926.799999999814,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 58.51756296948242,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": true,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 39577.09999999963,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 48927.799999999814,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 59.519156099182126,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": true,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        }
+      ]
+    },
+    {
+      "label": "YouTube unmuted",
+      "begin_ms": 39787.5,
+      "end_ms": 45794.59999999963,
+      "paint_fps": 29.964541958684084,
+      "expected_source_audio": true,
+      "source_begin": {
+        "generation": 3,
+        "now": 49138.39999999991,
+        "ready": true,
+        "blocked": false,
+        "error": "",
+        "preparing": false,
+        "position": 59.713877032424925,
+        "duration": 597,
+        "state": 1,
+        "volume": 100,
+        "muted": false,
+        "video_id": "YE7VzlLtp-4",
+        "live": false,
+        "seek_count": 2,
+        "playback_rate": 1,
+        "frame_index": null,
+        "hidden": false,
+        "focused": false
+      },
+      "samples": [
+        {
+          "at": 40789.19999999972,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 50139.799999999814,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 60.710889923706056,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 41789.69999999972,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 51140.299999999814,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 61.71178088746643,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 42790.5,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 52141.10000000009,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 62.71296412207031,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 43791.799999999814,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 53142.39999999991,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 63.71496301335144,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 44793.19999999972,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 54143.799999999814,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 64.71569597711182,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 45793.89999999991,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 55144.5,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 65.71782310681152,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        }
+      ]
+    },
+    {
+      "label": "Another tab focused",
+      "begin_ms": 45886.09999999963,
+      "end_ms": 65914.5,
+      "paint_fps": 29.957460406222605,
+      "expected_source_audio": true,
+      "source_begin": {
+        "generation": 3,
+        "now": 55239.299999999814,
+        "ready": true,
+        "blocked": false,
+        "error": "",
+        "preparing": false,
+        "position": 65.81282289700317,
+        "duration": 597,
+        "state": 1,
+        "volume": 100,
+        "muted": false,
+        "video_id": "YE7VzlLtp-4",
+        "live": false,
+        "seek_count": 2,
+        "playback_rate": 1,
+        "frame_index": null,
+        "hidden": false,
+        "focused": false
+      },
+      "samples": [
+        {
+          "at": 46889.89999999991,
+          "focus": false,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 56240.5,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 66.81377009918212,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 47891.09999999963,
+          "focus": false,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 57241.799999999814,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 67.81576999046325,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 48892.39999999991,
+          "focus": false,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 58243.10000000009,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 68.8179951525879,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 49893.19999999972,
+          "focus": false,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 59243.799999999814,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 69.81889502288819,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 50894.39999999991,
+          "focus": false,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 60245,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 70.8208570076294,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 51895.59999999963,
+          "focus": false,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 61246.19999999972,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 71.82175211634826,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 52896.69999999972,
+          "focus": false,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 62247.5,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 72.82410401907349,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 53898.09999999963,
+          "focus": false,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 63248.799999999814,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 73.8250018588562,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 54899.299999999814,
+          "focus": false,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 64250,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 74.82803504005432,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 55901.39999999991,
+          "focus": false,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 65252.10000000009,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 75.82987080735779,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 56902.799999999814,
+          "focus": false,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 66253.6000000001,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 76.83098204196168,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 57904.39999999991,
+          "focus": false,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 67255,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 77.83413086076355,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 58905.39999999991,
+          "focus": false,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 68256.1000000001,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 78.83512506294251,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 59907.19999999972,
+          "focus": false,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 69257.8999999999,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 79.83708995422363,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 60907.59999999963,
+          "focus": false,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 70258.19999999972,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 80.83812291798401,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 61909.19999999972,
+          "focus": false,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 71259.8999999999,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 81.8393281525879,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 62910.09999999963,
+          "focus": false,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 72260.69999999972,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 82.84143204386902,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 63911.299999999814,
+          "focus": false,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 73262,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 83.8424200076294,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 64913.09999999963,
+          "focus": false,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 74263.69999999972,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 84.84536906484985,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 65913.69999999972,
+          "focus": false,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 75264.29999999981,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 85.84665106103516,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 2,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        }
+      ]
+    },
+    {
+      "label": "Focus restored",
+      "begin_ms": 67943.59999999963,
+      "end_ms": 76094.8999999999,
+      "paint_fps": 30.056555396070763,
+      "expected_source_audio": true,
+      "source_begin": {
+        "generation": 3,
+        "now": 77294.69999999972,
+        "ready": true,
+        "blocked": false,
+        "error": "",
+        "preparing": false,
+        "position": 61.692132,
+        "duration": 597,
+        "state": 1,
+        "volume": 100,
+        "muted": false,
+        "video_id": "YE7VzlLtp-4",
+        "live": false,
+        "seek_count": 3,
+        "playback_rate": 1,
+        "frame_index": null,
+        "hidden": false,
+        "focused": false
+      },
+      "samples": [
+        {
+          "at": 68946.19999999972,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 78296.8999999999,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 62.69516405722046,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 3,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 69946.29999999981,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 79296.8999999999,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 63.69508909346008,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 3,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 70947.5,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 80298.19999999972,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 64.69726692370605,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 3,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 72089.69999999972,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 81440.29999999981,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 65.83997814686585,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 3,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 73091.09999999963,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 82441.79999999981,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 66.84223197711182,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 3,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 74092.19999999972,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 83442.79999999981,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 67.84321303433228,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 3,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 75093.29999999981,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 84443.8999999999,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 68.8451800705719,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 3,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        },
+        {
+          "at": 76094.3999999999,
+          "focus": true,
+          "visibility": "visible",
+          "active": true,
+          "source": {
+            "generation": 3,
+            "now": 85445,
+            "ready": true,
+            "blocked": false,
+            "error": "",
+            "preparing": false,
+            "position": 69.8471790553131,
+            "duration": 597,
+            "state": 1,
+            "volume": 100,
+            "muted": false,
+            "video_id": "YE7VzlLtp-4",
+            "live": false,
+            "seek_count": 3,
+            "playback_rate": 1,
+            "frame_index": null,
+            "hidden": false,
+            "focused": false
+          }
+        }
+      ],
+      "live_reference": {
+        "at_ms": 70948.69999999972,
+        "after_ms": 71087,
+        "viewport_screenshot": true,
+        "clip": {
+          "x": 531.3283309936523,
+          "y": 45.149253845214844,
+          "width": 572.8955078125,
+          "height": 322.25372314453125,
+          "device_pixel_ratio": 0.9999999767169356,
+          "viewport_width": 1501,
+          "viewport_height": 1100,
+          "parent_scroll_y": 42.98507308959961
+        },
+        "path": "/home/dillon/review_project/tmp/local-recording-spike/youtube-recording-20261201/run-5/Focus-restored-live.png"
+      }
+    }
+  ],
+  "validation": {
+    "date": "2026-12-01T14:30:34.991Z",
+    "result": "pass",
+    "input": "tmp/local-recording-spike/youtube-recording-20261201/run-5/youtube-recording.json",
+    "scope": "Actual YouTube standalone export: full decode, native timing, saved source/camera pixels, independent visible-player screenshots, source audio play/pause/mute and conference tones.",
+    "phases": [
+      {
+        "label": "YouTube playing",
+        "encoded_fps": 30.001253783739717,
+        "clock_ms": 2640,
+        "probe_ms": 2643.2999999998137,
+        "cameras_ms": [
+          2630,
+          2600
+        ]
+      },
+      {
+        "label": "YouTube paused",
+        "encoded_fps": 29.85595471200582,
+        "clock_ms": 15080,
+        "probe_ms": 15073.799999999814,
+        "cameras_ms": [
+          15080,
+          15040
+        ]
+      },
+      {
+        "label": "YouTube backward seek paused",
+        "encoded_fps": 30.154900964953264,
+        "clock_ms": 23380,
+        "probe_ms": 23343.599999999627,
+        "cameras_ms": [
+          23380,
+          23330
+        ]
+      },
+      {
+        "label": "YouTube resumed",
+        "encoded_fps": 29.932011573709552,
+        "clock_ms": 27880,
+        "probe_ms": 27854.099999999627,
+        "cameras_ms": [
+          27880,
+          27850
+        ]
+      },
+      {
+        "label": "YouTube muted",
+        "encoded_fps": 29.94131502255412,
+        "clock_ms": 36080,
+        "probe_ms": 36068.19999999972,
+        "cameras_ms": [
+          36040,
+          36050
+        ]
+      },
+      {
+        "label": "YouTube unmuted",
+        "encoded_fps": 29.95746040622539,
+        "clock_ms": 42310,
+        "probe_ms": 42287.5,
+        "cameras_ms": [
+          42280,
+          42260
+        ]
+      },
+      {
+        "label": "Another tab focused",
+        "encoded_fps": 29.902671795841417,
+        "clock_ms": 48420,
+        "probe_ms": 48386.09999999963,
+        "cameras_ms": [
+          48410,
+          48370
+        ]
+      },
+      {
+        "label": "Focus restored",
+        "encoded_fps": 29.92462908841632,
+        "clock_ms": 70450,
+        "probe_ms": 70443.59999999963,
+        "cameras_ms": [
+          70440,
+          70420
+        ]
+      }
+    ],
+    "references": [
+      {
+        "label": "YouTube playing",
+        "at_ms": 2045.0999999996275,
+        "mae": 10.425925925925926
+      },
+      {
+        "label": "YouTube playing",
+        "at_ms": 4113.899999999907,
+        "mae": 20.80439814814815
+      },
+      {
+        "label": "YouTube playing",
+        "at_ms": 6178.5,
+        "mae": 7.622685185185185
+      },
+      {
+        "label": "YouTube paused",
+        "at_ms": 14352.69999999972,
+        "mae": 7.443287037037037
+      },
+      {
+        "label": "YouTube paused",
+        "at_ms": 16386.599999999627,
+        "mae": 7.3969907407407405
+      },
+      {
+        "label": "YouTube paused",
+        "at_ms": 18422.799999999814,
+        "mae": 7.392361111111111
+      },
+      {
+        "label": "YouTube backward seek paused",
+        "at_ms": 22522.899999999907,
+        "mae": 9.315972222222221
+      },
+      {
+        "label": "YouTube backward seek paused",
+        "at_ms": 24585.899999999907,
+        "mae": 9.34837962962963
+      },
+      {
+        "label": "YouTube resumed",
+        "at_ms": 26586.69999999972,
+        "mae": 10.542824074074074
+      },
+      {
+        "label": "YouTube resumed",
+        "at_ms": 28652.899999999907,
+        "mae": 8.777777777777779
+      },
+      {
+        "label": "YouTube resumed",
+        "at_ms": 30722.599999999627,
+        "mae": 8.00925925925926
+      },
+      {
+        "label": "YouTube muted",
+        "at_ms": 34816.69999999972,
+        "mae": 11.773148148148149
+      },
+      {
+        "label": "YouTube muted",
+        "at_ms": 36885.59999999963,
+        "mae": 11.122685185185185
+      },
+      {
+        "label": "YouTube muted",
+        "at_ms": 38923.69999999972,
+        "mae": 11.277777777777779
+      },
+      {
+        "label": "YouTube unmuted",
+        "at_ms": 40986.19999999972,
+        "mae": 10.488425925925926
+      },
+      {
+        "label": "YouTube unmuted",
+        "at_ms": 43052.19999999972,
+        "mae": 11.063657407407407
+      },
+      {
+        "label": "YouTube unmuted",
+        "at_ms": 45086.19999999972,
+        "mae": 9.36574074074074
+      },
+      {
+        "label": "Another tab focused",
+        "at_ms": 47152.799999999814,
+        "mae": 10.42013888888889
+      },
+      {
+        "label": "Another tab focused",
+        "at_ms": 49182.59999999963,
+        "mae": 7.449074074074074
+      },
+      {
+        "label": "Another tab focused",
+        "at_ms": 51223.5,
+        "mae": 10.081018518518519
+      },
+      {
+        "label": "Focus restored",
+        "at_ms": 68522.59999999963,
+        "mae": 8.873842592592593
+      },
+      {
+        "label": "Focus restored",
+        "at_ms": 70523.19999999972,
+        "mae": 10.774305555555555
+      },
+      {
+        "label": "Focus restored",
+        "at_ms": 72553,
+        "mae": 15.636574074074074
+      }
+    ],
+    "live_references": [
+      {
+        "label": "YouTube playing",
+        "at_ms": 3149.399999999907,
+        "after_ms": 3292.7999999998137,
+        "comparison_window_ms": [
+          3082.7333333332404,
+          3359.4666666664803
+        ],
+        "matched_export_ms": 3218,
+        "mae": 11.305555555555555,
+        "live_variance": 4894.010865429961
+      },
+      {
+        "label": "YouTube paused",
+        "at_ms": 15578.5,
+        "after_ms": 15725.599999999627,
+        "comparison_window_ms": [
+          15511.833333333334,
+          15792.266666666294
+        ],
+        "matched_export_ms": 15517,
+        "mae": 7.662037037037037,
+        "live_variance": 3365.2259181562968
+      },
+      {
+        "label": "YouTube backward seek paused",
+        "at_ms": 23853.5,
+        "after_ms": 23991.799999999814,
+        "comparison_window_ms": [
+          23786.833333333332,
+          24058.46666666648
+        ],
+        "matched_export_ms": 23850,
+        "mae": 11.121527777777779,
+        "live_variance": 2620.8532972715184
+      },
+      {
+        "label": "Focus restored",
+        "at_ms": 70948.69999999972,
+        "after_ms": 71087,
+        "comparison_window_ms": [
+          70882.03333333305,
+          71153.66666666667
+        ],
+        "matched_export_ms": 71110,
+        "mae": 11.008101851851851,
+        "live_variance": 5131.464741941023
+      }
+    ],
+    "audio": [
+      {
+        "label": "YouTube playing",
+        "at_ms": 2643.2999999998137,
+        "source_audio_expected": true,
+        "host440": {
+          "amplitude": 0.016718277826102572,
+          "frequency": 440.1
+        },
+        "guest660": {
+          "amplitude": 0.01692863063015767,
+          "frequency": 660.65
+        },
+        "non_pilot_rms": 0.011971876802860285
+      },
+      {
+        "label": "YouTube paused",
+        "at_ms": 15073.799999999814,
+        "source_audio_expected": false,
+        "host440": {
+          "amplitude": 0.01669050160261911,
+          "frequency": 440.1
+        },
+        "guest660": {
+          "amplitude": 0.016963914837413385,
+          "frequency": 660.65
+        },
+        "non_pilot_rms": 0.00039765274459607525
+      },
+      {
+        "label": "YouTube backward seek paused",
+        "at_ms": 23343.599999999627,
+        "source_audio_expected": false,
+        "host440": {
+          "amplitude": 0.016676926267371925,
+          "frequency": 440.1
+        },
+        "guest660": {
+          "amplitude": 0.016307445834264536,
+          "frequency": 660.65
+        },
+        "non_pilot_rms": 0.0012206562200080204
+      },
+      {
+        "label": "YouTube resumed",
+        "at_ms": 27854.099999999627,
+        "source_audio_expected": true,
+        "host440": {
+          "amplitude": 0.0166703976012032,
+          "frequency": 440.1
+        },
+        "guest660": {
+          "amplitude": 0.016683722313605855,
+          "frequency": 660.65
+        },
+        "non_pilot_rms": 0.008102560824157884
+      },
+      {
+        "label": "YouTube muted",
+        "at_ms": 36068.19999999972,
+        "source_audio_expected": false,
+        "host440": {
+          "amplitude": 0.016703451951289527,
+          "frequency": 440.1
+        },
+        "guest660": {
+          "amplitude": 0.01617688970827496,
+          "frequency": 660.15
+        },
+        "non_pilot_rms": 0.0002565568088774743
+      },
+      {
+        "label": "YouTube unmuted",
+        "at_ms": 42287.5,
+        "source_audio_expected": true,
+        "host440": {
+          "amplitude": 0.016697457539195045,
+          "frequency": 440.1
+        },
+        "guest660": {
+          "amplitude": 0.015997417537949556,
+          "frequency": 660.4
+        },
+        "non_pilot_rms": 0.011045585843404766
+      },
+      {
+        "label": "Another tab focused",
+        "at_ms": 48386.09999999963,
+        "source_audio_expected": true,
+        "host440": {
+          "amplitude": 0.016364355882299165,
+          "frequency": 440.1
+        },
+        "guest660": {
+          "amplitude": 0.016550200282900336,
+          "frequency": 659.9
+        },
+        "non_pilot_rms": 0.009942183045161482
+      },
+      {
+        "label": "Focus restored",
+        "at_ms": 70443.59999999963,
+        "source_audio_expected": true,
+        "host440": {
+          "amplitude": 0.016431088982843612,
+          "frequency": 440.1
+        },
+        "guest660": {
+          "amplitude": 0.016853233202505386,
+          "frequency": 660.65
+        },
+        "non_pilot_rms": 0.012354472192948183
+      }
+    ],
+    "streams": [
+      {
+        "index": 0,
+        "codec_name": "vp8",
+        "codec_type": "video",
+        "width": 1280,
+        "height": 720,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "alpha_mode": "1"
+        }
+      },
+      {
+        "index": 1,
+        "codec_name": "opus",
+        "codec_type": "audio",
+        "channels": 2,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        }
+      }
+    ],
+    "timing": [
+      {
+        "type": "video",
+        "packets": 2279,
+        "max_gap_ms": 70.00000000000028
+      },
+      {
+        "type": "audio",
+        "packets": 1269,
+        "max_gap_ms": 80.0000000000125
+      }
+    ],
+    "decoder": {
+      "stderr": "",
+      "wall_ms": 465.575707
+    },
+    "source_audio": {
+      "silent_phase_median_residual_rms": 0.00039765274459607525,
+      "analysis": "40 Hz bandreject filters centered on 440/660 Hz synthetic discussion pilots; 250 ms warmup discarded; saved audio unchanged."
+    },
+    "background": {
+      "samples": 20,
+      "all_unfocused": true,
+      "source_advanced_s": 20.033828164031988,
+      "source_rgb_change": 73.97916666666667
+    },
+    "bookmarks": {
+      "count": 10,
+      "max_event_frame_error_ms": 26.200000000186265
+    }
+  },
+  "bookmarks": [
+    {
+      "id": "local-bookmark-6d08b41a-e46f-4882-b0df-c2ea8ba4b183",
+      "event_ms": 143.79999999981374,
+      "target_ms": 166.76666666666665,
+      "presented_ms": 164,
+      "encoded_recording_ms": 170,
+      "source_seconds": 0,
+      "seek_latency_ms": 31.899999999906868,
+      "camera_markers_ms": [
+        160,
+        140,
+        0,
+        0,
+        0
+      ],
+      "clock_error_ms": 6
+    },
+    {
+      "id": "local-bookmark-6f750e98-c9cb-4326-bc5a-65b7bc1c0e84",
+      "event_ms": 12574.5,
+      "target_ms": 12600.1,
+      "presented_ms": 12568,
+      "encoded_recording_ms": 12580,
+      "source_seconds": 9830.366666666667,
+      "seek_latency_ms": 36.6999999997206,
+      "camera_markers_ms": [
+        12570,
+        12540,
+        0,
+        0,
+        0
+      ],
+      "clock_error_ms": 12
+    },
+    {
+      "id": "local-bookmark-a54575de-2faf-401c-8dad-9d79b0383382",
+      "event_ms": 20844.799999999814,
+      "target_ms": 20866.766666666666,
+      "presented_ms": 20817,
+      "encoded_recording_ms": 20820,
+      "source_seconds": 0,
+      "seek_latency_ms": 65.6999999997206,
+      "camera_markers_ms": [
+        20810,
+        20780,
+        0,
+        0,
+        0
+      ],
+      "clock_error_ms": 3
+    },
+    {
+      "id": "local-bookmark-75d83ed5-37ea-433d-b904-a806785ffc0b",
+      "event_ms": 25355.5,
+      "target_ms": 25366.766666666666,
+      "presented_ms": 25350,
+      "encoded_recording_ms": 25350,
+      "source_seconds": 0,
+      "seek_latency_ms": 56.60000000009313,
+      "camera_markers_ms": [
+        25340,
+        25290,
+        0,
+        0,
+        0
+      ],
+      "clock_error_ms": 0
+    },
+    {
+      "id": "local-bookmark-845dab35-8f8a-4df9-96fc-0c13922e0485",
+      "event_ms": 33569,
+      "target_ms": 33600.1,
+      "presented_ms": 33583,
+      "encoded_recording_ms": 33580,
+      "source_seconds": 2.1666666666666665,
+      "seek_latency_ms": 82.10000000009313,
+      "camera_markers_ms": [
+        33580,
+        33470,
+        0,
+        0,
+        0
+      ],
+      "clock_error_ms": -3
+    },
+    {
+      "id": "local-bookmark-49f60eeb-7a10-4183-85b4-355b4ae79ab5",
+      "event_ms": 39788.09999999963,
+      "target_ms": 39800.1,
+      "presented_ms": 39783,
+      "encoded_recording_ms": 39780,
+      "source_seconds": 34952.5,
+      "seek_latency_ms": 65.29999999981374,
+      "camera_markers_ms": [
+        39770,
+        39760,
+        0,
+        0,
+        0
+      ],
+      "clock_error_ms": -3
+    },
+    {
+      "id": "local-bookmark-50579e59-2a9e-476c-ad8e-106a6ceed99e",
+      "event_ms": 45857.09999999963,
+      "target_ms": 45866.76666666666,
+      "presented_ms": 45852,
+      "encoded_recording_ms": 45850,
+      "source_seconds": 17476.233333333334,
+      "seek_latency_ms": 82.39999999990687,
+      "camera_markers_ms": [
+        45840,
+        45800,
+        0,
+        0,
+        0
+      ],
+      "clock_error_ms": -2
+    },
+    {
+      "id": "local-bookmark-2e94b03d-35d5-4395-8cdd-6862ba84f4b9",
+      "event_ms": 45889,
+      "target_ms": 45900.1,
+      "presented_ms": 45880,
+      "encoded_recording_ms": 45880,
+      "source_seconds": 17476.233333333334,
+      "seek_latency_ms": 82.89999999990687,
+      "camera_markers_ms": [
+        45880,
+        45830,
+        0,
+        0,
+        0
+      ],
+      "clock_error_ms": 0
+    },
+    {
+      "id": "local-bookmark-ddb6dba3-eb1a-429c-858d-4417a788c920",
+      "event_ms": 67812.19999999972,
+      "target_ms": 67833.43333333333,
+      "presented_ms": 67823,
+      "encoded_recording_ms": 67820,
+      "source_seconds": 0,
+      "seek_latency_ms": 98.5,
+      "camera_markers_ms": [
+        67810,
+        67780,
+        0,
+        0,
+        0
+      ],
+      "clock_error_ms": -3
+    },
+    {
+      "id": "local-bookmark-633a7f01-91b2-4fad-a278-ba4284f26fda",
+      "event_ms": 67944.69999999972,
+      "target_ms": 67966.76666666668,
+      "presented_ms": 67949,
+      "encoded_recording_ms": 67950,
+      "source_seconds": 0,
+      "seek_latency_ms": 82.29999999981374,
+      "camera_markers_ms": [
+        67940,
+        67910,
+        0,
+        0,
+        0
+      ],
+      "clock_error_ms": 1
+    }
+  ],
+  "source_timeline": [
+    {
+      "recording_ms": 6.599999999627471,
+      "reason": "source",
+      "source_id": "YE7VzlLtp-4",
+      "ready": true,
+      "position": 62.58055796376038,
+      "state": 1,
+      "rate": 1,
+      "muted": false,
+      "volume": 100,
+      "blocked": false,
+      "error": null
+    },
+    {
+      "recording_ms": 10142.69999999972,
+      "reason": "checkpoint",
+      "source_id": "YE7VzlLtp-4",
+      "ready": true,
+      "position": 72.7216090705719,
+      "state": 1,
+      "rate": 1,
+      "muted": false,
+      "volume": 100,
+      "blocked": false,
+      "error": null
+    },
+    {
+      "recording_ms": 12525.899999999907,
+      "reason": "state",
+      "source_id": "YE7VzlLtp-4",
+      "ready": true,
+      "position": 75.001279,
+      "state": 2,
+      "rate": 1,
+      "muted": false,
+      "volume": 100,
+      "blocked": false,
+      "error": null
+    },
+    {
+      "recording_ms": 19450.599999999627,
+      "reason": "position-discontinuity",
+      "source_id": "YE7VzlLtp-4",
+      "ready": true,
+      "position": 45,
+      "state": 2,
+      "rate": 1,
+      "muted": false,
+      "volume": 100,
+      "blocked": false,
+      "error": null
+    },
+    {
+      "recording_ms": 25322.5,
+      "reason": "state",
+      "source_id": "YE7VzlLtp-4",
+      "ready": true,
+      "position": 45.21518488746643,
+      "state": 1,
+      "rate": 1,
+      "muted": false,
+      "volume": 100,
+      "blocked": false,
+      "error": null
+    },
+    {
+      "recording_ms": 33583.09999999963,
+      "reason": "state",
+      "source_id": "YE7VzlLtp-4",
+      "ready": true,
+      "position": 53.52545888937378,
+      "state": 1,
+      "rate": 1,
+      "muted": true,
+      "volume": 100,
+      "blocked": false,
+      "error": null
+    },
+    {
+      "recording_ms": 39721.299999999814,
+      "reason": "state",
+      "source_id": "YE7VzlLtp-4",
+      "ready": true,
+      "position": 59.64687688174438,
+      "state": 1,
+      "rate": 1,
+      "muted": false,
+      "volume": 100,
+      "blocked": false,
+      "error": null
+    },
+    {
+      "recording_ms": 49850.59999999963,
+      "reason": "checkpoint",
+      "source_id": "YE7VzlLtp-4",
+      "ready": true,
+      "position": 69.77689496757507,
+      "state": 1,
+      "rate": 1,
+      "muted": false,
+      "volume": 100,
+      "blocked": false,
+      "error": null
+    },
+    {
+      "recording_ms": 60021.299999999814,
+      "reason": "checkpoint",
+      "source_id": "YE7VzlLtp-4",
+      "ready": true,
+      "position": 79.95109003623962,
+      "state": 1,
+      "rate": 1,
+      "muted": false,
+      "volume": 100,
+      "blocked": false,
+      "error": null
+    },
+    {
+      "recording_ms": 66420.5,
+      "reason": "state",
+      "source_id": "YE7VzlLtp-4",
+      "ready": true,
+      "position": 60.076800048828126,
+      "state": 3,
+      "rate": 1,
+      "muted": false,
+      "volume": 100,
+      "blocked": false,
+      "error": null
+    },
+    {
+      "recording_ms": 66683.69999999972,
+      "reason": "state",
+      "source_id": "YE7VzlLtp-4",
+      "ready": true,
+      "position": 60.43256098474121,
+      "state": 1,
+      "rate": 1,
+      "muted": false,
+      "volume": 100,
+      "blocked": false,
+      "error": null
+    }
+  ],
+  "implementation_sha256": {
+    "youtube-recording-harness.mjs": "bd50d305f4805b15515b365a6df9a36d72a0411aa50f417c18fee32ba87f884d",
+    "youtube-recording-runner.mjs": "9b6a3e751a5deb6208e0236ad4462ffc4c64ae9b48e7f203f43f4c7a9d63d900",
+    "validate-youtube-recording.mjs": "53dbee23db6ecd53ce2640a54790f20693579dbe23c0f4d536b0ac7aa1f1c655",
+    "workspace-capture.mjs": "0c224869f9e36a04de38faaa9b811df0071b14c99e6d07f39fa863d5b3d86276",
+    "source-adapters.mjs": "9d1a82a679e25e153361bcd7ef85ecc7d43d81bd79ceeb21720423086e9fd73a",
+    "recorder.mjs": "34ab9e3d50aaf8eaf1bbfdf8ddfb698f7365a943d5e6b543e6c167b34b1c6555",
+    "mediabunny-remux.mjs": "6bc85681007001d119c7e3b3e965d0cebda1b7afe17ab19ea446d15eef262c60"
+  },
+  "new_dependencies": [],
+  "additional_library_patches": [],
+  "verification": {
+    "javascript_tests": 108,
+    "elixir_tests": 523,
+    "mix_precommit": "pass",
+    "capture_services_stopped": true,
+    "project_postgres": "Started existing development service for test; left running.",
+    "private_audio_backend_verified": false,
+    "private_audio_backend_note": "A later audio-infrastructure audit found the private PulseAudio process exited on a D-Bus name collision. Native tab-capture audio and all recorded-media checks passed; private OS audio routing was not established. The launcher now checks a private D-Bus audio backend; no additional YouTube capture is claimed."
+  },
+  "earlier_attempts": [
+    {
+      "path": "tmp/local-recording-spike/youtube-recording-20261201/run-1",
+      "result": "setup-fail",
+      "reason": "Existing development PostgreSQL was stopped; no capture started."
+    },
+    {
+      "path": "tmp/local-recording-spike/youtube-recording-20261201/run-2",
+      "result": "captured-audio-validation-fail",
+      "reason": "Coarse sinusoid subtraction leaked discussion pilots; natural quiet movie passage after focus also invalidated the audible-source stimulus. Original file, first failed gate and fixed-notch diagnostic retained."
+    },
+    {
+      "path": "tmp/local-recording-spike/youtube-recording-20261201/run-3",
+      "result": "captured-screenshot-validation-fail",
+      "reason": "The test mixed viewport DOM bounds with a clipped CDP screenshot after page scrolling. The export shows the complete movie while its reference includes a strip above the player. Fixed by capturing the viewport and independently cropping it with DOM bounds; original failed check retained."
+    },
+    {
+      "path": "tmp/local-recording-spike/youtube-recording-20261201/run-4",
+      "result": "reference-assertion-fail",
+      "reason": "Reference driver compared devicePixelRatio exactly to 1; Chrome reports 0.9999999767. Changed only that scale precondition to a 1e-4 floating-point epsilon; media-quality thresholds unchanged."
+    }
+  ],
+  "fixture_setup_recovery": "Normal idle workspace reload after existing Hologram navigation race; no capture active.",
+  "limits": [
+    "Short two-person Chrome/Linux/X11 test on the unrestricted desktop; no weak-machine, five-person, long-session or other-browser qualification.",
+    "Native source rectangle is about 600x338 at acquisition, scaled into the 1280x720 composite; not native-resolution YouTube export.",
+    "Twenty seconds with another tab focused; no OS sleep, minimized-window or universal background-playback guarantee.",
+    "No ads, DRM, buffering/network-fault, real speech or quantitative source A/V pulse qualification.",
+    "No source-switch matrix or fresh crash recovery in this particular real-YouTube run.",
+    "No YouTube written approval obtained; platform review, commercial/product policy and first-release exclusion remain unchanged."
+  ],
+  "evidence": {
+    "root": "/home/dillon/review_project/tmp/local-recording-spike/youtube-recording-20261201/run-5",
+    "report": "/home/dillon/review_project/tmp/local-recording-spike/youtube-recording-20261201/run-5/youtube-recording.json",
+    "validation": "/home/dillon/review_project/tmp/local-recording-spike/youtube-recording-20261201/run-5/youtube-recording-validation.json",
+    "ownership": "/home/dillon/review_project/tmp/local-recording-spike/youtube-recording-20261201/run-5/ownership.json"
+  },
+  "screenshot": "docs/validation/youtube-recording-2026-12-01.png"
+}

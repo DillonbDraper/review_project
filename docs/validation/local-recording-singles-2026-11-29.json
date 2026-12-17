@@ -1,0 +1,2749 @@
+{
+  "date": "2026-11-30T02:24:03.665Z",
+  "scope": "Animated singles recording research; five synthetic mesh participants on one Linux desktop; no deployed recording feature.",
+  "hardware": "i7-12700KF, 20 logical CPUs, about 47 GiB RAM. Headless Chrome; not minimum-device qualification.",
+  "fixture": "Actual 176.4-second FodPlatforms singles replay; final capture repeats source seconds 5–155.",
+  "baseline": {
+    "result": "quality-fail",
+    "quality_failures": [
+      "hidden-first-pass: 23.644 fps <= 24",
+      "repeat-3: 23.979 fps <= 24"
+    ],
+    "implementation_unchanged": true,
+    "duration_ms": 258783.33333333337,
+    "bytes": 58797485,
+    "bookmarks": 24,
+    "max_bookmark_frame_error_ms": 73.19999999925494,
+    "forced_gc_between_phases": true,
+    "phases": [
+      {
+        "name": "foreground",
+        "seconds": 8,
+        "hidden": false,
+        "fps": 26.017600978150814,
+        "callbacks": 244,
+        "frames": 205,
+        "rejected_callbacks": 39,
+        "duplicate_source_frames": 0,
+        "fresh_source_fps": 25.33554143906342,
+        "p95_gap_ms": 63,
+        "max_gap_ms": 67.60000000149012,
+        "p95_paint_ms": 13
+      },
+      {
+        "name": "paused",
+        "seconds": 4,
+        "hidden": false,
+        "fps": 27.969233842766013,
+        "callbacks": 122,
+        "frames": 115,
+        "rejected_callbacks": 7,
+        "duplicate_source_frames": 114,
+        "fresh_source_fps": 0.24954458113937417,
+        "p95_gap_ms": 56,
+        "max_gap_ms": 63,
+        "p95_paint_ms": 2
+      },
+      {
+        "name": "hidden-first-pass",
+        "seconds": 90,
+        "hidden": true,
+        "fps": 23.643534424139315,
+        "callbacks": 2605,
+        "frames": 2147,
+        "rejected_callbacks": 458,
+        "duplicate_source_frames": 0,
+        "fresh_source_fps": 23.663226112210204,
+        "p95_gap_ms": 64,
+        "max_gap_ms": 393.80000000074506,
+        "p95_paint_ms": 24
+      },
+      {
+        "name": "restored",
+        "seconds": 8,
+        "hidden": false,
+        "fps": 26.783057236388107,
+        "callbacks": 243,
+        "frames": 218,
+        "rejected_callbacks": 25,
+        "duplicate_source_frames": 0,
+        "fresh_source_fps": 27.025686799568614,
+        "p95_gap_ms": 62,
+        "max_gap_ms": 68.19999999925494,
+        "p95_paint_ms": 16
+      },
+      {
+        "name": "repeat-1",
+        "seconds": 45,
+        "hidden": true,
+        "fps": 24.10537622251117,
+        "callbacks": 1316,
+        "frames": 1091,
+        "rejected_callbacks": 225,
+        "duplicate_source_frames": 0,
+        "fresh_source_fps": 24.121371844985674,
+        "p95_gap_ms": 64,
+        "max_gap_ms": 381,
+        "p95_paint_ms": 23
+      },
+      {
+        "name": "repeat-2",
+        "seconds": 45,
+        "hidden": true,
+        "fps": 24.412916734354564,
+        "callbacks": 1325,
+        "frames": 1110,
+        "rejected_callbacks": 215,
+        "duplicate_source_frames": 0,
+        "fresh_source_fps": 24.490876596871345,
+        "p95_gap_ms": 64,
+        "max_gap_ms": 393.0999999977648,
+        "p95_paint_ms": 25
+      },
+      {
+        "name": "repeat-3",
+        "seconds": 45,
+        "hidden": true,
+        "fps": 23.978547643010486,
+        "callbacks": 1313,
+        "frames": 1092,
+        "rejected_callbacks": 221,
+        "duplicate_source_frames": 0,
+        "fresh_source_fps": 24.04036668163804,
+        "p95_gap_ms": 64,
+        "max_gap_ms": 403.1000000014901,
+        "p95_paint_ms": 26
+      },
+      {
+        "name": "final-restored",
+        "seconds": 8,
+        "hidden": false,
+        "fps": 26.99170360268498,
+        "callbacks": 244,
+        "frames": 216,
+        "rejected_callbacks": 28,
+        "duplicate_source_frames": 0,
+        "fresh_source_fps": 26.801002556026496,
+        "p95_gap_ms": 64,
+        "max_gap_ms": 67.60000000149012,
+        "p95_paint_ms": 13
+      }
+    ],
+    "heap": [
+      {
+        "phase": "prepared",
+        "before_bytes": 78078724,
+        "after_bytes": 53928144,
+        "gc_ms": 71.04977399999916,
+        "dom": {
+          "documents": 24,
+          "nodes": 3105,
+          "jsEventListeners": 227
+        }
+      },
+      {
+        "phase": "first-pass",
+        "before_bytes": 114048792,
+        "after_bytes": 78972080,
+        "gc_ms": 100.28025399999751,
+        "dom": {
+          "documents": 25,
+          "nodes": 4639,
+          "jsEventListeners": 233
+        }
+      },
+      {
+        "phase": "repeat-1",
+        "before_bytes": 108232648,
+        "after_bytes": 85508280,
+        "gc_ms": 85.28248599998187,
+        "dom": {
+          "documents": 25,
+          "nodes": 4647,
+          "jsEventListeners": 233
+        }
+      },
+      {
+        "phase": "repeat-2",
+        "before_bytes": 102622696,
+        "after_bytes": 88769328,
+        "gc_ms": 83.98852799998713,
+        "dom": {
+          "documents": 25,
+          "nodes": 4647,
+          "jsEventListeners": 233
+        }
+      },
+      {
+        "phase": "repeat-3",
+        "before_bytes": 102175000,
+        "after_bytes": 89028892,
+        "gc_ms": 70.7485619999934,
+        "dom": {
+          "documents": 25,
+          "nodes": 4647,
+          "jsEventListeners": 233
+        }
+      }
+    ],
+    "implementation_sha256": {
+      "recorder.mjs": "eef884db21b254d20fa7cba96f2394fd73b7f86491094edcf9798d4790eb6e0d",
+      "frame-clock.mjs": "dcaa8725a48bb0e1622eef1705846492bbf58db6c943e22cb176f80c49ec18b1",
+      "canvg-source.mjs": "6c93b927d0949c31a8ec5467dc8177ab8dd1d7c878c876681b95616b610f6dcc",
+      "svg-snapshot.mjs": "ebec0f13d7ce636a4380fed11667ffcf46b3516fe81fca0b5ca4e26a6b92e788",
+      "source-adapters.mjs": "b50bae7bcf8e698a57d2bf6aa5e13835f50281e07701fe76c3518ebbd38888ff",
+      "display-audio-router.mjs": "e5e1713b0dacab74599b8ec3584e440e567a9b6805c7867f69d49318d43761ad",
+      "storage.mjs": "cae0b67a0edfe28df6abe9cae1e41e2f4d12826f97d369329e9612cab2dce94d",
+      "journal-source.mjs": "729a4e30aea407970e290458f423193a18158f24426f6d87c8ce1098caef877e",
+      "mediabunny-remux.mjs": "d6d17a4c6f784d4434b0ba2a8f3fc2cc1e595d162a3012bf6f059e5094ba4b31",
+      "generated/canvg.mjs": "b199b5c3b44f08bb1b0d012b6d1a1ce22df2f9c6fb751f852d9099f3e42dacb8",
+      "generated/mediabunny-preserving.mjs": "d16a53c43bfc08e2a82a3e3db53ba5c63290b442e8e1d645bf03e9b10395e4ec",
+      "harness.mjs": "7e1ce2d1125cde8887be429448c12c595eb9c1e09208ea50212ff47f48ad4783",
+      "singles-harness.mjs": "c8ef68e2517afdb6d88a1ad4c6836271ce9d6379899f3911bb898bab613a94c4",
+      "../../assets/js/replay_native.mjs": "7ce38857278b1733db611734a782702863eceda057aaa695d710cbe06261412f",
+      "../../assets/js/playback_native.mjs": "d1d876e1c7ad692f7687307a59f60f9ba7dfcdb8e49255600430a2dadb37062b",
+      "../../assets/vendor/slippi-player/src/state/replayStore.tsx": "b1e8b1294023d8f6bb428e0699c9aba18562c3942a0c58dc9bcd33ae4d9826c6",
+      "../../assets/vendor/slippi-player/runtime.mjs": "479ca11112ff8bdb913fc1caf00b35106a07165b44af432561625642bafbdda8"
+    },
+    "file_validation": {
+      "date": "2026-11-30T01:50:57.293Z",
+      "input": "/home/dillon/review_project/tmp/local-recording-spike/singles-20261129/baseline/singles.json",
+      "result": "pass",
+      "frames": [
+        {
+          "at_ms": 4204.10000000149,
+          "encoded_clock_ms": 4250,
+          "camera_clocks_ms": [
+            4200,
+            4200,
+            4220,
+            4220,
+            4200
+          ],
+          "reference_frame": 236,
+          "encoded_frame": 239,
+          "source_rgb_mae": 7.512731481481482
+        },
+        {
+          "at_ms": 12446.900000002235,
+          "encoded_clock_ms": 12510,
+          "camera_clocks_ms": [
+            12480,
+            12480,
+            12470,
+            12480,
+            12490
+          ],
+          "reference_frame": 490,
+          "encoded_frame": 490,
+          "source_rgb_mae": 6.166666666666667
+        },
+        {
+          "at_ms": 20704.900000002235,
+          "encoded_clock_ms": 20800,
+          "camera_clocks_ms": [
+            20760,
+            20760,
+            20790,
+            20770,
+            20770
+          ],
+          "reference_frame": 715,
+          "encoded_frame": 721,
+          "source_rgb_mae": 14.020833333333334
+        },
+        {
+          "at_ms": 28867.300000000745,
+          "encoded_clock_ms": 28920,
+          "camera_clocks_ms": [
+            28880,
+            28880,
+            28870,
+            28890,
+            28890
+          ],
+          "reference_frame": 1204,
+          "encoded_frame": 1208,
+          "source_rgb_mae": 13.873842592592593
+        },
+        {
+          "at_ms": 37107.900000002235,
+          "encoded_clock_ms": 37210,
+          "camera_clocks_ms": [
+            37160,
+            37200,
+            37190,
+            37170,
+            37170
+          ],
+          "reference_frame": 1699,
+          "encoded_frame": 1705,
+          "source_rgb_mae": 7.996527777777778
+        },
+        {
+          "at_ms": 45383.10000000149,
+          "encoded_clock_ms": 45470,
+          "camera_clocks_ms": [
+            45380,
+            45440,
+            45440,
+            45450,
+            45450
+          ],
+          "reference_frame": 2195,
+          "encoded_frame": 2201,
+          "source_rgb_mae": 14.484953703703704
+        },
+        {
+          "at_ms": 53546.5,
+          "encoded_clock_ms": 53610,
+          "camera_clocks_ms": [
+            53560,
+            53560,
+            53590,
+            53570,
+            53570
+          ],
+          "reference_frame": 2686,
+          "encoded_frame": 2689,
+          "source_rgb_mae": 7.123842592592593
+        },
+        {
+          "at_ms": 61857.5,
+          "encoded_clock_ms": 61930,
+          "camera_clocks_ms": [
+            61890,
+            61910,
+            61910,
+            61890,
+            61890
+          ],
+          "reference_frame": 3184,
+          "encoded_frame": 3188,
+          "source_rgb_mae": 10.63425925925926
+        },
+        {
+          "at_ms": 75027.40000000224,
+          "encoded_clock_ms": 75090,
+          "camera_clocks_ms": [
+            75060,
+            75050,
+            75040,
+            75050,
+            75050
+          ],
+          "reference_frame": 3974,
+          "encoded_frame": 3978,
+          "source_rgb_mae": 9.59375
+        },
+        {
+          "at_ms": 91170.40000000224,
+          "encoded_clock_ms": 91230,
+          "camera_clocks_ms": [
+            91180,
+            91180,
+            91210,
+            91190,
+            91190
+          ],
+          "reference_frame": 4943,
+          "encoded_frame": 4946,
+          "source_rgb_mae": 18.46875
+        },
+        {
+          "at_ms": 107264.5,
+          "encoded_clock_ms": 107330,
+          "camera_clocks_ms": [
+            107290,
+            107290,
+            107280,
+            107290,
+            107300
+          ],
+          "reference_frame": 5909,
+          "encoded_frame": 5913,
+          "source_rgb_mae": 15.171296296296296
+        },
+        {
+          "at_ms": 123356.10000000149,
+          "encoded_clock_ms": 123430,
+          "camera_clocks_ms": [
+            123360,
+            123390,
+            123420,
+            123400,
+            123400
+          ],
+          "reference_frame": 916,
+          "encoded_frame": 919,
+          "source_rgb_mae": 13.467592592592593
+        },
+        {
+          "at_ms": 139506.20000000298,
+          "encoded_clock_ms": 139610,
+          "camera_clocks_ms": [
+            139560,
+            139560,
+            139590,
+            139570,
+            139570
+          ],
+          "reference_frame": 1886,
+          "encoded_frame": 1891,
+          "source_rgb_mae": 13.666666666666666
+        },
+        {
+          "at_ms": 155610.20000000298,
+          "encoded_clock_ms": 155670,
+          "camera_clocks_ms": [
+            155640,
+            155630,
+            155630,
+            155640,
+            155640
+          ],
+          "reference_frame": 2852,
+          "encoded_frame": 2856,
+          "source_rgb_mae": 7.583333333333333
+        },
+        {
+          "at_ms": 171746.6000000015,
+          "encoded_clock_ms": 171810,
+          "camera_clocks_ms": [
+            171780,
+            171770,
+            171760,
+            171780,
+            171780
+          ],
+          "reference_frame": 1076,
+          "encoded_frame": 1079,
+          "source_rgb_mae": 5.87962962962963
+        },
+        {
+          "at_ms": 187853,
+          "encoded_clock_ms": 187910,
+          "camera_clocks_ms": [
+            187880,
+            187870,
+            187900,
+            187880,
+            187880
+          ],
+          "reference_frame": 2042,
+          "encoded_frame": 2046,
+          "source_rgb_mae": 15.859953703703704
+        },
+        {
+          "at_ms": 207947.6000000015,
+          "encoded_clock_ms": 208020,
+          "camera_clocks_ms": [
+            207980,
+            208000,
+            208000,
+            208010,
+            207980
+          ],
+          "reference_frame": 488,
+          "encoded_frame": 492,
+          "source_rgb_mae": 6.655092592592593
+        },
+        {
+          "at_ms": 224025,
+          "encoded_clock_ms": 224080,
+          "camera_clocks_ms": [
+            224040,
+            224070,
+            224070,
+            224050,
+            224050
+          ],
+          "reference_frame": 1452,
+          "encoded_frame": 1456,
+          "source_rgb_mae": 17.421296296296298
+        },
+        {
+          "at_ms": 240076.90000000224,
+          "encoded_clock_ms": 240140,
+          "camera_clocks_ms": [
+            240070,
+            240110,
+            240110,
+            240120,
+            240130
+          ],
+          "reference_frame": 2414,
+          "encoded_frame": 2417,
+          "source_rgb_mae": 13.681712962962964
+        },
+        {
+          "at_ms": 256126.5,
+          "encoded_clock_ms": 256190,
+          "camera_clocks_ms": [
+            256150,
+            256150,
+            256140,
+            256160,
+            256160
+          ],
+          "reference_frame": 3379,
+          "encoded_frame": 3383,
+          "source_rgb_mae": 6.783564814814815
+        }
+      ],
+      "decoder": "",
+      "video": {
+        "packets": 6269,
+        "encoded_fps": 24.224898563792102,
+        "keyframes": 128,
+        "median_gap_ms": 35.00000000000014,
+        "p95_gap_ms": 63.00000000000239,
+        "max_gap_ms": 397.99999999999613
+      },
+      "bookmarks": {
+        "count": 24,
+        "max_event_frame_error_ms": 73.19999999925494
+      }
+    }
+  },
+  "scheduler_only": {
+    "result": "pass",
+    "quality_failures": [],
+    "implementation_unchanged": true,
+    "duration_ms": 258670.00000000003,
+    "bytes": 63506020,
+    "bookmarks": 24,
+    "max_bookmark_frame_error_ms": 53.30000000074506,
+    "forced_gc_between_phases": true,
+    "phases": [
+      {
+        "name": "foreground",
+        "seconds": 8,
+        "hidden": false,
+        "fps": 30.17750637002569,
+        "callbacks": 242,
+        "frames": 242,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 0,
+        "fresh_source_fps": 29.94678876376686,
+        "p95_gap_ms": 39,
+        "max_gap_ms": 49.80000000074506,
+        "p95_paint_ms": 10
+      },
+      {
+        "name": "paused",
+        "seconds": 4,
+        "hidden": false,
+        "fps": 30.3030303030303,
+        "callbacks": 122,
+        "frames": 122,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 121,
+        "fresh_source_fps": 0.2465240114388047,
+        "p95_gap_ms": 37,
+        "max_gap_ms": 43.399999998509884,
+        "p95_paint_ms": 2
+      },
+      {
+        "name": "hidden-first-pass",
+        "seconds": 90,
+        "hidden": true,
+        "fps": 28.873852449454414,
+        "callbacks": 2605,
+        "frames": 2605,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 2,
+        "fresh_source_fps": 28.869743444138845,
+        "p95_gap_ms": 44,
+        "max_gap_ms": 627,
+        "p95_paint_ms": 22
+      },
+      {
+        "name": "restored",
+        "seconds": 8,
+        "hidden": false,
+        "fps": 30.09470561387814,
+        "callbacks": 241,
+        "frames": 241,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 0,
+        "fresh_source_fps": 30.0247922558489,
+        "p95_gap_ms": 39,
+        "max_gap_ms": 59.400000002235174,
+        "p95_paint_ms": 11
+      },
+      {
+        "name": "repeat-1",
+        "seconds": 45,
+        "hidden": true,
+        "fps": 28.58026683882122,
+        "callbacks": 1305,
+        "frames": 1305,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 0,
+        "fresh_source_fps": 28.605247583349772,
+        "p95_gap_ms": 42,
+        "max_gap_ms": 618.0999999977648,
+        "p95_paint_ms": 22
+      },
+      {
+        "name": "repeat-2",
+        "seconds": 45,
+        "hidden": true,
+        "fps": 29.416947957759387,
+        "callbacks": 1332,
+        "frames": 1332,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 1,
+        "fresh_source_fps": 29.406306338153605,
+        "p95_gap_ms": 41,
+        "max_gap_ms": 397.19999999925494,
+        "p95_paint_ms": 22
+      },
+      {
+        "name": "repeat-3",
+        "seconds": 45,
+        "hidden": true,
+        "fps": 28.25713318947163,
+        "callbacks": 1291,
+        "frames": 1291,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 2,
+        "fresh_source_fps": 28.24964003076859,
+        "p95_gap_ms": 43,
+        "max_gap_ms": 611.3000000007451,
+        "p95_paint_ms": 24
+      },
+      {
+        "name": "final-restored",
+        "seconds": 8,
+        "hidden": false,
+        "fps": 30.05569562553988,
+        "callbacks": 242,
+        "frames": 242,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 0,
+        "fresh_source_fps": 30.095759233926128,
+        "p95_gap_ms": 38,
+        "max_gap_ms": 51.30000000074506,
+        "p95_paint_ms": 11
+      }
+    ],
+    "heap": [
+      {
+        "phase": "prepared",
+        "before_bytes": 93372004,
+        "after_bytes": 53620464,
+        "gc_ms": 52.22051199999987,
+        "dom": {
+          "documents": 19,
+          "nodes": 3090,
+          "jsEventListeners": 227
+        }
+      },
+      {
+        "phase": "first-pass",
+        "before_bytes": 101790416,
+        "after_bytes": 82101016,
+        "gc_ms": 84.31358500001079,
+        "dom": {
+          "documents": 21,
+          "nodes": 6059,
+          "jsEventListeners": 233
+        }
+      },
+      {
+        "phase": "repeat-1",
+        "before_bytes": 103917648,
+        "after_bytes": 92425120,
+        "gc_ms": 99.43456300001708,
+        "dom": {
+          "documents": 21,
+          "nodes": 6074,
+          "jsEventListeners": 233
+        }
+      },
+      {
+        "phase": "repeat-2",
+        "before_bytes": 106371564,
+        "after_bytes": 93097976,
+        "gc_ms": 88.1480370000063,
+        "dom": {
+          "documents": 21,
+          "nodes": 6074,
+          "jsEventListeners": 233
+        }
+      },
+      {
+        "phase": "repeat-3",
+        "before_bytes": 108811816,
+        "after_bytes": 96239148,
+        "gc_ms": 109.37589100003242,
+        "dom": {
+          "documents": 21,
+          "nodes": 6074,
+          "jsEventListeners": 233
+        }
+      }
+    ],
+    "implementation_sha256": {
+      "recorder.mjs": "e0098cd7fea0cf6a92d3314282b9ba1a6c3e4726154c6bdefdabe42c588e2cac",
+      "frame-clock.mjs": "d41897ac0ea322d9ce2dea3773ae87c14149ded8f52de2f1034da7976b23aca2",
+      "deadline-clock.mjs": "64129643459f07d2a6b0cd4fee0d45da00a16a93ac6dcc01d1fad242b1b7e69e",
+      "canvg-source.mjs": "6c93b927d0949c31a8ec5467dc8177ab8dd1d7c878c876681b95616b610f6dcc",
+      "svg-snapshot.mjs": "ebec0f13d7ce636a4380fed11667ffcf46b3516fe81fca0b5ca4e26a6b92e788",
+      "source-adapters.mjs": "b50bae7bcf8e698a57d2bf6aa5e13835f50281e07701fe76c3518ebbd38888ff",
+      "display-audio-router.mjs": "e5e1713b0dacab74599b8ec3584e440e567a9b6805c7867f69d49318d43761ad",
+      "storage.mjs": "cae0b67a0edfe28df6abe9cae1e41e2f4d12826f97d369329e9612cab2dce94d",
+      "journal-source.mjs": "729a4e30aea407970e290458f423193a18158f24426f6d87c8ce1098caef877e",
+      "mediabunny-remux.mjs": "d6d17a4c6f784d4434b0ba2a8f3fc2cc1e595d162a3012bf6f059e5094ba4b31",
+      "generated/canvg.mjs": "b199b5c3b44f08bb1b0d012b6d1a1ce22df2f9c6fb751f852d9099f3e42dacb8",
+      "generated/mediabunny-preserving.mjs": "d16a53c43bfc08e2a82a3e3db53ba5c63290b442e8e1d645bf03e9b10395e4ec",
+      "harness.mjs": "7e1ce2d1125cde8887be429448c12c595eb9c1e09208ea50212ff47f48ad4783",
+      "singles-harness.mjs": "60903757161bc0283e51ad3671d0fab314b589eec5d5e22358181c5747b09b06",
+      "../../assets/js/replay_native.mjs": "7ce38857278b1733db611734a782702863eceda057aaa695d710cbe06261412f",
+      "../../assets/js/playback_native.mjs": "d1d876e1c7ad692f7687307a59f60f9ba7dfcdb8e49255600430a2dadb37062b",
+      "../../assets/vendor/slippi-player/src/state/replayStore.tsx": "b1e8b1294023d8f6bb428e0699c9aba18562c3942a0c58dc9bcd33ae4d9826c6",
+      "../../assets/vendor/slippi-player/runtime.mjs": "479ca11112ff8bdb913fc1caf00b35106a07165b44af432561625642bafbdda8"
+    },
+    "file_validation": {
+      "date": "2026-11-30T01:50:57.302Z",
+      "input": "/home/dillon/review_project/tmp/local-recording-spike/singles-20261129/scheduler/singles.json",
+      "result": "fail",
+      "frames": [
+        {
+          "at_ms": 8206.79999999702,
+          "encoded_clock_ms": 8230,
+          "camera_clocks_ms": [
+            8220,
+            8210,
+            8220,
+            8180,
+            8200
+          ],
+          "reference_frame": 481,
+          "encoded_frame": 483,
+          "source_rgb_mae": 6.398148148148148
+        },
+        {
+          "at_ms": 16356.5,
+          "encoded_clock_ms": 16410,
+          "camera_clocks_ms": [
+            16380,
+            16380,
+            16390,
+            16390,
+            16390
+          ],
+          "reference_frame": 461,
+          "encoded_frame": 465,
+          "source_rgb_mae": 6.309027777777778
+        },
+        {
+          "at_ms": 24472,
+          "encoded_clock_ms": 24500,
+          "camera_clocks_ms": [
+            24470,
+            24450,
+            24460,
+            24490,
+            24500
+          ],
+          "reference_frame": 948,
+          "encoded_frame": 950,
+          "source_rgb_mae": 5.697916666666667
+        },
+        {
+          "at_ms": 32899,
+          "encoded_clock_ms": 32930,
+          "camera_clocks_ms": [
+            32910,
+            32920,
+            32890,
+            32890,
+            32900
+          ],
+          "reference_frame": 1453,
+          "encoded_frame": 1455,
+          "source_rgb_mae": 10.51736111111111
+        },
+        {
+          "at_ms": 41117.599999997765,
+          "encoded_clock_ms": 41150,
+          "camera_clocks_ms": [
+            41100,
+            41110,
+            41130,
+            41120,
+            41130
+          ],
+          "reference_frame": 1946,
+          "encoded_frame": 1948,
+          "source_rgb_mae": 8.711805555555555
+        },
+        {
+          "at_ms": 49254.39999999851,
+          "encoded_clock_ms": 49310,
+          "camera_clocks_ms": [
+            49280,
+            49290,
+            49290,
+            49290,
+            49260
+          ],
+          "reference_frame": 2434,
+          "encoded_frame": 2438,
+          "source_rgb_mae": 7.688657407407407
+        },
+        {
+          "at_ms": 57426.29999999702,
+          "encoded_clock_ms": 57450,
+          "camera_clocks_ms": [
+            57420,
+            57420,
+            57430,
+            57420,
+            57430
+          ],
+          "reference_frame": 2925,
+          "encoded_frame": 2927,
+          "source_rgb_mae": 11.02199074074074
+        },
+        {
+          "at_ms": 66589.59999999776,
+          "encoded_clock_ms": 66620,
+          "camera_clocks_ms": [
+            66590,
+            66590,
+            66590,
+            66590,
+            66600
+          ],
+          "reference_frame": 3473,
+          "encoded_frame": 3476,
+          "source_rgb_mae": 8.395833333333334
+        },
+        {
+          "at_ms": 74629.59999999776,
+          "encoded_clock_ms": 74660,
+          "camera_clocks_ms": [
+            74630,
+            74650,
+            74630,
+            74620,
+            74640
+          ],
+          "reference_frame": 3957,
+          "encoded_frame": 3959,
+          "source_rgb_mae": 6.809027777777778
+        },
+        {
+          "at_ms": 82684.39999999851,
+          "encoded_clock_ms": 82710,
+          "camera_clocks_ms": [
+            82680,
+            82680,
+            82690,
+            82690,
+            82700
+          ],
+          "reference_frame": 4440,
+          "encoded_frame": 4442,
+          "source_rgb_mae": 8.51736111111111
+        },
+        {
+          "at_ms": 90873.89999999851,
+          "encoded_clock_ms": 90900,
+          "camera_clocks_ms": [
+            90870,
+            90890,
+            90860,
+            90860,
+            90860
+          ],
+          "reference_frame": 4932,
+          "encoded_frame": 4934,
+          "source_rgb_mae": 8.331018518518519
+        },
+        {
+          "at_ms": 98935.69999999925,
+          "encoded_clock_ms": 99010,
+          "camera_clocks_ms": [
+            98960,
+            98980,
+            98980,
+            98990,
+            98970
+          ],
+          "reference_frame": 5416,
+          "encoded_frame": 5419,
+          "source_rgb_mae": 6.408564814814815
+        },
+        {
+          "at_ms": 106986.59999999776,
+          "encoded_clock_ms": 107020,
+          "camera_clocks_ms": [
+            107000,
+            106990,
+            106970,
+            106960,
+            106970
+          ],
+          "reference_frame": 5899,
+          "encoded_frame": 5901,
+          "source_rgb_mae": 11.97337962962963
+        },
+        {
+          "at_ms": 115046.29999999702,
+          "encoded_clock_ms": 115110,
+          "camera_clocks_ms": [
+            115070,
+            115080,
+            115070,
+            115090,
+            115070
+          ],
+          "reference_frame": 463,
+          "encoded_frame": 467,
+          "source_rgb_mae": 8.94212962962963
+        },
+        {
+          "at_ms": 123097.69999999925,
+          "encoded_clock_ms": 123150,
+          "camera_clocks_ms": [
+            123120,
+            123120,
+            123130,
+            123120,
+            123140
+          ],
+          "reference_frame": 947,
+          "encoded_frame": 950,
+          "source_rgb_mae": 5.534722222222222
+        },
+        {
+          "at_ms": 133175.3999999985,
+          "encoded_clock_ms": 133210,
+          "camera_clocks_ms": [
+            133170,
+            133190,
+            133160,
+            133190,
+            133170
+          ],
+          "reference_frame": 1551,
+          "encoded_frame": 1554,
+          "source_rgb_mae": 8.043981481481481
+        },
+        {
+          "at_ms": 141208,
+          "encoded_clock_ms": 141240,
+          "camera_clocks_ms": [
+            141210,
+            141220,
+            141200,
+            141230,
+            141200
+          ],
+          "reference_frame": 2034,
+          "encoded_frame": 2036,
+          "source_rgb_mae": 12.512731481481481
+        },
+        {
+          "at_ms": 149216.8999999985,
+          "encoded_clock_ms": 149240,
+          "camera_clocks_ms": [
+            149240,
+            149220,
+            149230,
+            149230,
+            149210
+          ],
+          "reference_frame": 2514,
+          "encoded_frame": 2516,
+          "source_rgb_mae": 9.957175925925926
+        },
+        {
+          "at_ms": 157265.29999999702,
+          "encoded_clock_ms": 157290,
+          "camera_clocks_ms": [
+            157270,
+            157250,
+            157270,
+            157270,
+            157270
+          ],
+          "reference_frame": 2997,
+          "encoded_frame": 2999,
+          "source_rgb_mae": 8.14699074074074
+        },
+        {
+          "at_ms": 165321.59999999776,
+          "encoded_clock_ms": 165350,
+          "camera_clocks_ms": [
+            165320,
+            165320,
+            165330,
+            165330,
+            165340
+          ],
+          "reference_frame": 714,
+          "encoded_frame": 716,
+          "source_rgb_mae": 7.262731481481482
+        },
+        {
+          "at_ms": 173326.5,
+          "encoded_clock_ms": 173350,
+          "camera_clocks_ms": [
+            173320,
+            173330,
+            173330,
+            173340,
+            173340
+          ],
+          "reference_frame": 1194,
+          "encoded_frame": 1196,
+          "source_rgb_mae": 15.194444444444445
+        },
+        {
+          "at_ms": 181385.29999999702,
+          "encoded_clock_ms": 181420,
+          "camera_clocks_ms": [
+            181400,
+            181390,
+            181400,
+            181370,
+            181370
+          ],
+          "reference_frame": 1678,
+          "encoded_frame": 1680,
+          "source_rgb_mae": 9.50462962962963
+        },
+        {
+          "at_ms": 189413.3999999985,
+          "encoded_clock_ms": 189440,
+          "camera_clocks_ms": [
+            189410,
+            189430,
+            189430,
+            189410,
+            189410
+          ],
+          "reference_frame": 2159,
+          "encoded_frame": 2161,
+          "source_rgb_mae": 9.55787037037037
+        },
+        {
+          "at_ms": 197448,
+          "encoded_clock_ms": 197480,
+          "camera_clocks_ms": [
+            197450,
+            197460,
+            197470,
+            197440,
+            197440
+          ],
+          "reference_frame": 2641,
+          "encoded_frame": 2643,
+          "source_rgb_mae": 6.697916666666667
+        },
+        {
+          "at_ms": 205477.8999999985,
+          "encoded_clock_ms": 205510,
+          "camera_clocks_ms": [
+            205480,
+            205500,
+            205470,
+            205470,
+            205470
+          ],
+          "reference_frame": 368,
+          "encoded_frame": 370,
+          "source_rgb_mae": 7.059027777777778
+        },
+        {
+          "at_ms": 213519.29999999702,
+          "encoded_clock_ms": 213550,
+          "camera_clocks_ms": [
+            213520,
+            213530,
+            213540,
+            213540,
+            213540
+          ],
+          "reference_frame": 851,
+          "encoded_frame": 853,
+          "source_rgb_mae": 7.552083333333333
+        },
+        {
+          "at_ms": 221556.8999999985,
+          "encoded_clock_ms": 221820,
+          "camera_clocks_ms": [
+            221570,
+            221800,
+            221800,
+            221810,
+            221780
+          ],
+          "reference_frame": 1333,
+          "encoded_frame": 1349,
+          "source_rgb_mae": 19.25925925925926
+        }
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Recording clock drift\n    at file:///home/dillon/review_project/scripts/local_recording_spike/validate-source-export.mjs:23:3\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"
+    }
+  },
+  "scheduler_and_immutable_state": {
+    "result": "pass",
+    "quality_failures": [],
+    "implementation_unchanged": true,
+    "duration_ms": 259454.99999999997,
+    "bytes": 63932525,
+    "bookmarks": 24,
+    "max_bookmark_frame_error_ms": 55.69999999925494,
+    "forced_gc_between_phases": true,
+    "phases": [
+      {
+        "name": "foreground",
+        "seconds": 8,
+        "hidden": false,
+        "fps": 30.0518429898055,
+        "callbacks": 242,
+        "frames": 242,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 1,
+        "fresh_source_fps": 29.943467726905634,
+        "p95_gap_ms": 37,
+        "max_gap_ms": 56.599999997764826,
+        "p95_paint_ms": 11
+      },
+      {
+        "name": "paused",
+        "seconds": 4,
+        "hidden": false,
+        "fps": 30.31009559337089,
+        "callbacks": 121,
+        "frames": 121,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 120,
+        "fresh_source_fps": 0.24648755237860487,
+        "p95_gap_ms": 37,
+        "max_gap_ms": 37.20000000298023,
+        "p95_paint_ms": 2
+      },
+      {
+        "name": "hidden-first-pass",
+        "seconds": 90,
+        "hidden": true,
+        "fps": 28.85323910901102,
+        "callbacks": 2632,
+        "frames": 2632,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 6,
+        "fresh_source_fps": 28.81464916573604,
+        "p95_gap_ms": 46,
+        "max_gap_ms": 411.3999999985099,
+        "p95_paint_ms": 23
+      },
+      {
+        "name": "restored",
+        "seconds": 8,
+        "hidden": false,
+        "fps": 29.947805253703876,
+        "callbacks": 241,
+        "frames": 241,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 0,
+        "fresh_source_fps": 30.017312890009887,
+        "p95_gap_ms": 38,
+        "max_gap_ms": 52.400000002235174,
+        "p95_paint_ms": 11
+      },
+      {
+        "name": "repeat-1",
+        "seconds": 45,
+        "hidden": true,
+        "fps": 29.197867208101894,
+        "callbacks": 1330,
+        "frames": 1330,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 7,
+        "fresh_source_fps": 29.06018951724549,
+        "p95_gap_ms": 45,
+        "max_gap_ms": 429.20000000298023,
+        "p95_paint_ms": 21
+      },
+      {
+        "name": "repeat-2",
+        "seconds": 45,
+        "hidden": true,
+        "fps": 29.190137114754137,
+        "callbacks": 1325,
+        "frames": 1325,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 2,
+        "fresh_source_fps": 29.16165209686117,
+        "p95_gap_ms": 44,
+        "max_gap_ms": 338.5,
+        "p95_paint_ms": 21
+      },
+      {
+        "name": "repeat-3",
+        "seconds": 45,
+        "hidden": true,
+        "fps": 29.129290445549735,
+        "callbacks": 1326,
+        "frames": 1326,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 5,
+        "fresh_source_fps": 29.036413112768837,
+        "p95_gap_ms": 46,
+        "max_gap_ms": 365.40000000596046,
+        "p95_paint_ms": 21
+      },
+      {
+        "name": "final-restored",
+        "seconds": 8,
+        "hidden": false,
+        "fps": 29.95549469360445,
+        "callbacks": 241,
+        "frames": 241,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 0,
+        "fresh_source_fps": 30.025166322001716,
+        "p95_gap_ms": 41,
+        "max_gap_ms": 60,
+        "p95_paint_ms": 12
+      }
+    ],
+    "heap": [
+      {
+        "phase": "prepared",
+        "before_bytes": 64717196,
+        "after_bytes": 53638740,
+        "gc_ms": 42.03318399999989,
+        "dom": {
+          "documents": 19,
+          "nodes": 3096,
+          "jsEventListeners": 227
+        }
+      },
+      {
+        "phase": "first-pass",
+        "before_bytes": 70276984,
+        "after_bytes": 55954188,
+        "gc_ms": 88.66770399999223,
+        "dom": {
+          "documents": 21,
+          "nodes": 6086,
+          "jsEventListeners": 236
+        }
+      },
+      {
+        "phase": "repeat-1",
+        "before_bytes": 61371444,
+        "after_bytes": 55507020,
+        "gc_ms": 66.31250899998122,
+        "dom": {
+          "documents": 21,
+          "nodes": 6080,
+          "jsEventListeners": 233
+        }
+      },
+      {
+        "phase": "repeat-2",
+        "before_bytes": 63392244,
+        "after_bytes": 55876464,
+        "gc_ms": 74.01873000001069,
+        "dom": {
+          "documents": 21,
+          "nodes": 6101,
+          "jsEventListeners": 233
+        }
+      },
+      {
+        "phase": "repeat-3",
+        "before_bytes": 58452724,
+        "after_bytes": 55768092,
+        "gc_ms": 69.60053700004937,
+        "dom": {
+          "documents": 21,
+          "nodes": 6080,
+          "jsEventListeners": 233
+        }
+      }
+    ],
+    "implementation_sha256": {
+      "recorder.mjs": "e0098cd7fea0cf6a92d3314282b9ba1a6c3e4726154c6bdefdabe42c588e2cac",
+      "frame-clock.mjs": "d41897ac0ea322d9ce2dea3773ae87c14149ded8f52de2f1034da7976b23aca2",
+      "deadline-clock.mjs": "64129643459f07d2a6b0cd4fee0d45da00a16a93ac6dcc01d1fad242b1b7e69e",
+      "canvg-source.mjs": "6c93b927d0949c31a8ec5467dc8177ab8dd1d7c878c876681b95616b610f6dcc",
+      "svg-snapshot.mjs": "ebec0f13d7ce636a4380fed11667ffcf46b3516fe81fca0b5ca4e26a6b92e788",
+      "source-adapters.mjs": "b50bae7bcf8e698a57d2bf6aa5e13835f50281e07701fe76c3518ebbd38888ff",
+      "display-audio-router.mjs": "e5e1713b0dacab74599b8ec3584e440e567a9b6805c7867f69d49318d43761ad",
+      "storage.mjs": "cae0b67a0edfe28df6abe9cae1e41e2f4d12826f97d369329e9612cab2dce94d",
+      "journal-source.mjs": "729a4e30aea407970e290458f423193a18158f24426f6d87c8ce1098caef877e",
+      "mediabunny-remux.mjs": "d6d17a4c6f784d4434b0ba2a8f3fc2cc1e595d162a3012bf6f059e5094ba4b31",
+      "generated/canvg.mjs": "b199b5c3b44f08bb1b0d012b6d1a1ce22df2f9c6fb751f852d9099f3e42dacb8",
+      "generated/mediabunny-preserving.mjs": "d16a53c43bfc08e2a82a3e3db53ba5c63290b442e8e1d645bf03e9b10395e4ec",
+      "harness.mjs": "7e1ce2d1125cde8887be429448c12c595eb9c1e09208ea50212ff47f48ad4783",
+      "singles-harness.mjs": "906b5806916ebe44d8607bacd85961ad69b57f8c90b126b25f57738058b6d633",
+      "../../assets/js/replay_native.mjs": "7ce38857278b1733db611734a782702863eceda057aaa695d710cbe06261412f",
+      "../../assets/js/playback_native.mjs": "d1d876e1c7ad692f7687307a59f60f9ba7dfcdb8e49255600430a2dadb37062b",
+      "../../assets/vendor/slippi-player/src/state/replayStore.tsx": "70a98d513145b51f8fd1524ca4f10140fb7bd7a593a805fa0b9f9e1da7e6c6ed",
+      "../../assets/vendor/slippi-player/runtime.mjs": "5b687d68fe21bdcefe47526b9cdb4feca057aaa76a83522b1fe3e119117082b4",
+      "../../priv/static/assets/js/app.js": "1e917420c8becf6245f684152cbccc1dec41fe38784983c32b0657d936d62529"
+    },
+    "file_validation": {
+      "date": "2026-11-30T01:50:56.092Z",
+      "input": "/home/dillon/review_project/tmp/local-recording-spike/singles-20261129/combined-verified/singles.json",
+      "result": "pass",
+      "frames": [
+        {
+          "at_ms": 8209.70000000298,
+          "encoded_clock_ms": 8270,
+          "camera_clocks_ms": [
+            8250,
+            8230,
+            8220,
+            8240,
+            8220
+          ],
+          "reference_frame": 480,
+          "encoded_frame": 485,
+          "source_rgb_mae": 6.28587962962963
+        },
+        {
+          "at_ms": 16368.5,
+          "encoded_clock_ms": 16400,
+          "camera_clocks_ms": [
+            16370,
+            16370,
+            16380,
+            16350,
+            16360
+          ],
+          "reference_frame": 458,
+          "encoded_frame": 460,
+          "source_rgb_mae": 8.299768518518519
+        },
+        {
+          "at_ms": 24458.70000000298,
+          "encoded_clock_ms": 24530,
+          "camera_clocks_ms": [
+            24490,
+            24500,
+            24490,
+            24480,
+            24500
+          ],
+          "reference_frame": 943,
+          "encoded_frame": 947,
+          "source_rgb_mae": 5.528935185185185
+        },
+        {
+          "at_ms": 32972.800000000745,
+          "encoded_clock_ms": 33030,
+          "camera_clocks_ms": [
+            33000,
+            33000,
+            33020,
+            33020,
+            33000
+          ],
+          "reference_frame": 1454,
+          "encoded_frame": 1458,
+          "source_rgb_mae": 20.336805555555557
+        },
+        {
+          "at_ms": 41069.70000000298,
+          "encoded_clock_ms": 41140,
+          "camera_clocks_ms": [
+            41100,
+            41100,
+            41120,
+            41090,
+            41100
+          ],
+          "reference_frame": 1940,
+          "encoded_frame": 1944,
+          "source_rgb_mae": 17.52777777777778
+        },
+        {
+          "at_ms": 49204.800000000745,
+          "encoded_clock_ms": 49260,
+          "camera_clocks_ms": [
+            49250,
+            49240,
+            49220,
+            49220,
+            49230
+          ],
+          "reference_frame": 2428,
+          "encoded_frame": 2432,
+          "source_rgb_mae": 19.052083333333332
+        },
+        {
+          "at_ms": 57307.20000000298,
+          "encoded_clock_ms": 57350,
+          "camera_clocks_ms": [
+            57300,
+            57340,
+            57320,
+            57320,
+            57330
+          ],
+          "reference_frame": 2914,
+          "encoded_frame": 2917,
+          "source_rgb_mae": 6.878472222222222
+        },
+        {
+          "at_ms": 66516.10000000149,
+          "encoded_clock_ms": 66550,
+          "camera_clocks_ms": [
+            66510,
+            66540,
+            66520,
+            66520,
+            66530
+          ],
+          "reference_frame": 3467,
+          "encoded_frame": 3469,
+          "source_rgb_mae": 10.37037037037037
+        },
+        {
+          "at_ms": 74597.90000000224,
+          "encoded_clock_ms": 74650,
+          "camera_clocks_ms": [
+            74630,
+            74610,
+            74650,
+            74630,
+            74630
+          ],
+          "reference_frame": 3951,
+          "encoded_frame": 3955,
+          "source_rgb_mae": 6.25
+        },
+        {
+          "at_ms": 82678.30000000075,
+          "encoded_clock_ms": 82730,
+          "camera_clocks_ms": [
+            82690,
+            82710,
+            82720,
+            82730,
+            82700
+          ],
+          "reference_frame": 4436,
+          "encoded_frame": 4440,
+          "source_rgb_mae": 7.181712962962963
+        },
+        {
+          "at_ms": 90741.40000000224,
+          "encoded_clock_ms": 90810,
+          "camera_clocks_ms": [
+            90770,
+            90790,
+            90790,
+            90760,
+            90760
+          ],
+          "reference_frame": 4920,
+          "encoded_frame": 4924,
+          "source_rgb_mae": 13.177083333333334
+        },
+        {
+          "at_ms": 98792.40000000224,
+          "encoded_clock_ms": 98820,
+          "camera_clocks_ms": [
+            98790,
+            98790,
+            98790,
+            98790,
+            98800
+          ],
+          "reference_frame": 5403,
+          "encoded_frame": 5405,
+          "source_rgb_mae": 8.512731481481481
+        },
+        {
+          "at_ms": 106867.90000000224,
+          "encoded_clock_ms": 106900,
+          "camera_clocks_ms": [
+            106860,
+            106850,
+            106860,
+            106860,
+            106870
+          ],
+          "reference_frame": 5888,
+          "encoded_frame": 5890,
+          "source_rgb_mae": 6.935185185185185
+        },
+        {
+          "at_ms": 114946.60000000149,
+          "encoded_clock_ms": 115010,
+          "camera_clocks_ms": [
+            114970,
+            114990,
+            114990,
+            114970,
+            114960
+          ],
+          "reference_frame": 392,
+          "encoded_frame": 396,
+          "source_rgb_mae": 7.116898148148148
+        },
+        {
+          "at_ms": 123029.20000000298,
+          "encoded_clock_ms": 123090,
+          "camera_clocks_ms": [
+            123070,
+            123060,
+            123060,
+            123070,
+            123060
+          ],
+          "reference_frame": 877,
+          "encoded_frame": 881,
+          "source_rgb_mae": 6.179398148148148
+        },
+        {
+          "at_ms": 133119.20000000298,
+          "encoded_clock_ms": 133180,
+          "camera_clocks_ms": [
+            133150,
+            133160,
+            133160,
+            133140,
+            133140
+          ],
+          "reference_frame": 1483,
+          "encoded_frame": 1487,
+          "source_rgb_mae": 10.649305555555555
+        },
+        {
+          "at_ms": 141151.1000000015,
+          "encoded_clock_ms": 141200,
+          "camera_clocks_ms": [
+            141180,
+            141160,
+            141160,
+            141170,
+            141170
+          ],
+          "reference_frame": 1965,
+          "encoded_frame": 1968,
+          "source_rgb_mae": 13.16550925925926
+        },
+        {
+          "at_ms": 149194.90000000224,
+          "encoded_clock_ms": 149230,
+          "camera_clocks_ms": [
+            149210,
+            149190,
+            149190,
+            149200,
+            149180
+          ],
+          "reference_frame": 2447,
+          "encoded_frame": 2449,
+          "source_rgb_mae": 16.35300925925926
+        },
+        {
+          "at_ms": 157239,
+          "encoded_clock_ms": 157300,
+          "camera_clocks_ms": [
+            157260,
+            157290,
+            157260,
+            157270,
+            157280
+          ],
+          "reference_frame": 2930,
+          "encoded_frame": 2934,
+          "source_rgb_mae": 18.25925925925926
+        },
+        {
+          "at_ms": 165268.40000000224,
+          "encoded_clock_ms": 165320,
+          "camera_clocks_ms": [
+            165280,
+            165290,
+            165290,
+            165270,
+            165280
+          ],
+          "reference_frame": 650,
+          "encoded_frame": 653,
+          "source_rgb_mae": 11.383101851851851
+        },
+        {
+          "at_ms": 173279.20000000298,
+          "encoded_clock_ms": 173310,
+          "camera_clocks_ms": [
+            173280,
+            173290,
+            173300,
+            173270,
+            173280
+          ],
+          "reference_frame": 1131,
+          "encoded_frame": 1133,
+          "source_rgb_mae": 8.335648148148149
+        },
+        {
+          "at_ms": 181318.8999999985,
+          "encoded_clock_ms": 181360,
+          "camera_clocks_ms": [
+            181340,
+            181320,
+            181330,
+            181310,
+            181320
+          ],
+          "reference_frame": 1614,
+          "encoded_frame": 1616,
+          "source_rgb_mae": 5.984953703703703
+        },
+        {
+          "at_ms": 189353.20000000298,
+          "encoded_clock_ms": 189410,
+          "camera_clocks_ms": [
+            189380,
+            189390,
+            189370,
+            189370,
+            189380
+          ],
+          "reference_frame": 2095,
+          "encoded_frame": 2099,
+          "source_rgb_mae": 5.747685185185185
+        },
+        {
+          "at_ms": 197460.3999999985,
+          "encoded_clock_ms": 197510,
+          "camera_clocks_ms": [
+            197470,
+            197490,
+            197470,
+            197470,
+            197480
+          ],
+          "reference_frame": 2582,
+          "encoded_frame": 2585,
+          "source_rgb_mae": 9.44212962962963
+        },
+        {
+          "at_ms": 205519.30000000447,
+          "encoded_clock_ms": 205550,
+          "camera_clocks_ms": [
+            205530,
+            205530,
+            205520,
+            205520,
+            205520
+          ],
+          "reference_frame": 306,
+          "encoded_frame": 308,
+          "source_rgb_mae": 6.163194444444445
+        },
+        {
+          "at_ms": 213597.6000000015,
+          "encoded_clock_ms": 213630,
+          "camera_clocks_ms": [
+            213590,
+            213600,
+            213620,
+            213620,
+            213580
+          ],
+          "reference_frame": 790,
+          "encoded_frame": 792,
+          "source_rgb_mae": 6.619212962962963
+        },
+        {
+          "at_ms": 221622.3999999985,
+          "encoded_clock_ms": 221650,
+          "camera_clocks_ms": [
+            221640,
+            221630,
+            221620,
+            221620,
+            221620
+          ],
+          "reference_frame": 1272,
+          "encoded_frame": 1274,
+          "source_rgb_mae": 7.341435185185185
+        },
+        {
+          "at_ms": 229621.30000000447,
+          "encoded_clock_ms": 229680,
+          "camera_clocks_ms": [
+            229650,
+            229660,
+            229650,
+            229650,
+            229650
+          ],
+          "reference_frame": 1752,
+          "encoded_frame": 1756,
+          "source_rgb_mae": 11.33912037037037
+        },
+        {
+          "at_ms": 237651.6000000015,
+          "encoded_clock_ms": 237710,
+          "camera_clocks_ms": [
+            237680,
+            237700,
+            237690,
+            237690,
+            237680
+          ],
+          "reference_frame": 2234,
+          "encoded_frame": 2238,
+          "source_rgb_mae": 5.984953703703703
+        },
+        {
+          "at_ms": 245695.6000000015,
+          "encoded_clock_ms": 245760,
+          "camera_clocks_ms": [
+            245720,
+            245730,
+            245720,
+            245720,
+            245740
+          ],
+          "reference_frame": 2715,
+          "encoded_frame": 2721,
+          "source_rgb_mae": 9.75462962962963
+        },
+        {
+          "at_ms": 253696.8999999985,
+          "encoded_clock_ms": 253730,
+          "camera_clocks_ms": [
+            253720,
+            253700,
+            253680,
+            253690,
+            253680
+          ],
+          "reference_frame": 3197,
+          "encoded_frame": 3199,
+          "source_rgb_mae": 7.422453703703703
+        }
+      ],
+      "decoder": "",
+      "video": {
+        "packets": 7550,
+        "encoded_fps": 29.099458480275963,
+        "keyframes": 129,
+        "median_gap_ms": 33.00000000000125,
+        "p95_gap_ms": 46.999999999997044,
+        "max_gap_ms": 428.9999999999736
+      },
+      "bookmarks": {
+        "count": 24,
+        "max_event_frame_error_ms": 55.69999999925494
+      }
+    }
+  },
+  "final_continuous": {
+    "result": "pass",
+    "quality_failures": [],
+    "implementation_unchanged": true,
+    "duration_ms": 1841858,
+    "bytes": 451366844,
+    "bookmarks": 40,
+    "max_bookmark_frame_error_ms": 64.79999999701977,
+    "forced_gc_between_phases": false,
+    "phases": [
+      {
+        "name": "foreground",
+        "seconds": 8,
+        "hidden": false,
+        "fps": 30.056123757177055,
+        "callbacks": 242,
+        "frames": 242,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 0,
+        "fresh_source_fps": 29.945306506303936,
+        "p95_gap_ms": 38,
+        "max_gap_ms": 50.100000001490116,
+        "p95_paint_ms": 11
+      },
+      {
+        "name": "paused",
+        "seconds": 4,
+        "hidden": false,
+        "fps": 30.29294274300932,
+        "callbacks": 121,
+        "frames": 121,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 120,
+        "fresh_source_fps": 0.246669955599408,
+        "p95_gap_ms": 37,
+        "max_gap_ms": 36.79999999701977,
+        "p95_paint_ms": 3
+      },
+      {
+        "name": "hidden-first-pass",
+        "seconds": 150,
+        "hidden": true,
+        "fps": 29.045095592260537,
+        "callbacks": 4367,
+        "frames": 4367,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 18,
+        "fresh_source_fps": 28.936559802998985,
+        "p95_gap_ms": 46,
+        "max_gap_ms": 382.19999999552965,
+        "p95_paint_ms": 21
+      },
+      {
+        "name": "restored",
+        "seconds": 8,
+        "hidden": false,
+        "fps": 29.958058717807823,
+        "callbacks": 241,
+        "frames": 241,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 0,
+        "fresh_source_fps": 30.009463565284832,
+        "p95_gap_ms": 38,
+        "max_gap_ms": 54.5,
+        "p95_paint_ms": 14
+      },
+      {
+        "name": "repeat-1",
+        "seconds": 150,
+        "hidden": true,
+        "fps": 29.02409012899119,
+        "callbacks": 4356,
+        "frames": 4356,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 20,
+        "fresh_source_fps": 28.895320437507056,
+        "p95_gap_ms": 46,
+        "max_gap_ms": 472.80000000447035,
+        "p95_paint_ms": 20
+      },
+      {
+        "name": "repeat-2",
+        "seconds": 150,
+        "hidden": true,
+        "fps": 29.082208562700657,
+        "callbacks": 4378,
+        "frames": 4378,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 25,
+        "fresh_source_fps": 28.914116505357953,
+        "p95_gap_ms": 46,
+        "max_gap_ms": 406.3999999985099,
+        "p95_paint_ms": 18
+      },
+      {
+        "name": "repeat-3",
+        "seconds": 150,
+        "hidden": true,
+        "fps": 29.038348588914314,
+        "callbacks": 4361,
+        "frames": 4361,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 18,
+        "fresh_source_fps": 28.92032560171267,
+        "p95_gap_ms": 47,
+        "max_gap_ms": 365,
+        "p95_paint_ms": 18
+      },
+      {
+        "name": "repeat-4",
+        "seconds": 150,
+        "hidden": true,
+        "fps": 29.133455779265766,
+        "callbacks": 4363,
+        "frames": 4363,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 22,
+        "fresh_source_fps": 28.921239755812305,
+        "p95_gap_ms": 46,
+        "max_gap_ms": 407.6000000014901,
+        "p95_paint_ms": 18
+      },
+      {
+        "name": "repeat-5",
+        "seconds": 150,
+        "hidden": true,
+        "fps": 29.128028467089933,
+        "callbacks": 4393,
+        "frames": 4393,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 15,
+        "fresh_source_fps": 29.03367853656495,
+        "p95_gap_ms": 46,
+        "max_gap_ms": 403.8999999985099,
+        "p95_paint_ms": 18
+      },
+      {
+        "name": "repeat-6",
+        "seconds": 150,
+        "hidden": true,
+        "fps": 28.985740140731068,
+        "callbacks": 4357,
+        "frames": 4357,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 17,
+        "fresh_source_fps": 28.865691396494213,
+        "p95_gap_ms": 47,
+        "max_gap_ms": 827.1000000014901,
+        "p95_paint_ms": 18
+      },
+      {
+        "name": "repeat-7",
+        "seconds": 150,
+        "hidden": true,
+        "fps": 29.107175275787025,
+        "callbacks": 4381,
+        "frames": 4381,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 29,
+        "fresh_source_fps": 28.853542415436074,
+        "p95_gap_ms": 47,
+        "max_gap_ms": 400.29999999701977,
+        "p95_paint_ms": 19
+      },
+      {
+        "name": "repeat-8",
+        "seconds": 150,
+        "hidden": true,
+        "fps": 29.12474316479882,
+        "callbacks": 4376,
+        "frames": 4376,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 8,
+        "fresh_source_fps": 29.075243508492882,
+        "p95_gap_ms": 46,
+        "max_gap_ms": 374.20000000298023,
+        "p95_paint_ms": 18
+      },
+      {
+        "name": "repeat-9",
+        "seconds": 150,
+        "hidden": true,
+        "fps": 29.025039871768154,
+        "callbacks": 4365,
+        "frames": 4365,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 22,
+        "fresh_source_fps": 28.88212925733815,
+        "p95_gap_ms": 46,
+        "max_gap_ms": 371.6000000014901,
+        "p95_paint_ms": 18
+      },
+      {
+        "name": "repeat-10",
+        "seconds": 150,
+        "hidden": true,
+        "fps": 29.097008771271337,
+        "callbacks": 4377,
+        "frames": 4377,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 19,
+        "fresh_source_fps": 28.96866757423665,
+        "p95_gap_ms": 46,
+        "max_gap_ms": 362.5,
+        "p95_paint_ms": 18
+      },
+      {
+        "name": "repeat-11",
+        "seconds": 150,
+        "hidden": true,
+        "fps": 29.133050749881225,
+        "callbacks": 4381,
+        "frames": 4381,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 15,
+        "fresh_source_fps": 29.03193845707786,
+        "p95_gap_ms": 46,
+        "max_gap_ms": 356.30000000447035,
+        "p95_paint_ms": 18
+      },
+      {
+        "name": "final-restored",
+        "seconds": 8,
+        "hidden": false,
+        "fps": 30.06725946191792,
+        "callbacks": 242,
+        "frames": 242,
+        "rejected_callbacks": 0,
+        "duplicate_source_frames": 1,
+        "fresh_source_fps": 29.9074234940695,
+        "p95_gap_ms": 38,
+        "max_gap_ms": 51.599999994039536,
+        "p95_paint_ms": 16
+      }
+    ],
+    "heap": [
+      {
+        "phase": "prepared",
+        "before_bytes": 65860880,
+        "after_bytes": 65860880,
+        "gc_ms": null,
+        "dom": {
+          "documents": 19,
+          "nodes": 3180,
+          "jsEventListeners": 227
+        }
+      },
+      {
+        "phase": "first-pass",
+        "before_bytes": 69876280,
+        "after_bytes": 69876280,
+        "gc_ms": null,
+        "dom": {
+          "documents": 26,
+          "nodes": 13205,
+          "jsEventListeners": 233
+        }
+      },
+      {
+        "phase": "repeat-1",
+        "before_bytes": 59113336,
+        "after_bytes": 59113336,
+        "gc_ms": null,
+        "dom": {
+          "documents": 24,
+          "nodes": 10363,
+          "jsEventListeners": 236
+        }
+      },
+      {
+        "phase": "repeat-2",
+        "before_bytes": 57948908,
+        "after_bytes": 57949380,
+        "gc_ms": null,
+        "dom": {
+          "documents": 22,
+          "nodes": 7521,
+          "jsEventListeners": 233
+        }
+      },
+      {
+        "phase": "repeat-3",
+        "before_bytes": 66384008,
+        "after_bytes": 66384008,
+        "gc_ms": null,
+        "dom": {
+          "documents": 27,
+          "nodes": 14443,
+          "jsEventListeners": 233
+        }
+      },
+      {
+        "phase": "repeat-4",
+        "before_bytes": 77784784,
+        "after_bytes": 84116144,
+        "gc_ms": null,
+        "dom": {
+          "documents": 30,
+          "nodes": 18910,
+          "jsEventListeners": 233
+        }
+      },
+      {
+        "phase": "repeat-5",
+        "before_bytes": 63265336,
+        "after_bytes": 63265688,
+        "gc_ms": null,
+        "dom": {
+          "documents": 30,
+          "nodes": 18212,
+          "jsEventListeners": 236
+        }
+      },
+      {
+        "phase": "repeat-6",
+        "before_bytes": 59454180,
+        "after_bytes": 60381216,
+        "gc_ms": null,
+        "dom": {
+          "documents": 25,
+          "nodes": 11784,
+          "jsEventListeners": 236
+        }
+      },
+      {
+        "phase": "repeat-7",
+        "before_bytes": 58199304,
+        "after_bytes": 58199304,
+        "gc_ms": null,
+        "dom": {
+          "documents": 24,
+          "nodes": 10188,
+          "jsEventListeners": 233
+        }
+      },
+      {
+        "phase": "repeat-8",
+        "before_bytes": 58856748,
+        "after_bytes": 58856748,
+        "gc_ms": null,
+        "dom": {
+          "documents": 24,
+          "nodes": 10363,
+          "jsEventListeners": 233
+        }
+      },
+      {
+        "phase": "repeat-9",
+        "before_bytes": 57991640,
+        "after_bytes": 57991640,
+        "gc_ms": null,
+        "dom": {
+          "documents": 22,
+          "nodes": 7521,
+          "jsEventListeners": 233
+        }
+      },
+      {
+        "phase": "repeat-10",
+        "before_bytes": 67066008,
+        "after_bytes": 67066008,
+        "gc_ms": null,
+        "dom": {
+          "documents": 33,
+          "nodes": 22024,
+          "jsEventListeners": 236
+        }
+      },
+      {
+        "phase": "repeat-11",
+        "before_bytes": 63824240,
+        "after_bytes": 63824240,
+        "gc_ms": null,
+        "dom": {
+          "documents": 33,
+          "nodes": 22024,
+          "jsEventListeners": 236
+        }
+      }
+    ],
+    "implementation_sha256": {
+      "recorder.mjs": "e0098cd7fea0cf6a92d3314282b9ba1a6c3e4726154c6bdefdabe42c588e2cac",
+      "frame-clock.mjs": "d41897ac0ea322d9ce2dea3773ae87c14149ded8f52de2f1034da7976b23aca2",
+      "deadline-clock.mjs": "64129643459f07d2a6b0cd4fee0d45da00a16a93ac6dcc01d1fad242b1b7e69e",
+      "canvg-source.mjs": "6c93b927d0949c31a8ec5467dc8177ab8dd1d7c878c876681b95616b610f6dcc",
+      "svg-snapshot.mjs": "ebec0f13d7ce636a4380fed11667ffcf46b3516fe81fca0b5ca4e26a6b92e788",
+      "source-adapters.mjs": "b50bae7bcf8e698a57d2bf6aa5e13835f50281e07701fe76c3518ebbd38888ff",
+      "display-audio-router.mjs": "e5e1713b0dacab74599b8ec3584e440e567a9b6805c7867f69d49318d43761ad",
+      "storage.mjs": "cae0b67a0edfe28df6abe9cae1e41e2f4d12826f97d369329e9612cab2dce94d",
+      "journal-source.mjs": "729a4e30aea407970e290458f423193a18158f24426f6d87c8ce1098caef877e",
+      "mediabunny-remux.mjs": "d6d17a4c6f784d4434b0ba2a8f3fc2cc1e595d162a3012bf6f059e5094ba4b31",
+      "generated/canvg.mjs": "b199b5c3b44f08bb1b0d012b6d1a1ce22df2f9c6fb751f852d9099f3e42dacb8",
+      "generated/mediabunny-preserving.mjs": "d16a53c43bfc08e2a82a3e3db53ba5c63290b442e8e1d645bf03e9b10395e4ec",
+      "harness.mjs": "7e1ce2d1125cde8887be429448c12c595eb9c1e09208ea50212ff47f48ad4783",
+      "singles-harness.mjs": "906b5806916ebe44d8607bacd85961ad69b57f8c90b126b25f57738058b6d633",
+      "../../assets/js/replay_native.mjs": "7ce38857278b1733db611734a782702863eceda057aaa695d710cbe06261412f",
+      "../../assets/js/playback_native.mjs": "d1d876e1c7ad692f7687307a59f60f9ba7dfcdb8e49255600430a2dadb37062b",
+      "../../assets/vendor/slippi-player/src/state/replayStore.tsx": "70a98d513145b51f8fd1524ca4f10140fb7bd7a593a805fa0b9f9e1da7e6c6ed",
+      "../../assets/vendor/slippi-player/runtime.mjs": "5b687d68fe21bdcefe47526b9cdb4feca057aaa76a83522b1fe3e119117082b4",
+      "../../priv/static/assets/js/app.js": "1e917420c8becf6245f684152cbccc1dec41fe38784983c32b0657d936d62529"
+    }
+  },
+  "final_file": {
+    "date": "2026-11-30T02:23:13.505Z",
+    "input": "/home/dillon/review_project/tmp/local-recording-spike/singles-20261129/final/singles.json",
+    "result": "pass",
+    "frames": [
+      {
+        "at_ms": 32758.69999999553,
+        "encoded_clock_ms": 32790,
+        "camera_clocks_ms": [
+          32760,
+          32760,
+          32750,
+          32770,
+          32760
+        ],
+        "reference_frame": 1440,
+        "encoded_frame": 1442,
+        "source_rgb_mae": 6.782407407407407
+      },
+      {
+        "at_ms": 132958.09999999404,
+        "encoded_clock_ms": 132990,
+        "camera_clocks_ms": [
+          132940,
+          132970,
+          132960,
+          132950,
+          132940
+        ],
+        "reference_frame": 7453,
+        "encoded_frame": 7455,
+        "source_rgb_mae": 7.44212962962963
+      },
+      {
+        "at_ms": 229337.19999999553,
+        "encoded_clock_ms": 229370,
+        "camera_clocks_ms": [
+          229330,
+          229350,
+          229340,
+          229340,
+          229360
+        ],
+        "reference_frame": 3715,
+        "encoded_frame": 3717,
+        "source_rgb_mae": 6
+      },
+      {
+        "at_ms": 329561.8999999985,
+        "encoded_clock_ms": 329590,
+        "camera_clocks_ms": [
+          329560,
+          329570,
+          329560,
+          329560,
+          329570
+        ],
+        "reference_frame": 694,
+        "encoded_frame": 696,
+        "source_rgb_mae": 6.608796296296297
+      },
+      {
+        "at_ms": 425694.5,
+        "encoded_clock_ms": 425720,
+        "camera_clocks_ms": [
+          425690,
+          425680,
+          425700,
+          425700,
+          425700
+        ],
+        "reference_frame": 6462,
+        "encoded_frame": 6464,
+        "source_rgb_mae": 15.376157407407407
+      },
+      {
+        "at_ms": 530120.3999999985,
+        "encoded_clock_ms": 530150,
+        "camera_clocks_ms": [
+          530120,
+          530120,
+          530100,
+          530120,
+          530120
+        ],
+        "reference_frame": 3661,
+        "encoded_frame": 3663,
+        "source_rgb_mae": 11.310185185185185
+      },
+      {
+        "at_ms": 626184.299999997,
+        "encoded_clock_ms": 626220,
+        "camera_clocks_ms": [
+          626180,
+          626210,
+          626190,
+          626190,
+          626180
+        ],
+        "reference_frame": 380,
+        "encoded_frame": 382,
+        "source_rgb_mae": 8.400462962962964
+      },
+      {
+        "at_ms": 722324.599999994,
+        "encoded_clock_ms": 722360,
+        "camera_clocks_ms": [
+          722280,
+          722340,
+          722330,
+          722330,
+          722320
+        ],
+        "reference_frame": 6148,
+        "encoded_frame": 6150,
+        "source_rgb_mae": 7.537037037037037
+      },
+      {
+        "at_ms": 818423.8999999985,
+        "encoded_clock_ms": 818450,
+        "camera_clocks_ms": [
+          818440,
+          818420,
+          818430,
+          818430,
+          818440
+        ],
+        "reference_frame": 2882,
+        "encoded_frame": 2884,
+        "source_rgb_mae": 6.135416666666667
+      },
+      {
+        "at_ms": 914565,
+        "encoded_clock_ms": 914590,
+        "camera_clocks_ms": [
+          914560,
+          914570,
+          914570,
+          914570,
+          914580
+        ],
+        "reference_frame": 8650,
+        "encoded_frame": 8652,
+        "source_rgb_mae": 6.157407407407407
+      },
+      {
+        "at_ms": 1010653,
+        "encoded_clock_ms": 1010680,
+        "camera_clocks_ms": [
+          1010650,
+          1010650,
+          1010630,
+          1010650,
+          1010660
+        ],
+        "reference_frame": 5312,
+        "encoded_frame": 5314,
+        "source_rgb_mae": 6.767361111111111
+      },
+      {
+        "at_ms": 1122761.299999997,
+        "encoded_clock_ms": 1122810,
+        "camera_clocks_ms": [
+          1122760,
+          1122770,
+          1122780,
+          1122790,
+          1122800
+        ],
+        "reference_frame": 2976,
+        "encoded_frame": 2979,
+        "source_rgb_mae": 9.422453703703704
+      },
+      {
+        "at_ms": 1218802.799999997,
+        "encoded_clock_ms": 1218830,
+        "camera_clocks_ms": [
+          1218800,
+          1218810,
+          1218790,
+          1218800,
+          1218790
+        ],
+        "reference_frame": 8739,
+        "encoded_frame": 8741,
+        "source_rgb_mae": 8.05324074074074
+      },
+      {
+        "at_ms": 1314871.3999999985,
+        "encoded_clock_ms": 1314950,
+        "camera_clocks_ms": [
+          1314940,
+          1314930,
+          1314940,
+          1314920,
+          1314940
+        ],
+        "reference_frame": 5396,
+        "encoded_frame": 5400,
+        "source_rgb_mae": 12.158564814814815
+      },
+      {
+        "at_ms": 1410922.3999999985,
+        "encoded_clock_ms": 1410960,
+        "camera_clocks_ms": [
+          1410920,
+          1410940,
+          1410920,
+          1410930,
+          1410940
+        ],
+        "reference_frame": 2109,
+        "encoded_frame": 2111,
+        "source_rgb_mae": 5.840277777777778
+      },
+      {
+        "at_ms": 1506962.1999999955,
+        "encoded_clock_ms": 1507000,
+        "camera_clocks_ms": [
+          1506980,
+          1506980,
+          1506990,
+          1506980,
+          1506970
+        ],
+        "reference_frame": 7872,
+        "encoded_frame": 7874,
+        "source_rgb_mae": 9.899305555555555
+      },
+      {
+        "at_ms": 1603028.599999994,
+        "encoded_clock_ms": 1603060,
+        "camera_clocks_ms": [
+          1603030,
+          1603030,
+          1603040,
+          1603050,
+          1603040
+        ],
+        "reference_frame": 4564,
+        "encoded_frame": 4566,
+        "source_rgb_mae": 7.891203703703703
+      },
+      {
+        "at_ms": 1699076.099999994,
+        "encoded_clock_ms": 1699130,
+        "camera_clocks_ms": [
+          1699100,
+          1699100,
+          1699090,
+          1699100,
+          1699110
+        ],
+        "reference_frame": 1276,
+        "encoded_frame": 1280,
+        "source_rgb_mae": 8.641203703703704
+      },
+      {
+        "at_ms": 1795100.8999999985,
+        "encoded_clock_ms": 1795130,
+        "camera_clocks_ms": [
+          1795100,
+          1795090,
+          1795100,
+          1795110,
+          1795120
+        ],
+        "reference_frame": 7038,
+        "encoded_frame": 7040,
+        "source_rgb_mae": 6.15625
+      }
+    ],
+    "decoder": "",
+    "video": {
+      "packets": 53509,
+      "encoded_fps": 29.051642417602228,
+      "keyframes": 912,
+      "median_gap_ms": 33.00000000001546,
+      "p95_gap_ms": 48.00000000000182,
+      "max_gap_ms": 831.9999999999936
+    },
+    "bookmarks": {
+      "count": 40,
+      "max_event_frame_error_ms": 64.79999999701977
+    }
+  },
+  "final_audio": {
+    "result": "pass",
+    "video": "/home/dillon/review_project/tmp/local-recording-spike/singles-20261129/final/downloads/review-566c5d4d-7c4c-4cf4-88dc-39dee0681ddb.webm",
+    "decoder": "",
+    "tones": [
+      {
+        "at": 3,
+        "source220": 0.000015078273374476128,
+        "host440": 0.017000775022113945,
+        "guest660": 0.017050630366027105,
+        "guest770": 0.016917081877093672,
+        "guest880": 0.016902285247984858,
+        "guest990": 0.017020871583890977,
+        "rms": 0.026871157299852688
+      },
+      {
+        "at": 20,
+        "source220": 0.00003104718082716743,
+        "host440": 0.016968470972116297,
+        "guest660": 0.016979062084076426,
+        "guest770": 0.0170402534686928,
+        "guest880": 0.01698653041484263,
+        "guest990": 0.016925008197776998,
+        "rms": 0.026806719973517815
+      },
+      {
+        "at": 1836.858,
+        "source220": 0.000032867264944864864,
+        "host440": 0.017019137229039506,
+        "guest660": 0.0170354690861832,
+        "guest770": 0.01709314169259454,
+        "guest880": 0.017211122673898786,
+        "guest990": 0.01700500269976903,
+        "rms": 0.026961707139764632
+      }
+    ]
+  },
+  "journal_integrity": {
+    "date": "2026-11-30T02:23:14.259Z",
+    "input_report": "/home/dillon/review_project/tmp/local-recording-spike/singles-20261129/final/singles.json",
+    "result": "pass",
+    "scope": "Native committed MediaRecorder bytes versus Mediabunny export; per-track encoded packet hashes, PTS, DTS and Opus metadata",
+    "native": {
+      "chunks": 1796,
+      "bytes": 451296632,
+      "path": "/home/dillon/review_project/tmp/local-recording-spike/singles-20261129/final/native-journal/native-566c5d4d-7c4c-4cf4-88dc-39dee0681ddb.webm"
+    },
+    "tracks": [
+      {
+        "type": "video",
+        "codec": "vp8",
+        "packets": 53509,
+        "all_packet_hashes_match": true,
+        "all_pts_and_dts_match": true,
+        "side_data_differences": 0,
+        "decoder_config_hash_matches": true
+      },
+      {
+        "type": "audio",
+        "codec": "opus",
+        "packets": 30697,
+        "all_packet_hashes_match": true,
+        "all_pts_and_dts_match": true,
+        "side_data_differences": 0,
+        "decoder_config_hash_matches": true
+      }
+    ]
+  },
+  "fidelity": {
+    "date": "2026-11-30T01:49:36.555Z",
+    "browser": "Chrome/158.0.8127.36",
+    "result": "pass",
+    "cases": [
+      {
+        "name": "unranked_game1",
+        "canonical": {
+          "frame": 147,
+          "rgb_mae": 0.00009645061728395061,
+          "materially_different_fraction": 0
+        },
+        "id": "slippi_replay:6b3f7998-6cce-4757-9629-8d7167b36a67",
+        "frames": 82,
+        "mean_paint_wall_ms": 5.598780487641329,
+        "dark_geometry_pixels": 35591,
+        "video": "/home/dillon/review_project/tmp/local-recording-spike/singles-20261129/matrix/downloads/review-bb75d8a3-88c6-4911-9569-2b38876d06de.webm",
+        "manifest": "/home/dillon/review_project/tmp/local-recording-spike/singles-20261129/matrix/downloads/review-bb75d8a3-88c6-4911-9569-2b38876d06de.json",
+        "source_samples": 3
+      },
+      {
+        "name": "doubles",
+        "canonical": {
+          "frame": 147,
+          "rgb_mae": 0.000678369341563786,
+          "materially_different_fraction": 0.0000019290123456790124
+        },
+        "id": "slippi_replay:3860b4ee-848d-41a8-925c-8643441ccc30",
+        "frames": 82,
+        "mean_paint_wall_ms": 6.262195122223802,
+        "dark_geometry_pixels": 41210,
+        "video": "/home/dillon/review_project/tmp/local-recording-spike/singles-20261129/matrix/downloads/review-36a3fd19-63cc-42a5-a75f-409b22b9d3a6.webm",
+        "manifest": "/home/dillon/review_project/tmp/local-recording-spike/singles-20261129/matrix/downloads/review-36a3fd19-63cc-42a5-a75f-409b22b9d3a6.json",
+        "source_samples": 3
+      },
+      {
+        "name": "FodPlatforms",
+        "canonical": {
+          "frame": 146,
+          "rgb_mae": 0.00043402777777777775,
+          "materially_different_fraction": 0
+        },
+        "id": "slippi_replay:f4fb68e5-39e3-4009-b63a-6a60f2f980f9",
+        "frames": 82,
+        "mean_paint_wall_ms": 5.0390243910979935,
+        "dark_geometry_pixels": 55705,
+        "video": "/home/dillon/review_project/tmp/local-recording-spike/singles-20261129/matrix/downloads/review-d8a0829e-bd26-4754-8d26-5d05de775ed0.webm",
+        "manifest": "/home/dillon/review_project/tmp/local-recording-spike/singles-20261129/matrix/downloads/review-d8a0829e-bd26-4754-8d26-5d05de775ed0.json",
+        "source_samples": 3
+      },
+      {
+        "name": "/home/dillon/review_project/tmp/local-recording-spike/source-adapters-20261129/replays/stage-2.slp",
+        "canonical": {
+          "frame": 146,
+          "rgb_mae": 0.0003034979423868313,
+          "materially_different_fraction": 0.0000019290123456790124
+        },
+        "id": "slippi_replay:c0933e3c-d951-4f05-a950-7bf148cb2403",
+        "frames": 82,
+        "mean_paint_wall_ms": 4.792682927192711,
+        "dark_geometry_pixels": 57175,
+        "video": "/home/dillon/review_project/tmp/local-recording-spike/singles-20261129/matrix/downloads/review-301f3b25-8bde-4e78-887e-dd7b77ba16e3.webm",
+        "manifest": "/home/dillon/review_project/tmp/local-recording-spike/singles-20261129/matrix/downloads/review-301f3b25-8bde-4e78-887e-dd7b77ba16e3.json",
+        "source_samples": 3
+      },
+      {
+        "name": "/home/dillon/review_project/tmp/local-recording-spike/source-adapters-20261129/replays/stage-3.slp",
+        "canonical": {
+          "frame": 148,
+          "rgb_mae": 0.0002861368312757202,
+          "materially_different_fraction": 0.0000019290123456790124
+        },
+        "id": "slippi_replay:c001bdf0-962a-48eb-8d9a-2a2c7ffcc2b3",
+        "frames": 82,
+        "mean_paint_wall_ms": 5.117073170386437,
+        "dark_geometry_pixels": 67915,
+        "video": "/home/dillon/review_project/tmp/local-recording-spike/singles-20261129/matrix/downloads/review-3139e73b-5ef9-4442-b60a-04cb2394c3b7.webm",
+        "manifest": "/home/dillon/review_project/tmp/local-recording-spike/singles-20261129/matrix/downloads/review-3139e73b-5ef9-4442-b60a-04cb2394c3b7.json",
+        "source_samples": 3
+      },
+      {
+        "name": "/home/dillon/review_project/tmp/local-recording-spike/source-adapters-20261129/replays/stage-8.slp",
+        "canonical": {
+          "frame": 146,
+          "rgb_mae": 0.00028420781893004116,
+          "materially_different_fraction": 0.0000019290123456790124
+        },
+        "id": "slippi_replay:2cf76fae-076d-4cb5-b10d-cfc43e072a5e",
+        "frames": 82,
+        "mean_paint_wall_ms": 4.271951219294129,
+        "dark_geometry_pixels": 55493,
+        "video": "/home/dillon/review_project/tmp/local-recording-spike/singles-20261129/matrix/downloads/review-43ec74dc-4cde-4e64-989d-44956d7177a1.webm",
+        "manifest": "/home/dillon/review_project/tmp/local-recording-spike/singles-20261129/matrix/downloads/review-43ec74dc-4cde-4e64-989d-44956d7177a1.json",
+        "source_samples": 3
+      },
+      {
+        "name": "/home/dillon/review_project/tmp/local-recording-spike/source-adapters-20261129/replays/stage-28.slp",
+        "canonical": {
+          "frame": 147,
+          "rgb_mae": 0.00030156893004115227,
+          "materially_different_fraction": 0.0000019290123456790124
+        },
+        "id": "slippi_replay:7cd76d3f-6d3d-40bb-a8f0-a5e49bddb925",
+        "frames": 82,
+        "mean_paint_wall_ms": 5.6999999996183845,
+        "dark_geometry_pixels": 60253,
+        "video": "/home/dillon/review_project/tmp/local-recording-spike/singles-20261129/matrix/downloads/review-e6d4ba4f-8a07-4dcb-ada1-80cd712966c5.webm",
+        "manifest": "/home/dillon/review_project/tmp/local-recording-spike/singles-20261129/matrix/downloads/review-e6d4ba4f-8a07-4dcb-ada1-80cd712966c5.json",
+        "source_samples": 3
+      },
+      {
+        "name": "/home/dillon/review_project/tmp/local-recording-spike/source-adapters-20261129/replays/stage-31.slp",
+        "canonical": {
+          "frame": 147,
+          "rgb_mae": 0.00030156893004115227,
+          "materially_different_fraction": 0.0000019290123456790124
+        },
+        "id": "slippi_replay:776ed9a5-4842-4283-8bb7-0bbb977f7745",
+        "frames": 82,
+        "mean_paint_wall_ms": 5.103658536040202,
+        "dark_geometry_pixels": 38507,
+        "video": "/home/dillon/review_project/tmp/local-recording-spike/singles-20261129/matrix/downloads/review-792b87c0-4b1f-46b6-a26d-8fc292762abc.webm",
+        "manifest": "/home/dillon/review_project/tmp/local-recording-spike/singles-20261129/matrix/downloads/review-792b87c0-4b1f-46b6-a26d-8fc292762abc.json",
+        "source_samples": 3
+      },
+      {
+        "name": "/home/dillon/review_project/tmp/local-recording-spike/source-adapters-20261129/replays/stage-32.slp",
+        "canonical": {
+          "frame": 148,
+          "rgb_mae": 0.00028292181069958846,
+          "materially_different_fraction": 0.0000019290123456790124
+        },
+        "id": "slippi_replay:f7563063-3bfd-4828-8200-03360ae664ce",
+        "frames": 83,
+        "mean_paint_wall_ms": 5.384337349020573,
+        "dark_geometry_pixels": 71416,
+        "video": "/home/dillon/review_project/tmp/local-recording-spike/singles-20261129/matrix/downloads/review-49dd8a9d-8025-4999-ba11-f5663c239e50.webm",
+        "manifest": "/home/dillon/review_project/tmp/local-recording-spike/singles-20261129/matrix/downloads/review-49dd8a9d-8025-4999-ba11-f5663c239e50.json",
+        "source_samples": 3
+      }
+    ],
+    "release": "compositor-error"
+  },
+  "solo_regression": {
+    "date": "2026-11-30T01:50:27.305Z",
+    "browser": "Chrome/158.0.8127.36",
+    "kind": "chrome",
+    "result": "pass",
+    "preparations": [
+      {
+        "name": "synthetic-rollback-characters",
+        "elapsedMs": 726.979101,
+        "generation": 2,
+        "now": 965.5,
+        "ready": true,
+        "blocked": false,
+        "error": "",
+        "preparing": false,
+        "position": 0,
+        "duration": 0.05,
+        "state": 2,
+        "volume": 80,
+        "muted": false,
+        "video_id": "slippi_replay:1ff462a5-032e-4fd9-a714-582238722b0d",
+        "live": false,
+        "seek_count": 0,
+        "playback_rate": 1,
+        "frame_index": 0,
+        "hidden": false,
+        "focused": false,
+        "paths": 3,
+        "heap": 71438813,
+        "status": "Replay ready."
+      },
+      {
+        "name": "doubles",
+        "elapsedMs": 1513.7769300000002,
+        "generation": 2,
+        "now": 2479.8000000044703,
+        "ready": true,
+        "blocked": false,
+        "error": "",
+        "preparing": false,
+        "position": 0,
+        "duration": 147.76666666666668,
+        "state": 2,
+        "volume": 80,
+        "muted": false,
+        "video_id": "slippi_replay:e2af3c62-ff2e-4875-b5a9-0db76e52934b",
+        "live": false,
+        "seek_count": 0,
+        "playback_rate": 1,
+        "frame_index": 0,
+        "hidden": false,
+        "focused": false,
+        "paths": 4,
+        "heap": 79485360,
+        "status": "Replay ready."
+      },
+      {
+        "name": "FodPlatforms",
+        "elapsedMs": 1036.6636630000003,
+        "generation": 2,
+        "now": 3516.9000000059605,
+        "ready": true,
+        "blocked": false,
+        "error": "",
+        "preparing": false,
+        "position": 0,
+        "duration": 176.4,
+        "state": 2,
+        "volume": 80,
+        "muted": false,
+        "video_id": "slippi_replay:c0aac4e7-39c1-4315-971a-1363e129808a",
+        "live": false,
+        "seek_count": 0,
+        "playback_rate": 1,
+        "frame_index": 0,
+        "hidden": false,
+        "focused": false,
+        "paths": 2,
+        "heap": 49535179,
+        "status": "Replay ready."
+      }
+    ]
+  },
+  "automated_checks": {
+    "javascript_tests": 73,
+    "elixir_tests": 523,
+    "precommit": "pass",
+    "pinned_vendor_bundle": "pass"
+  },
+  "limits": [
+    "Diagnostic forced GC occurs between benchmark phases; final capture has no forced GC.",
+    "Retained heap measures the recorder renderer, not total five-participant browser RSS.",
+    "One real singles fixture, repeated interval; no claim about all characters/stages or minimum hardware.",
+    "The final file has an 832 ms maximum video packet gap; the 24 fps phase floor does not establish stutter-free capture.",
+    "Browser/OS suspension can still lose uncaptured media; tab changes are exercised separately.",
+    "Doubles support in normal playback remains; doubles recording performance is not qualified."
+  ],
+  "evidence_root": "tmp/local-recording-spike/singles-20261129/"
+}

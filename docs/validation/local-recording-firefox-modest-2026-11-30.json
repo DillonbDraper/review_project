@@ -1,0 +1,1823 @@
+{
+  "date": "2026-11-30T20:50:42.340Z",
+  "scope": "Isolated research. Owned local/cross-origin media, real Slippi singles and synthetic conference devices over actual RTP; no YouTube audiovisual export.",
+  "verdict": "Firefox capture is technically feasible with direct adapters or explicit window/OS-loopback capture. Constrained performance is conditional; retain all quality and memory failures.",
+  "host": "Intel i7-12700KF, approximately 47 GiB RAM; CPU/memory budgets simulate a constrained browser, not a complete older device.",
+  "resource_profiles": {
+    "chrome_strict": "CPUQuota 200%, MemoryMax 2 GiB; requested CPUs 16\u201317 were not verified/enforced; quota-only result.",
+    "firefox_broader": "CPUQuota 400%, MemoryMax 3 GiB; requested CPUs 0\u20133 were not verified/enforced; quota-only result."
+  },
+  "dependencies": {
+    "new_npm_or_hex": [],
+    "helper": "Existing PulseAudio 17.0 private null sink + remapped monitor; only owned test Firefox routed to it. No system audio defaults changed.",
+    "windows_macos": "Native helper designs researched against official APIs, not executed."
+  },
+  "cases": {
+    "chrome_five_minute": {
+      "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/chrome-two-core-final/singles.json",
+      "result": "pass",
+      "live_capture_result": "pass",
+      "encoded_phase_rates": {
+        "input": "tmp/local-recording-spike/firefox-modest-20261130/chrome-two-core-final/singles.json",
+        "result": "pass",
+        "encoded_fps": 28.82259976293955,
+        "rates": [
+          {
+            "name": "foreground",
+            "begin_ms": 353.5,
+            "end_ms": 7371.299999999814,
+            "encoded_fps": 30.066402576306764
+          },
+          {
+            "name": "paused",
+            "begin_ms": 8508.69999999972,
+            "end_ms": 11511.899999999907,
+            "encoded_fps": 29.96803409696138
+          },
+          {
+            "name": "hidden-first-pass",
+            "begin_ms": 13832,
+            "end_ms": 103650.09999999963,
+            "encoded_fps": 28.847192269709677
+          },
+          {
+            "name": "restored",
+            "begin_ms": 104718.79999999981,
+            "end_ms": 111749.3999999999,
+            "encoded_fps": 28.304838847324177
+          },
+          {
+            "name": "repeat-1",
+            "begin_ms": 113234.79999999981,
+            "end_ms": 202902.7999999998,
+            "encoded_fps": 28.828567604942677
+          },
+          {
+            "name": "repeat-2",
+            "begin_ms": 204418.5,
+            "end_ms": 294047.6999999997,
+            "encoded_fps": 28.807576102430993
+          },
+          {
+            "name": "final-restored",
+            "begin_ms": 295224.5,
+            "end_ms": 302254.8999999999,
+            "encoded_fps": 28.8746017296317
+          }
+        ]
+      },
+      "hardware_profile": "two-efficiency-cores-2GiB",
+      "browser": "Chrome/158.0.8127.36",
+      "participants": 5,
+      "quality_failures": [],
+      "implementation_unchanged": true,
+      "duration_ms": 303720,
+      "bytes": 74178760,
+      "phases": [
+        {
+          "name": "foreground",
+          "fps": 30.066402576306764,
+          "hidden": false
+        },
+        {
+          "name": "paused",
+          "fps": 30.301012253594287,
+          "hidden": false
+        },
+        {
+          "name": "hidden-first-pass",
+          "fps": 28.847192269709677,
+          "hidden": true
+        },
+        {
+          "name": "restored",
+          "fps": 28.304838847324177,
+          "hidden": false
+        },
+        {
+          "name": "repeat-1",
+          "fps": 28.828567604942677,
+          "hidden": true
+        },
+        {
+          "name": "repeat-2",
+          "fps": 28.81873318070459,
+          "hidden": true
+        },
+        {
+          "name": "final-restored",
+          "fps": 29.016841147019047,
+          "hidden": false
+        }
+      ],
+      "bookmarks": 22,
+      "max_bookmark_event_frame_error_ms": 47.90000000037253,
+      "checks": {
+        "file": {
+          "result": "pass",
+          "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/chrome-two-core-final/singles-file-validation.json",
+          "video": {
+            "packets": 8754,
+            "encoded_fps": 28.822599762939547,
+            "keyframes": 151,
+            "median_gap_ms": 33.00000000000125,
+            "p95_gap_ms": 48.99999999997817,
+            "max_gap_ms": 487.0000000000019
+          }
+        },
+        "audio": {
+          "result": "pass",
+          "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/chrome-two-core-final/singles-audio-validation.json"
+        },
+        "native_packets": {
+          "result": "pass",
+          "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/chrome-two-core-final/journal-integrity.json",
+          "tracks": [
+            {
+              "type": "audio",
+              "codec": "opus",
+              "packets": 5062,
+              "all_packet_hashes_match": true,
+              "all_pts_and_dts_match": true,
+              "side_data_differences": 0,
+              "decoder_config_hash_matches": true
+            },
+            {
+              "type": "video",
+              "codec": "vp8",
+              "packets": 8754,
+              "all_packet_hashes_match": true,
+              "all_pts_and_dts_match": true,
+              "side_data_differences": 0,
+              "decoder_config_hash_matches": true
+            }
+          ]
+        }
+      }
+    },
+    "chrome_thirty_minute": {
+      "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/chrome-two-core-long-retry/singles.json",
+      "result": "quality-fail",
+      "live_capture_result": "quality-fail",
+      "encoded_phase_rates": {
+        "input": "tmp/local-recording-spike/firefox-modest-20261130/chrome-two-core-long-retry/singles.json",
+        "result": "quality-fail",
+        "encoded_fps": 27.46645585337632,
+        "rates": [
+          {
+            "name": "foreground",
+            "begin_ms": 333.80000000074506,
+            "end_ms": 7391.200000000186,
+            "encoded_fps": 29.189219826000553
+          },
+          {
+            "name": "paused",
+            "begin_ms": 8580.800000000745,
+            "end_ms": 11585.300000000745,
+            "encoded_fps": 29.955067398901647
+          },
+          {
+            "name": "hidden-first-pass",
+            "begin_ms": 14233.100000000559,
+            "end_ms": 163908.40000000037,
+            "encoded_fps": 28.72217393250593
+          },
+          {
+            "name": "restored",
+            "begin_ms": 164967,
+            "end_ms": 171986.10000000056,
+            "encoded_fps": 29.49096037953349
+          },
+          {
+            "name": "repeat-1",
+            "begin_ms": 173489.60000000056,
+            "end_ms": 322694.2000000002,
+            "encoded_fps": 28.698847086484
+          },
+          {
+            "name": "repeat-2",
+            "begin_ms": 324421.7000000002,
+            "end_ms": 474129.30000000075,
+            "encoded_fps": 28.60242232191274
+          },
+          {
+            "name": "repeat-3",
+            "begin_ms": 475681.80000000075,
+            "end_ms": 624895,
+            "encoded_fps": 26.076781410760034
+          },
+          {
+            "name": "repeat-4",
+            "begin_ms": 626578,
+            "end_ms": 775628.4000000004,
+            "encoded_fps": 27.641656781867002
+          },
+          {
+            "name": "repeat-5",
+            "begin_ms": 777683.2000000002,
+            "end_ms": 926765.6000000006,
+            "encoded_fps": 28.440647588179353
+          },
+          {
+            "name": "repeat-6",
+            "begin_ms": 928438.7000000002,
+            "end_ms": 1078380.8000000007,
+            "encoded_fps": 26.636948528798683
+          },
+          {
+            "name": "repeat-7",
+            "begin_ms": 1080324.9000000004,
+            "end_ms": 1230211.2000000002,
+            "encoded_fps": 27.994553204662502
+          },
+          {
+            "name": "repeat-8",
+            "begin_ms": 1231683.4000000004,
+            "end_ms": 1381293.9000000004,
+            "encoded_fps": 28.587565712299604
+          },
+          {
+            "name": "repeat-9",
+            "begin_ms": 1383012.1000000006,
+            "end_ms": 1532057.2000000002,
+            "encoded_fps": 28.051911803876884
+          },
+          {
+            "name": "repeat-10",
+            "begin_ms": 1534001.6000000006,
+            "end_ms": 1683065.7000000002,
+            "encoded_fps": 27.431152101679817
+          },
+          {
+            "name": "repeat-11",
+            "begin_ms": 1684772.5,
+            "end_ms": 1833817.6000000006,
+            "encoded_fps": 23.30167177585836
+          },
+          {
+            "name": "final-restored",
+            "begin_ms": 1835250.4000000004,
+            "end_ms": 1842439.1000000006,
+            "encoded_fps": 19.19679496988279
+          }
+        ]
+      },
+      "hardware_profile": "two-efficiency-cores-2GiB-long",
+      "browser": "Chrome/158.0.8127.36",
+      "participants": 5,
+      "quality_failures": [
+        "repeat-11: 23.436 fps <= 24",
+        "final-restored: 19.197 fps <= 24"
+      ],
+      "implementation_unchanged": true,
+      "duration_ms": 1844286,
+      "bytes": 430500951,
+      "phases": [
+        {
+          "name": "foreground",
+          "fps": 29.189219826000556,
+          "hidden": false
+        },
+        {
+          "name": "paused",
+          "fps": 30.287901481111664,
+          "hidden": false
+        },
+        {
+          "name": "hidden-first-pass",
+          "fps": 28.72217393250593,
+          "hidden": true
+        },
+        {
+          "name": "restored",
+          "fps": 29.49096037953349,
+          "hidden": false
+        },
+        {
+          "name": "repeat-1",
+          "fps": 28.698847086484,
+          "hidden": true
+        },
+        {
+          "name": "repeat-2",
+          "fps": 28.609102009517112,
+          "hidden": true
+        },
+        {
+          "name": "repeat-3",
+          "fps": 26.070079590813812,
+          "hidden": true
+        },
+        {
+          "name": "repeat-4",
+          "fps": 27.648365921862606,
+          "hidden": true
+        },
+        {
+          "name": "repeat-5",
+          "fps": 28.433939888276477,
+          "hidden": true
+        },
+        {
+          "name": "repeat-6",
+          "fps": 26.636948528798687,
+          "hidden": true
+        },
+        {
+          "name": "repeat-7",
+          "fps": 27.98788148082917,
+          "hidden": true
+        },
+        {
+          "name": "repeat-8",
+          "fps": 28.594249735145596,
+          "hidden": true
+        },
+        {
+          "name": "repeat-9",
+          "fps": 28.051911803876884,
+          "hidden": true
+        },
+        {
+          "name": "repeat-10",
+          "fps": 27.431152101679817,
+          "hidden": true
+        },
+        {
+          "name": "repeat-11",
+          "fps": 23.435859347271307,
+          "hidden": true
+        },
+        {
+          "name": "final-restored",
+          "fps": 19.19679496988279,
+          "hidden": false
+        }
+      ],
+      "bookmarks": 40,
+      "max_bookmark_event_frame_error_ms": 60,
+      "checks": {
+        "file": {
+          "result": "pass",
+          "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/chrome-two-core-long-retry/singles-file-validation.json",
+          "video": {
+            "packets": 50656,
+            "encoded_fps": 27.46645585337632,
+            "keyframes": 910,
+            "median_gap_ms": 33.99999999987813,
+            "p95_gap_ms": 58.99999999996908,
+            "max_gap_ms": 846.0000000000036
+          }
+        },
+        "audio": {
+          "result": "pass",
+          "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/chrome-two-core-long-retry/singles-audio-validation.json"
+        },
+        "native_packets": {
+          "result": "pass",
+          "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/chrome-two-core-long-retry/journal-integrity.json",
+          "tracks": [
+            {
+              "type": "audio",
+              "codec": "opus",
+              "packets": 30738,
+              "all_packet_hashes_match": true,
+              "all_pts_and_dts_match": true,
+              "side_data_differences": 0,
+              "decoder_config_hash_matches": true
+            },
+            {
+              "type": "video",
+              "codec": "vp8",
+              "packets": 50656,
+              "all_packet_hashes_match": true,
+              "all_pts_and_dts_match": true,
+              "side_data_differences": 0,
+              "decoder_config_hash_matches": true
+            }
+          ]
+        },
+        "damaged_tail": {
+          "result": "pass",
+          "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/chrome-two-core-long-retry/long-repair.json"
+        }
+      }
+    },
+    "chrome_nine_switches": {
+      "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/chrome-switches/switching.json",
+      "result": "pass",
+      "live_capture_result": "pass",
+      "encoded_phase_rates": {
+        "input": "tmp/local-recording-spike/firefox-modest-20261130/chrome-switches/switching.json",
+        "result": "pass",
+        "encoded_fps": 27.920875289869738,
+        "rates": [
+          {
+            "name": "0: local a",
+            "begin_ms": 796,
+            "end_ms": 2997.600000000093,
+            "encoded_fps": 29.978197674417338
+          },
+          {
+            "name": "1: local b",
+            "begin_ms": 4536.200000000186,
+            "end_ms": 6738.300000000279,
+            "encoded_fps": 29.971390945005773
+          },
+          {
+            "name": "2: embedded a",
+            "begin_ms": 7947.600000000093,
+            "end_ms": 10151.700000000186,
+            "encoded_fps": 29.9441949094856
+          },
+          {
+            "name": "3: embedded b",
+            "begin_ms": 11268.100000000093,
+            "end_ms": 13469.399999999907,
+            "encoded_fps": 29.982283196295636
+          },
+          {
+            "name": "4: slippi a",
+            "begin_ms": 15110,
+            "end_ms": 17312.80000000028,
+            "encoded_fps": 29.50789903758478
+          },
+          {
+            "name": "5: slippi b",
+            "begin_ms": 19457.80000000028,
+            "end_ms": 21659.5,
+            "encoded_fps": 29.97683608121378
+          },
+          {
+            "name": "6: embedded a",
+            "begin_ms": 22874.5,
+            "end_ms": 25076.200000000186,
+            "encoded_fps": 29.068447109049636
+          },
+          {
+            "name": "7: local a",
+            "begin_ms": 26860.399999999907,
+            "end_ms": 29061.100000000093,
+            "encoded_fps": 29.99045758167602
+          },
+          {
+            "name": "8: slippi a",
+            "begin_ms": 30358.30000000028,
+            "end_ms": 32559,
+            "encoded_fps": 29.990457581682364
+          },
+          {
+            "name": "9: local b",
+            "begin_ms": 34175.30000000028,
+            "end_ms": 36377.700000000186,
+            "encoded_fps": 29.967308390847617
+          }
+        ]
+      },
+      "scope": "Owned local files, real Slippi singles, and owned cross-origin videos. No YouTube audiovisual bytes captured.",
+      "hardware_profile": "two efficiency cores / 2 GiB",
+      "browser": "Chrome/158.0.8127.36",
+      "participants": 2,
+      "duration_ms": 42835.33333333333,
+      "bytes": 8872838,
+      "phases": [
+        {
+          "name": "0: local a",
+          "fps": 29.978197674417338
+        },
+        {
+          "name": "1: local b",
+          "fps": 29.971390945005773
+        },
+        {
+          "name": "2: embedded a",
+          "fps": 29.9441949094856
+        },
+        {
+          "name": "3: embedded b",
+          "fps": 29.982283196295636
+        },
+        {
+          "name": "4: slippi a",
+          "fps": 29.961866715086085
+        },
+        {
+          "name": "5: slippi b",
+          "fps": 29.97683608121378
+        },
+        {
+          "name": "6: embedded a",
+          "fps": 29.976836081207438
+        },
+        {
+          "name": "7: local a",
+          "fps": 29.99045758167602
+        },
+        {
+          "name": "8: slippi a",
+          "fps": 29.990457581682364
+        },
+        {
+          "name": "9: local b",
+          "fps": 29.967308390847617
+        }
+      ],
+      "source_transitions": [
+        "local->local",
+        "local->embedded",
+        "embedded->embedded",
+        "embedded->slippi",
+        "slippi->slippi",
+        "slippi->embedded",
+        "embedded->local",
+        "local->slippi",
+        "slippi->local"
+      ],
+      "bookmarks": 30,
+      "max_bookmark_event_frame_error_ms": 59.10000000009313,
+      "checks": {
+        "file": {
+          "result": "pass",
+          "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/chrome-switches/switching-file-validation.json",
+          "packet_timing": [
+            {
+              "type": "video",
+              "packets": 1196,
+              "max_gap_ms": 192.9999999999996
+            },
+            {
+              "type": "audio",
+              "packets": 713,
+              "max_gap_ms": 97.99999999999898
+            }
+          ]
+        }
+      }
+    },
+    "chrome_4x_main_thread": {
+      "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/chrome-4x/singles.json",
+      "result": "fail",
+      "live_capture_result": "fail",
+      "scope": "Main-thread-only throttle, not a whole-device slowdown.",
+      "hardware_profile": "4x-host-javascript",
+      "browser": "Chrome/158.0.8127.36",
+      "participants": 5,
+      "quality_failures": [
+        "foreground: 13.334 fps <= 24",
+        "hidden-first-pass: 10.526 fps <= 24",
+        "restored: 13.559 fps <= 24",
+        "repeat-1: 10.697 fps <= 24",
+        "repeat-2: 10.263 fps <= 24",
+        "final-restored: 13.220 fps <= 24"
+      ],
+      "error": "Error: Timed out: lab / workspace ready\n    at until (file:///home/dillon/review_project/scripts/lib/spike_browser.mjs:20:9)\n    at async page (file:///home/dillon/review_project/scripts/local_recording_spike/harness.mjs:64:3)\n    at async reopen (file:///home/dillon/review_project/scripts/local_recording_spike/harness.mjs:190:13)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/singles-harness.mjs:103:42",
+      "duration_ms": 314278,
+      "bytes": 39109007,
+      "phases": [
+        {
+          "name": "foreground",
+          "fps": 13.333511113481679,
+          "hidden": false
+        },
+        {
+          "name": "paused",
+          "fps": 30.054825285687826,
+          "hidden": false
+        },
+        {
+          "name": "hidden-first-pass",
+          "fps": 10.52599854667547,
+          "hidden": true
+        },
+        {
+          "name": "restored",
+          "fps": 13.559048987098937,
+          "hidden": false
+        },
+        {
+          "name": "repeat-1",
+          "fps": 10.697338362880226,
+          "hidden": true
+        },
+        {
+          "name": "repeat-2",
+          "fps": 10.26280142093453,
+          "hidden": true
+        },
+        {
+          "name": "final-restored",
+          "fps": 13.21984055253521,
+          "hidden": false
+        }
+      ],
+      "checks": {}
+    },
+    "chrome_rejected_dom_candidate": {
+      "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/chrome-4x-dom/singles.json",
+      "result": "fail",
+      "live_capture_result": "fail",
+      "scope": "Reverted direct-DOM Canvg experiment; not used by final implementation.",
+      "hardware_profile": "4x-host-javascript-dom-input",
+      "browser": "Chrome/158.0.8127.36",
+      "participants": 5,
+      "quality_failures": [
+        "foreground: 14.542 fps <= 24",
+        "hidden-first-pass: 11.779 fps <= 24",
+        "restored: 15.289 fps <= 24",
+        "repeat-1: 7.968 fps <= 24",
+        "final-restored: 7.179 fps <= 24"
+      ],
+      "error": "Error: Timed out: presented local bookmark\n    at until (file:///home/dillon/review_project/scripts/lib/spike_browser.mjs:20:9)\n    at async verifyBookmarks (file:///home/dillon/review_project/scripts/local_recording_spike/harness.mjs:208:37)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/singles-harness.mjs:104:20",
+      "duration_ms": 131399,
+      "bytes": 16201547,
+      "phases": [
+        {
+          "name": "foreground",
+          "fps": 14.541995107366132,
+          "hidden": false
+        },
+        {
+          "name": "paused",
+          "fps": 30.11649457241104,
+          "hidden": false
+        },
+        {
+          "name": "hidden-first-pass",
+          "fps": 11.778751956441559,
+          "hidden": true
+        },
+        {
+          "name": "restored",
+          "fps": 15.288893615889245,
+          "hidden": false
+        },
+        {
+          "name": "repeat-1",
+          "fps": 7.968339722062567,
+          "hidden": true
+        },
+        {
+          "name": "final-restored",
+          "fps": 7.178957041121258,
+          "hidden": false
+        }
+      ],
+      "checks": {}
+    },
+    "firefox_two_gib_oom": {
+      "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/firefox-window-fixed/firefox-window.json",
+      "result": "fail",
+      "live_capture_result": "fail",
+      "scope": "Real Firefox window capture + private OS playback loopback; owned cross-origin media only, no YT audiovisual export",
+      "hardware_profile": "two efficiency cores / 2 GiB; actual cgroup OOM, see oom-scope.txt",
+      "browser": "160.0.1",
+      "participants": 2,
+      "error": "Error: Protocol timeout: script.evaluate\n    at Timeout._onTimeout (file:///home/dillon/review_project/scripts/lib/spike_browser.mjs:90:72)\n    at listOnTimeout (node:internal/timers:605:17)\n    at process.processTimers (node:internal/timers:541:7)",
+      "phases": [
+        {
+          "name": "0: local a",
+          "fps": 28.7283481199831
+        },
+        {
+          "name": "1: local b",
+          "fps": 29.07986111111111
+        },
+        {
+          "name": "2: embedded a",
+          "fps": 30.249110320284696
+        },
+        {
+          "name": "3: embedded b",
+          "fps": 29.75133214920071
+        },
+        {
+          "name": "4: slippi a",
+          "fps": 28.40909090909091
+        },
+        {
+          "name": "5: slippi b",
+          "fps": 27.4032187907786
+        },
+        {
+          "name": "6: embedded a",
+          "fps": 29.24235711120957
+        },
+        {
+          "name": "7: local a",
+          "fps": 27.554048325561677
+        }
+      ],
+      "source_transitions": [
+        "local->local",
+        "local->embedded",
+        "embedded->embedded",
+        "embedded->slippi",
+        "slippi->slippi",
+        "slippi->embedded",
+        "embedded->local",
+        "local->slippi"
+      ],
+      "guest_source_playback_qualified": false,
+      "checks": {}
+    },
+    "firefox_two_gib_clean": {
+      "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/firefox-window-clean/firefox-window.json",
+      "result": "fail",
+      "live_capture_result": "fail",
+      "scope": "Real Firefox window capture + private OS playback loopback; owned cross-origin media only, no YT audiovisual export",
+      "hardware_profile": "fresh two efficiency cores / 2 GiB",
+      "browser": "160.0.1",
+      "participants": 2,
+      "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert(r.phases.at(-1).fps>24)\n\n    at file:///home/dillon/review_project/scripts/local_recording_spike/firefox-window-harness.mjs:29:138\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+      "duration_ms": 31579.5,
+      "bytes": 6724358,
+      "phases": [
+        {
+          "name": "0: local a",
+          "fps": 24.491490244914903
+        },
+        {
+          "name": "1: local b",
+          "fps": 25.738396624472575
+        },
+        {
+          "name": "2: embedded a",
+          "fps": 28.42377260981912
+        },
+        {
+          "name": "3: embedded b",
+          "fps": 29.022620571916345
+        },
+        {
+          "name": "4: slippi a",
+          "fps": 22.765598650927487
+        }
+      ],
+      "source_transitions": [
+        "local->local",
+        "local->embedded",
+        "embedded->embedded",
+        "embedded->slippi"
+      ],
+      "guest_source_playback_qualified": false,
+      "checks": {}
+    },
+    "firefox_four_threads_two_gib": {
+      "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/firefox-window-four-thread/firefox-window.json",
+      "result": "quality-fail",
+      "live_capture_result": "quality-fail",
+      "scope": "Real Firefox window capture + private OS playback loopback; owned cross-origin media only, no YT audiovisual export",
+      "hardware_profile": "two P cores/four logical threads / 2 GiB",
+      "browser": "160.0.1",
+      "participants": 2,
+      "quality_failures": [
+        "4: slippi a: 23.881893182805037 fps <= 24"
+      ],
+      "duration_ms": 65019.49999999999,
+      "bytes": 14821796,
+      "phases": [
+        {
+          "name": "0: local a",
+          "fps": 29.9017513882956
+        },
+        {
+          "name": "1: local b",
+          "fps": 29.857204673301602
+        },
+        {
+          "name": "2: embedded a",
+          "fps": 30.05226480836237
+        },
+        {
+          "name": "3: embedded b",
+          "fps": 29.87012987012987
+        },
+        {
+          "name": "4: slippi a",
+          "fps": 23.881893182805037
+        },
+        {
+          "name": "5: slippi b",
+          "fps": 26.9700800674252
+        },
+        {
+          "name": "6: embedded a",
+          "fps": 29.947916666666668
+        },
+        {
+          "name": "7: local a",
+          "fps": 28.42377260981912
+        },
+        {
+          "name": "8: slippi a",
+          "fps": 26.66083916083916
+        },
+        {
+          "name": "9: local b",
+          "fps": 28.87029288702929
+        }
+      ],
+      "source_transitions": [
+        "local->local",
+        "local->embedded",
+        "embedded->embedded",
+        "embedded->slippi",
+        "slippi->slippi",
+        "slippi->embedded",
+        "embedded->local",
+        "local->slippi",
+        "slippi->local"
+      ],
+      "bookmarks": 32,
+      "max_bookmark_event_frame_error_ms": 146,
+      "guest_source_playback_qualified": false,
+      "missing_region": {
+        "active": true,
+        "unavailable": true
+      },
+      "restored": true,
+      "checks": {
+        "file": {
+          "result": "pass",
+          "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/firefox-window-four-thread/firefox-window-file-validation.json",
+          "packet_timing": [
+            {
+              "type": "video",
+              "packets": 1428,
+              "max_gap_ms": 297.00000000000057
+            },
+            {
+              "type": "audio",
+              "packets": 3251,
+              "max_gap_ms": 20.000000000010232
+            }
+          ]
+        }
+      }
+    },
+    "firefox_normal_focus_diagnostic": {
+      "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/firefox-window-ewmh/firefox-window.json",
+      "result": "fail",
+      "live_capture_result": "fail",
+      "scope": "Real focus loss observed, but redundant BiDi restore timed out. Retained diagnostic, superseded by corrected native-activation run.",
+      "hardware_profile": "four-logical-threads-two-P-cores-3GiB-normal-focus",
+      "browser": "160.0.1",
+      "participants": 2,
+      "quality_failures": [
+        "8: slippi a: 21.944922547332187 fps <= 24",
+        "9: local b: 15.506958250497018 fps <= 24"
+      ],
+      "error": "Error: Protocol timeout: browsingContext.activate\n    at Timeout._onTimeout (file:///home/dillon/review_project/scripts/lib/spike_browser.mjs:90:72)\n    at listOnTimeout (node:internal/timers:605:17)\n    at process.processTimers (node:internal/timers:541:7)",
+      "duration_ms": 118279.5,
+      "bytes": 30515126,
+      "phases": [
+        {
+          "name": "0: local a",
+          "fps": 29.686174724342663
+        },
+        {
+          "name": "1: local b",
+          "fps": 29.87622705932565
+        },
+        {
+          "name": "2: embedded a",
+          "fps": 29.978586723768736
+        },
+        {
+          "name": "3: embedded b",
+          "fps": 29.805615550755938
+        },
+        {
+          "name": "4: slippi a",
+          "fps": 26.874729085392286
+        },
+        {
+          "name": "5: slippi b",
+          "fps": 24.242424242424242
+        },
+        {
+          "name": "6: embedded a",
+          "fps": 30.06872852233677
+        },
+        {
+          "name": "7: local a",
+          "fps": 26.774330641733957
+        },
+        {
+          "name": "8: slippi a",
+          "fps": 21.944922547332187
+        },
+        {
+          "name": "9: local b",
+          "fps": 15.506958250497018
+        },
+        {
+          "name": "another window focused",
+          "fps": 29.285949325436
+        }
+      ],
+      "source_transitions": [
+        "local->local",
+        "local->embedded",
+        "embedded->embedded",
+        "embedded->slippi",
+        "slippi->slippi",
+        "slippi->embedded",
+        "embedded->local",
+        "local->slippi",
+        "slippi->local"
+      ],
+      "guest_source_playback_qualified": false,
+      "focus_trial": {
+        "at": 73016,
+        "frames": 1812,
+        "focus": false,
+        "visibility": "visible",
+        "active": true,
+        "unavailable": false
+      },
+      "checks": {}
+    },
+    "firefox_window_focus_soak": {
+      "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/firefox-window-soak-qualified/firefox-window.json",
+      "result": "qualification-incomplete",
+      "live_capture_result": "pass",
+      "scope": "Real Firefox window capture + private OS playback loopback; owned cross-origin media only, no YT audiovisual export",
+      "hardware_profile": "four-logical-threads-two-P-cores-3GiB-normal-focus",
+      "browser": "160.0.1",
+      "participants": 2,
+      "quality_failures": [],
+      "duration_ms": 666859.5,
+      "bytes": 219999440,
+      "phases": [
+        {
+          "name": "0: local a",
+          "fps": 29.876977152899823
+        },
+        {
+          "name": "1: local b",
+          "fps": 29.850746268656717
+        },
+        {
+          "name": "2: embedded a",
+          "fps": 29.79101823032459
+        },
+        {
+          "name": "3: embedded b",
+          "fps": 29.96422182468694
+        },
+        {
+          "name": "4: slippi a",
+          "fps": 30.031376064545046
+        },
+        {
+          "name": "5: slippi b",
+          "fps": 29.649595687331537
+        },
+        {
+          "name": "6: embedded a",
+          "fps": 30.00447828034035
+        },
+        {
+          "name": "7: local a",
+          "fps": 29.995588883987647
+        },
+        {
+          "name": "8: slippi a",
+          "fps": 29.96422182468694
+        },
+        {
+          "name": "9: local b",
+          "fps": 30.196936542669583
+        },
+        {
+          "name": "another window focused",
+          "fps": 29.942418426103647
+        }
+      ],
+      "source_transitions": [
+        "local->local",
+        "local->embedded",
+        "embedded->embedded",
+        "embedded->slippi",
+        "slippi->slippi",
+        "slippi->embedded",
+        "embedded->local",
+        "local->slippi",
+        "slippi->local"
+      ],
+      "bookmarks": 59,
+      "max_bookmark_event_frame_error_ms": 84,
+      "guest_source_playback_qualified": false,
+      "focus_trial": {
+        "at": 54876,
+        "frames": 1608,
+        "focus": false,
+        "visibility": "visible",
+        "active": true,
+        "unavailable": false
+      },
+      "soak": {
+        "seconds": 600,
+        "fps": 29.99213202397922,
+        "samples": 600,
+        "unfocused_samples": 540
+      },
+      "missing_region": {
+        "active": true,
+        "unavailable": true
+      },
+      "restored": true,
+      "checks": {
+        "file": {
+          "result": "fail",
+          "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/firefox-window-soak-qualified/firefox-window-file-validation.json",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ '[null @ 0x5919e0ee98c0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 180438 >= 180438'\n- ''\n\n    at file:///home/dillon/review_project/scripts/local_recording_spike/validate-switching.mjs:10:150\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"
+        },
+        "native_packets": {
+          "result": "pass",
+          "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/firefox-window-soak-qualified/journal-integrity.json",
+          "tracks": [
+            {
+              "type": "video",
+              "codec": "vp8",
+              "packets": 19672,
+              "all_packet_hashes_match": true,
+              "all_pts_and_dts_match": true,
+              "side_data_differences": 0,
+              "decoder_config_hash_matches": true
+            },
+            {
+              "type": "audio",
+              "codec": "opus",
+              "packets": 33343,
+              "all_packet_hashes_match": true,
+              "all_pts_and_dts_match": true,
+              "side_data_differences": 0,
+              "decoder_config_hash_matches": true
+            }
+          ]
+        },
+        "focus_soak": {
+          "result": "fail",
+          "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/firefox-window-soak-qualified/firefox-window-soak-validation.json",
+          "error": "AssertionError [ERR_ASSERTION]: Missing or doubled loopback/conference audio\n    at file:///home/dillon/review_project/scripts/local_recording_spike/validate-window-soak.mjs:25:3\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"
+        },
+        "content": {
+          "result": "pass",
+          "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/firefox-window-soak-qualified/firefox-window-content-validation.json",
+          "encoded_fps": 29.499467279089522,
+          "phase_rates": [
+            {
+              "name": "0: local a",
+              "encoded_fps": 28.99824253075571
+            },
+            {
+              "name": "1: local b",
+              "encoded_fps": 29.850746268656717
+            },
+            {
+              "name": "2: embedded a",
+              "encoded_fps": 29.346376167185415
+            },
+            {
+              "name": "3: embedded b",
+              "encoded_fps": 29.96422182468694
+            },
+            {
+              "name": "4: slippi a",
+              "encoded_fps": 29.1349170775437
+            },
+            {
+              "name": "5: slippi b",
+              "encoded_fps": 28.751123090745732
+            },
+            {
+              "name": "6: embedded a",
+              "encoded_fps": 28.66099417823556
+            },
+            {
+              "name": "7: local a",
+              "encoded_fps": 27.790030877812086
+            },
+            {
+              "name": "8: slippi a",
+              "encoded_fps": 29.069767441860463
+            },
+            {
+              "name": "9: local b",
+              "encoded_fps": 30.196936542669583
+            },
+            {
+              "name": "another window focused",
+              "encoded_fps": 29.942418426103647
+            }
+          ],
+          "packet_timing": [
+            {
+              "type": "video",
+              "packets": 19672,
+              "equal_timestamps": 1,
+              "max_gap_ms": 236.00000000000065
+            },
+            {
+              "type": "audio",
+              "packets": 33343,
+              "equal_timestamps": 0,
+              "max_gap_ms": 20.000000000095497
+            }
+          ],
+          "strictly_increasing_timestamps": false,
+          "mono_fold_below_floor": true
+        }
+      }
+    },
+    "firefox_window_five_people": {
+      "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/firefox-window-five-person/firefox-window.json",
+      "result": "quality-fail",
+      "live_capture_result": "pass",
+      "scope": "Real Firefox window capture + private OS playback loopback; owned cross-origin media only, no YT audiovisual export",
+      "hardware_profile": "four-logical-threads-two-P-cores-3GiB-normal-focus",
+      "browser": "160.0.1",
+      "participants": 5,
+      "quality_failures": [],
+      "duration_ms": 219859.5,
+      "bytes": 67171005,
+      "phases": [
+        {
+          "name": "0: local a",
+          "fps": 30.31634446397188
+        },
+        {
+          "name": "1: local b",
+          "fps": 28.32244008714597
+        },
+        {
+          "name": "2: embedded a",
+          "fps": 29.76454908929365
+        },
+        {
+          "name": "3: embedded b",
+          "fps": 29.94275649493615
+        },
+        {
+          "name": "4: slippi a",
+          "fps": 28.54633289415898
+        },
+        {
+          "name": "5: slippi b",
+          "fps": 29.52670429874077
+        },
+        {
+          "name": "6: embedded a",
+          "fps": 30.07181328545781
+        },
+        {
+          "name": "7: local a",
+          "fps": 29.155787641427327
+        },
+        {
+          "name": "8: slippi a",
+          "fps": 29.499786233433092
+        },
+        {
+          "name": "9: local b",
+          "fps": 28.88402625820569
+        },
+        {
+          "name": "another window focused",
+          "fps": 29.906542056074766
+        }
+      ],
+      "source_transitions": [
+        "local->local",
+        "local->embedded",
+        "embedded->embedded",
+        "embedded->slippi",
+        "slippi->slippi",
+        "slippi->embedded",
+        "embedded->local",
+        "local->slippi",
+        "slippi->local"
+      ],
+      "bookmarks": 44,
+      "max_bookmark_event_frame_error_ms": 196,
+      "guest_source_playback_qualified": false,
+      "focus_trial": {
+        "at": 60528,
+        "frames": 1725,
+        "focus": false,
+        "visibility": "visible",
+        "active": true,
+        "unavailable": false
+      },
+      "soak": {
+        "seconds": 150,
+        "fps": 29.804169870200354,
+        "samples": 150,
+        "unfocused_samples": 90
+      },
+      "missing_region": {
+        "active": true,
+        "unavailable": true
+      },
+      "restored": true,
+      "checks": {
+        "file": {
+          "result": "fail",
+          "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/firefox-window-five-person/firefox-window-file-validation.json",
+          "error": "AssertionError [ERR_ASSERTION]: No geometry reference in 0: local a\n    at file:///home/dillon/review_project/scripts/local_recording_spike/validate-switching.mjs:34:244\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"
+        },
+        "focus_soak": {
+          "result": "pass",
+          "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/firefox-window-five-person/firefox-window-soak-validation.json"
+        },
+        "content": {
+          "result": "fail",
+          "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/firefox-window-five-person/firefox-window-content-validation.json",
+          "encoded_fps": 27.435703255943,
+          "phase_rates": [
+            {
+              "name": "0: local a",
+              "encoded_fps": 29.43760984182777
+            },
+            {
+              "name": "1: local b",
+              "encoded_fps": 19.607843137254903
+            },
+            {
+              "name": "2: embedded a",
+              "encoded_fps": 29.76454908929365
+            },
+            {
+              "name": "3: embedded b",
+              "encoded_fps": 29.94275649493615
+            },
+            {
+              "name": "4: slippi a",
+              "encoded_fps": 24.154589371980677
+            },
+            {
+              "name": "5: slippi b",
+              "encoded_fps": 24.750325662179765
+            },
+            {
+              "name": "6: embedded a",
+              "encoded_fps": 30.07181328545781
+            },
+            {
+              "name": "7: local a",
+              "encoded_fps": 19.5822454308094
+            },
+            {
+              "name": "8: slippi a",
+              "encoded_fps": 27.789653698161608
+            },
+            {
+              "name": "9: local b",
+              "encoded_fps": 19.693654266958426
+            },
+            {
+              "name": "another window focused",
+              "encoded_fps": 29.1588785046729
+            }
+          ],
+          "packet_timing": [
+            {
+              "type": "video",
+              "packets": 6032,
+              "equal_timestamps": 0,
+              "max_gap_ms": 253.99999999999778
+            },
+            {
+              "type": "audio",
+              "packets": 10993,
+              "equal_timestamps": 0,
+              "max_gap_ms": 20.000000000010232
+            }
+          ],
+          "strictly_increasing_timestamps": true,
+          "mono_fold_below_floor": false
+        }
+      }
+    },
+    "firefox_suspend_unused_candidate": {
+      "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/firefox-window-suspend-unused/firefox-window.json",
+      "result": "quality-fail",
+      "live_capture_result": "pass",
+      "encoded_phase_rates": {
+        "result": "fail",
+        "rates": [
+          {
+            "label": "0: local a",
+            "encoded_fps": 26.21564482029598
+          },
+          {
+            "label": "1: local b",
+            "encoded_fps": 19.07238838318162
+          },
+          {
+            "label": "2: embedded a",
+            "encoded_fps": 29.069767441860463
+          },
+          {
+            "label": "3: embedded b",
+            "encoded_fps": 28.81205673758865
+          },
+          {
+            "label": "4: slippi a",
+            "encoded_fps": 26.944806605823555
+          },
+          {
+            "label": "5: slippi b",
+            "encoded_fps": 22.388059701492537
+          },
+          {
+            "label": "6: embedded a",
+            "encoded_fps": 29.0437890974084
+          },
+          {
+            "label": "7: local a",
+            "encoded_fps": 20.969855832241155
+          },
+          {
+            "label": "8: slippi a",
+            "encoded_fps": 26.2582056892779
+          },
+          {
+            "label": "9: local b",
+            "encoded_fps": 20.363951473136915
+          },
+          {
+            "label": "another window focused",
+            "encoded_fps": 30.303030303030305
+          }
+        ]
+      },
+      "scope": "Candidate disables unused native video tracks while retaining the attached video consumer. Inspect encoded-phase-rates.json; live paint counters alone passed.",
+      "hardware_profile": "four-logical-threads-two-P-cores-3GiB-normal-focus-suspend-unused-native-video",
+      "browser": "160.0.1",
+      "participants": 5,
+      "quality_failures": [],
+      "duration_ms": 216919.5,
+      "bytes": 66661494,
+      "phases": [
+        {
+          "name": "0: local a",
+          "fps": 28.32980972515856
+        },
+        {
+          "name": "1: local b",
+          "fps": 29.04204594711747
+        },
+        {
+          "name": "2: embedded a",
+          "fps": 29.96422182468694
+        },
+        {
+          "name": "3: embedded b",
+          "fps": 29.69858156028369
+        },
+        {
+          "name": "4: slippi a",
+          "fps": 29.117774880486746
+        },
+        {
+          "name": "5: slippi b",
+          "fps": 29.41176470588235
+        },
+        {
+          "name": "6: embedded a",
+          "fps": 29.93744414655943
+        },
+        {
+          "name": "7: local a",
+          "fps": 29.27042376583661
+        },
+        {
+          "name": "8: slippi a",
+          "fps": 29.321663019693656
+        },
+        {
+          "name": "9: local b",
+          "fps": 29.462738301559792
+        },
+        {
+          "name": "another window focused",
+          "fps": 30.303030303030305
+        }
+      ],
+      "source_transitions": [
+        "local->local",
+        "local->embedded",
+        "embedded->embedded",
+        "embedded->slippi",
+        "slippi->slippi",
+        "slippi->embedded",
+        "embedded->local",
+        "local->slippi",
+        "slippi->local"
+      ],
+      "bookmarks": 44,
+      "max_bookmark_event_frame_error_ms": 131,
+      "guest_source_playback_qualified": false,
+      "focus_trial": {
+        "at": 59407,
+        "frames": 1686,
+        "focus": false,
+        "visibility": "visible",
+        "active": true,
+        "unavailable": false
+      },
+      "soak": {
+        "seconds": 150,
+        "fps": 29.960240782346123,
+        "samples": 150,
+        "unfocused_samples": 90
+      },
+      "missing_region": {
+        "active": true,
+        "unavailable": true
+      },
+      "restored": true,
+      "checks": {}
+    },
+    "firefox_detach_unused_candidate": {
+      "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/firefox-window-detach-unused/firefox-window.json",
+      "result": "quality-fail",
+      "live_capture_result": "pass",
+      "encoded_phase_rates": {
+        "input": "tmp/local-recording-spike/firefox-modest-20261130/firefox-window-detach-unused/firefox-window.json",
+        "result": "quality-fail",
+        "encoded_fps": 23.42008307324056,
+        "rates": [
+          {
+            "name": "0: local a",
+            "begin_ms": 1178,
+            "end_ms": 3471,
+            "encoded_fps": 29.65547317924117
+          },
+          {
+            "name": "1: local b",
+            "begin_ms": 7917,
+            "end_ms": 10207,
+            "encoded_fps": 21.83406113537118
+          },
+          {
+            "name": "2: embedded a",
+            "begin_ms": 12496,
+            "end_ms": 14778,
+            "encoded_fps": 29.360210341805434
+          },
+          {
+            "name": "3: embedded b",
+            "begin_ms": 16370,
+            "end_ms": 18633,
+            "encoded_fps": 30.048608042421563
+          },
+          {
+            "name": "4: slippi a",
+            "begin_ms": 22832,
+            "end_ms": 25111,
+            "encoded_fps": 24.133391838525668
+          },
+          {
+            "name": "5: slippi b",
+            "begin_ms": 29874,
+            "end_ms": 32148,
+            "encoded_fps": 24.626209322779243
+          },
+          {
+            "name": "6: embedded a",
+            "begin_ms": 34570,
+            "end_ms": 36817,
+            "encoded_fps": 28.92745883400089
+          },
+          {
+            "name": "7: local a",
+            "begin_ms": 40558,
+            "end_ms": 42857,
+            "encoded_fps": 20.44367116137451
+          },
+          {
+            "name": "8: slippi a",
+            "begin_ms": 47108,
+            "end_ms": 49429,
+            "encoded_fps": 24.989228780697974
+          },
+          {
+            "name": "9: local b",
+            "begin_ms": 53356,
+            "end_ms": 55653,
+            "encoded_fps": 20.89682194166304
+          },
+          {
+            "name": "another window focused",
+            "begin_ms": 57842,
+            "end_ms": 60501,
+            "encoded_fps": 29.710417450169235
+          }
+        ]
+      },
+      "scope": "Candidate detaches the unused native video consumer and resumes it for embeds. Judge saved encoded frames, not live paint counters.",
+      "hardware_profile": "four-logical-threads-two-P-cores-3GiB-normal-focus-detach-unused-native-video",
+      "browser": "160.0.1",
+      "participants": 5,
+      "quality_failures": [],
+      "duration_ms": 63919.50000000001,
+      "bytes": 15098391,
+      "phases": [
+        {
+          "name": "0: local a",
+          "fps": 30.09158307893589
+        },
+        {
+          "name": "1: local b",
+          "fps": 30.131004366812228
+        },
+        {
+          "name": "2: embedded a",
+          "fps": 30.236634531113058
+        },
+        {
+          "name": "3: embedded b",
+          "fps": 30.048608042421563
+        },
+        {
+          "name": "4: slippi a",
+          "fps": 28.960070206230803
+        },
+        {
+          "name": "5: slippi b",
+          "fps": 29.463500439753737
+        },
+        {
+          "name": "6: embedded a",
+          "fps": 29.37249666221629
+        },
+        {
+          "name": "7: local a",
+          "fps": 30.44802087864289
+        },
+        {
+          "name": "8: slippi a",
+          "fps": 29.29771650150797
+        },
+        {
+          "name": "9: local b",
+          "fps": 29.603831084022637
+        },
+        {
+          "name": "another window focused",
+          "fps": 30.086498683715682
+        }
+      ],
+      "source_transitions": [
+        "local->local",
+        "local->embedded",
+        "embedded->embedded",
+        "embedded->slippi",
+        "slippi->slippi",
+        "slippi->embedded",
+        "embedded->local",
+        "local->slippi",
+        "slippi->local"
+      ],
+      "bookmarks": 45,
+      "max_bookmark_event_frame_error_ms": 117,
+      "guest_source_playback_qualified": false,
+      "focus_trial": {
+        "at": 60501,
+        "frames": 1712,
+        "focus": false,
+        "visibility": "visible",
+        "active": true,
+        "unavailable": false
+      },
+      "missing_region": {
+        "active": true,
+        "unavailable": true
+      },
+      "restored": true,
+      "checks": {}
+    },
+    "firefox_direct_five_people": {
+      "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/firefox-direct/portable-direct.json",
+      "result": "qualification-incomplete",
+      "live_capture_result": "pass",
+      "scope": "Direct local-file/Slippi capture in a five-person call; remote participants in a separate browser",
+      "hardware_profile": "two P cores/four logical threads / 3 GiB",
+      "browser": "160.0.1",
+      "participants": 5,
+      "quality_failures": [],
+      "duration_ms": 124199.5,
+      "bytes": 29927020,
+      "phases": [
+        {
+          "name": "local A",
+          "fps": 29.952076677316295,
+          "hidden": false
+        },
+        {
+          "name": "local B",
+          "fps": 29.69902332070959,
+          "hidden": false
+        },
+        {
+          "name": "singles A",
+          "fps": 29.9625468164794,
+          "hidden": false
+        },
+        {
+          "name": "singles hidden",
+          "fps": 29.30533839624749,
+          "hidden": true
+        },
+        {
+          "name": "singles B",
+          "fps": 29.8804780876494,
+          "hidden": false
+        },
+        {
+          "name": "local restored",
+          "fps": 29.886431560071728,
+          "hidden": false
+        }
+      ],
+      "bookmarks": 16,
+      "max_bookmark_event_frame_error_ms": 165,
+      "guest_source_playback_qualified": false,
+      "checks": {
+        "file": {
+          "result": "fail",
+          "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/firefox-direct/portable-direct-file-validation.json",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ '[null @ 0x5cad58c9ec40] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 55971 >= 55971\\n'\n- ''\n\n    at file:///home/dillon/review_project/scripts/local_recording_spike/validate-source-export.mjs:28:153\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"
+        },
+        "audio": {
+          "result": "fail",
+          "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/firefox-direct/portable-direct-audio-validation.json",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ '[null @ 0x5cc3bf14fc40] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 55971 >= 55971\\n'\n- ''\n\n    at file:///home/dillon/review_project/scripts/local_recording_spike/validate-source-audio.mjs:18:9\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"
+        },
+        "content": {
+          "result": "pass",
+          "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/firefox-direct/portable-direct-content-validation.json",
+          "encoded_fps": 28.373705208153012,
+          "phase_rates": [
+            {
+              "name": "local A",
+              "encoded_fps": 29.952076677316295
+            },
+            {
+              "name": "local B",
+              "encoded_fps": 26.310544149890372
+            },
+            {
+              "name": "singles A",
+              "encoded_fps": 29.56830277942046
+            },
+            {
+              "name": "singles hidden",
+              "encoded_fps": 29.271833817288364
+            },
+            {
+              "name": "singles B",
+              "encoded_fps": 27.888446215139442
+            },
+            {
+              "name": "local restored",
+              "encoded_fps": 26.69854552699741
+            }
+          ],
+          "packet_timing": [
+            {
+              "type": "video",
+              "packets": 3524,
+              "equal_timestamps": 1,
+              "max_gap_ms": 230.9999999999999
+            },
+            {
+              "type": "audio",
+              "packets": 6210,
+              "equal_timestamps": 0,
+              "max_gap_ms": 20.000000000010232
+            }
+          ],
+          "strictly_increasing_timestamps": false,
+          "mono_fold_below_floor": false
+        }
+      }
+    },
+    "firefox_same_window_tab": {
+      "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/firefox-tab-policy/firefox-tab-policy.json",
+      "result": "pass",
+      "live_capture_result": "pass",
+      "scope": "Native capture of one Firefox window; same-window tab change must either retain the selected source or export an unavailable panel, never another tab",
+      "hardware_profile": "two P cores/four logical threads / 3 GiB",
+      "duration_ms": 8319.5,
+      "bytes": 2787571,
+      "bookmarks": 5,
+      "max_bookmark_event_frame_error_ms": 40,
+      "policy": "browser retained the originally selected source",
+      "source_counter_checks": [
+        {
+          "label": "Before tab change",
+          "expected_seconds": 3.46027,
+          "saved_seconds": 3.433333333333333,
+          "error_seconds": -0.02693666666666683
+        },
+        {
+          "label": "Recording tab hidden; worker capture continues",
+          "expected_seconds": 3.782208,
+          "saved_seconds": 3.8333333333333335,
+          "error_seconds": 0.05112533333333369
+        },
+        {
+          "label": "During other tab",
+          "expected_seconds": 6.478437,
+          "saved_seconds": 6.433333333333334,
+          "error_seconds": -0.04510366666666599
+        },
+        {
+          "label": "Recording tab visible again",
+          "expected_seconds": 6.518625,
+          "saved_seconds": 6.566666666666666,
+          "error_seconds": 0.048041666666666316
+        },
+        {
+          "label": "After tab restoration",
+          "expected_seconds": 8.411062,
+          "saved_seconds": 8.4,
+          "error_seconds": -0.011061999999999017
+        }
+      ],
+      "other_tab": {
+        "hidden": true,
+        "active": true,
+        "unavailable": false,
+        "frames": 185,
+        "at": 6176
+      },
+      "restored": {
+        "hidden": false,
+        "active": true,
+        "unavailable": false,
+        "frames": 243,
+        "at": 8109
+      },
+      "checks": {}
+    }
+  },
+  "recovery": {
+    "raw_report": "tmp/local-recording-spike/firefox-modest-20261130/firefox-oom-recovery/firefox-oom-recovery.json",
+    "result": "fail",
+    "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ '[null @ 0x608c9f1adc40] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 32492 >= 32492'\n- ''\n\n    at file:///home/dillon/review_project/scripts/local_recording_spike/recover-firefox-oom.mjs:19:161\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+    "recovery_ms": 421.3387899999998,
+    "id": "29358769-802c-4108-82e1-ec32ef5613d7",
+    "status": "recovered",
+    "duration_ms": 50759.5,
+    "bookmarks": 25,
+    "unavailable_bookmarks": 1,
+    "playable_checks": 24
+  },
+  "recovery_content": {
+    "result": "pass",
+    "scope": "Actual OOM committed-prefix recovery: immutable bookmarks, fresh-browser seeks and full decoded content. Original strict output-DTS failure retained.",
+    "strict_report": "tmp/local-recording-spike/firefox-modest-20261130/firefox-oom-recovery/firefox-oom-recovery.json",
+    "duration_ms": 50759.5,
+    "recovery_ms": 421.3387899999998,
+    "bookmarks": 25,
+    "playable_bookmarks": 24,
+    "unavailable_bookmarks": 1,
+    "event_and_source_identity_unchanged": true,
+    "decoder": "",
+    "decoder_mode": "Every original frame/audio decoded; only discarded diagnostic video has a frame-index clock. Original export unchanged."
+  },
+  "automated_checks": {
+    "javascript": {
+      "tests": 102,
+      "result": "pass",
+      "log": "tmp/local-recording-spike/firefox-modest-20261130/javascript-regression-final.log"
+    },
+    "elixir": {
+      "tests": 523,
+      "result": "pass",
+      "log": "tmp/local-recording-spike/firefox-modest-20261130/precommit-final.log",
+      "first_run": "Existing chat-channel assert_receive missed its 100-ms deadline; focused retest and final full precommit pass. Original failure retained in precommit.log."
+    }
+  },
+  "limits": [
+    "Browser budgets are not minimum whole-computer RAM requirements.",
+    "No physical low-end device, WAN, Windows/macOS helper, Safari, doubles, or browser/OS suspension qualification.",
+    "Firefox-to-Chrome source delivery remains separately unqualified; recording tests require actual conference RTP.",
+    "The constrained Chrome long run overlaps Firefox capture diagnostics on the same physical host near its end; this does not isolate an intrinsic duration-dependent regression.",
+    "Firefox equal native timestamps and stereo-to-mono compatibility remain strict-gate failures despite content/native-integrity passes.",
+    "Actual YouTube audiovisual export and required platform/content permissions remain unqualified."
+  ],
+  "raw_root": "tmp/local-recording-spike/firefox-modest-20261130/",
+  "cpu_affinity_correction": {
+    "date": "2026-11-30",
+    "finding": "CPU quota and memory limit enforced; AllowedCPUs was configured but not applied because user scopes lack cpuset delegation. Historical physical-core labels are unqualified.",
+    "superseding_report": "docs/local-recording-quality-and-readback-spike.md",
+    "evidence": "tmp/local-recording-spike/quality-20261130/quality-environment.json"
+  }
+}

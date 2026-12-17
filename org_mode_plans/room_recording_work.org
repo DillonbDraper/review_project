@@ -1,0 +1,13 @@
+* Room recording planning
+
+** Goal: enable recording and muxing of review sessions (using a "begin recording" button).
+
+*** Core Ideas
+
+- Use smelter or similar available library to record calls.
+- Separately timestamp all messages sent in chat so that they can seek to when they were sent in the video
+  - Decisions to be made about that in terms of how to display timestamps in the recording
+- Need to determine if "live" recording is viable or if users will have to wait for their recording to finish
+- Need to estimate costs/storage concerns for files; even if files are short-lived and must be saved on the user's machine
+- Same note, need to estimate hardware demands when evaluating recording/muxing
+`

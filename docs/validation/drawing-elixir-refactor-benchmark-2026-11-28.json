@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-28T22:30:08.402Z",
+  "browser": "Chrome/157.0.8103.38",
+  "scope": "local development Hologram, solo replay, no conferencing; normal input latency assertion and synthetic maximum-point stress measurements",
+  "consoleCapture": "in-page errors; CDP profiler log streaming disabled",
+  "result": "pass",
+  "gestures": [
+    {
+      "points": 240,
+      "coalescedPerEvent": 1,
+      "p95InputMs": 0.6999999992549419,
+      "maxInputMs": 0.8999999985098839,
+      "p95FrameMs": 16.899999998509884,
+      "events": 239
+    },
+    {
+      "points": 20000,
+      "coalescedPerEvent": 64,
+      "p95InputMs": 0.8999999985098839,
+      "maxInputMs": 1.199999999254942,
+      "p95FrameMs": 213.60000000149012,
+      "events": 313
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,811 @@
+{
+  "date": "2026-12-01T16:41:09.816Z",
+  "result": "mono-candidate-pass-stereo-policy-open",
+  "mono_candidate_pass": true,
+  "stereo_fix_proven": false,
+  "production_ready": false,
+  "solution": "Set the recording destination to one explicit speaker-interpreted channel before native encoding. Opt-in researchOptions.audioChannels=1; default remains stereo.",
+  "tradeoff": "Shared stereo sources are folded to mono; spatial information and genuinely antiphase source components can be lost during that fold.",
+  "original_archive_decoder_control": {
+    "file": "/home/dillon/review_project/tmp/local-recording-spike/firefox-modest-20261130/firefox/downloads/review-a3ea3b87-16db-4b9a-8546-3ab6a3ae8dda.webm",
+    "rows": [
+      {
+        "at": 60,
+        "phase_inversion": true,
+        "left": {
+          "amplitude": 0.012013297809441287,
+          "frequency": 440.1
+        },
+        "right": {
+          "amplitude": 0.01204284147779815,
+          "frequency": 440.1
+        },
+        "mono": {
+          "amplitude": 0.011950096217282739,
+          "frequency": 440.1
+        }
+      },
+      {
+        "at": 60,
+        "phase_inversion": false,
+        "left": {
+          "amplitude": 0.012013297809441287,
+          "frequency": 440.1
+        },
+        "right": {
+          "amplitude": 0.01204284147779815,
+          "frequency": 440.1
+        },
+        "mono": {
+          "amplitude": 0.011950096217282739,
+          "frequency": 440.1
+        }
+      },
+      {
+        "at": 600,
+        "phase_inversion": true,
+        "left": {
+          "amplitude": 0.011727570714807345,
+          "frequency": 440.1
+        },
+        "right": {
+          "amplitude": 0.011815880003263921,
+          "frequency": 440.1
+        },
+        "mono": {
+          "amplitude": 0.0035608068438584325,
+          "frequency": 440.1
+        }
+      },
+      {
+        "at": 600,
+        "phase_inversion": false,
+        "left": {
+          "amplitude": 0.011727570714807345,
+          "frequency": 440.1
+        },
+        "right": {
+          "amplitude": 0.011815880003263921,
+          "frequency": 440.1
+        },
+        "mono": {
+          "amplitude": 0.0035608068438584325,
+          "frequency": 440.1
+        }
+      }
+    ]
+  },
+  "short_controls": [
+    {
+      "kind": "firefox",
+      "version": "160.0.1",
+      "cases": [
+        {
+          "label": "stereo-128",
+          "channels": 2,
+          "bitrate": 128000,
+          "duration_ms": 12339.5,
+          "last_audio_timestamp_s": 12.319,
+          "sampled_windows": 3,
+          "last_checked_s": 11.319,
+          "mono_host_min": 0.011901868438657122,
+          "mono_guest_min": 0.011868877540221284,
+          "mono_fold_pass": true,
+          "source_present": true,
+          "stereo_separation_pass": true,
+          "native_packets_timestamps_decoder_config_and_trimming_preserved": true,
+          "decoded_audio_pcm_unchanged": true
+        },
+        {
+          "label": "stereo-256",
+          "channels": 2,
+          "bitrate": 256000,
+          "duration_ms": 12379.5,
+          "last_audio_timestamp_s": 12.359,
+          "sampled_windows": 3,
+          "last_checked_s": 11.359,
+          "mono_host_min": 0.011875570932185537,
+          "mono_guest_min": 0.011876150102218255,
+          "mono_fold_pass": true,
+          "source_present": true,
+          "stereo_separation_pass": true,
+          "native_packets_timestamps_decoder_config_and_trimming_preserved": true,
+          "decoded_audio_pcm_unchanged": true
+        },
+        {
+          "label": "mono-128",
+          "channels": 1,
+          "bitrate": 128000,
+          "duration_ms": 12399.5,
+          "last_audio_timestamp_s": 12.379,
+          "sampled_windows": 3,
+          "last_checked_s": 11.379,
+          "mono_host_min": 0.011875363785889083,
+          "mono_guest_min": 0.011870305296442164,
+          "mono_fold_pass": true,
+          "source_present": true,
+          "stereo_separation_pass": null,
+          "native_packets_timestamps_decoder_config_and_trimming_preserved": true,
+          "decoded_audio_pcm_unchanged": true,
+          "mono_upmixed_stereo": {
+            "330": {
+              "channels": [
+                {
+                  "amplitude": 0.004194807472727593,
+                  "frequency": 329.95
+                },
+                {
+                  "amplitude": 0.004194807472727593,
+                  "frequency": 329.95
+                }
+              ],
+              "mono": {
+                "amplitude": 0.004194807472727593,
+                "frequency": 329.95
+              }
+            },
+            "440": {
+              "channels": [
+                {
+                  "amplitude": 0.008396137868032554,
+                  "frequency": 440.1
+                },
+                {
+                  "amplitude": 0.008396137868032554,
+                  "frequency": 440.1
+                }
+              ],
+              "mono": {
+                "amplitude": 0.008396137868032554,
+                "frequency": 440.1
+              }
+            },
+            "660": {
+              "channels": [
+                {
+                  "amplitude": 0.008398175920199398,
+                  "frequency": 659.9
+                },
+                {
+                  "amplitude": 0.008398175920199398,
+                  "frequency": 659.9
+                }
+              ],
+              "mono": {
+                "amplitude": 0.008398175920199398,
+                "frequency": 659.9
+              }
+            },
+            "770": {
+              "channels": [
+                {
+                  "amplitude": 0.004198361118545881,
+                  "frequency": 770.05
+                },
+                {
+                  "amplitude": 0.004198361118545881,
+                  "frequency": 770.05
+                }
+              ],
+              "mono": {
+                "amplitude": 0.004198361118545881,
+                "frequency": 770.05
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "chrome",
+      "version": "Chrome/158.0.8127.36",
+      "cases": [
+        {
+          "label": "stereo-128",
+          "channels": 2,
+          "bitrate": 128000,
+          "duration_ms": 12364,
+          "last_audio_timestamp_s": 12.304,
+          "sampled_windows": 3,
+          "last_checked_s": 11.304,
+          "mono_host_min": 0.011870924983640172,
+          "mono_guest_min": 0.011872800722781126,
+          "mono_fold_pass": true,
+          "source_present": true,
+          "stereo_separation_pass": true,
+          "native_packets_timestamps_decoder_config_and_trimming_preserved": true,
+          "decoded_audio_pcm_unchanged": true
+        },
+        {
+          "label": "stereo-256",
+          "channels": 2,
+          "bitrate": 256000,
+          "duration_ms": 12363.000000000002,
+          "last_audio_timestamp_s": 12.303,
+          "sampled_windows": 3,
+          "last_checked_s": 11.303,
+          "mono_host_min": 0.01187329688709101,
+          "mono_guest_min": 0.01188363082401889,
+          "mono_fold_pass": true,
+          "source_present": true,
+          "stereo_separation_pass": true,
+          "native_packets_timestamps_decoder_config_and_trimming_preserved": true,
+          "decoded_audio_pcm_unchanged": true
+        },
+        {
+          "label": "mono-128",
+          "channels": 1,
+          "bitrate": 128000,
+          "duration_ms": 12363.000000000002,
+          "last_audio_timestamp_s": 12.303,
+          "sampled_windows": 3,
+          "last_checked_s": 11.303,
+          "mono_host_min": 0.011866038934930993,
+          "mono_guest_min": 0.011859704174018293,
+          "mono_fold_pass": true,
+          "source_present": true,
+          "stereo_separation_pass": null,
+          "native_packets_timestamps_decoder_config_and_trimming_preserved": true,
+          "decoded_audio_pcm_unchanged": true,
+          "mono_upmixed_stereo": {
+            "330": {
+              "channels": [
+                {
+                  "amplitude": 0.004218856847694444,
+                  "frequency": 329.95
+                },
+                {
+                  "amplitude": 0.004218856847694444,
+                  "frequency": 329.95
+                }
+              ],
+              "mono": {
+                "amplitude": 0.004218856847694444,
+                "frequency": 329.95
+              }
+            },
+            "440": {
+              "channels": [
+                {
+                  "amplitude": 0.008400564587130097,
+                  "frequency": 440.1
+                },
+                {
+                  "amplitude": 0.008400564587130097,
+                  "frequency": 440.1
+                }
+              ],
+              "mono": {
+                "amplitude": 0.008400564587130097,
+                "frequency": 440.1
+              }
+            },
+            "660": {
+              "channels": [
+                {
+                  "amplitude": 0.00840324464468836,
+                  "frequency": 659.9
+                },
+                {
+                  "amplitude": 0.00840324464468836,
+                  "frequency": 659.9
+                }
+              ],
+              "mono": {
+                "amplitude": 0.00840324464468836,
+                "frequency": 659.9
+              }
+            },
+            "770": {
+              "channels": [
+                {
+                  "amplitude": 0.004230036856209991,
+                  "frequency": 770.05
+                },
+                {
+                  "amplitude": 0.004230036856209991,
+                  "frequency": 770.05
+                }
+              ],
+              "mono": {
+                "amplitude": 0.004230036856209991,
+                "frequency": 770.05
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "eleven_minute_controls": [
+    {
+      "kind": "firefox",
+      "version": "160.0.1",
+      "cases": [
+        {
+          "label": "stereo-128",
+          "channels": 2,
+          "bitrate": 128000,
+          "duration_ms": 660039.5,
+          "last_audio_timestamp_s": 660.019,
+          "sampled_windows": 24,
+          "last_checked_s": 659.019,
+          "mono_host_min": 0.011837924586043495,
+          "mono_guest_min": 0.011854008733245745,
+          "mono_fold_pass": true,
+          "source_present": true,
+          "stereo_separation_pass": true,
+          "native_packets_timestamps_decoder_config_and_trimming_preserved": true,
+          "decoded_audio_pcm_unchanged": true
+        },
+        {
+          "label": "stereo-256",
+          "channels": 2,
+          "bitrate": 256000,
+          "duration_ms": 660219.4999999999,
+          "last_audio_timestamp_s": 660.199,
+          "sampled_windows": 24,
+          "last_checked_s": 659.199,
+          "mono_host_min": 0.011852074804559392,
+          "mono_guest_min": 0.011854131091651081,
+          "mono_fold_pass": true,
+          "source_present": true,
+          "stereo_separation_pass": true,
+          "native_packets_timestamps_decoder_config_and_trimming_preserved": true,
+          "decoded_audio_pcm_unchanged": true
+        },
+        {
+          "label": "mono-128",
+          "channels": 1,
+          "bitrate": 128000,
+          "duration_ms": 660219.4999999999,
+          "last_audio_timestamp_s": 660.199,
+          "sampled_windows": 24,
+          "last_checked_s": 659.199,
+          "mono_host_min": 0.011860377299074057,
+          "mono_guest_min": 0.011858177472823838,
+          "mono_fold_pass": true,
+          "source_present": true,
+          "stereo_separation_pass": null,
+          "native_packets_timestamps_decoder_config_and_trimming_preserved": true,
+          "decoded_audio_pcm_unchanged": true,
+          "mono_upmixed_stereo": {
+            "330": {
+              "channels": [
+                {
+                  "amplitude": 0.004221374076584498,
+                  "frequency": 329.95
+                },
+                {
+                  "amplitude": 0.004221374076584498,
+                  "frequency": 329.95
+                }
+              ],
+              "mono": {
+                "amplitude": 0.004221374076584498,
+                "frequency": 329.95
+              }
+            },
+            "440": {
+              "channels": [
+                {
+                  "amplitude": 0.008398955153173904,
+                  "frequency": 440.1
+                },
+                {
+                  "amplitude": 0.008398955153173904,
+                  "frequency": 440.1
+                }
+              ],
+              "mono": {
+                "amplitude": 0.008398955153173904,
+                "frequency": 440.1
+              }
+            },
+            "660": {
+              "channels": [
+                {
+                  "amplitude": 0.008418779422991308,
+                  "frequency": 659.9
+                },
+                {
+                  "amplitude": 0.008418779422991308,
+                  "frequency": 659.9
+                }
+              ],
+              "mono": {
+                "amplitude": 0.008418779422991308,
+                "frequency": 659.9
+              }
+            },
+            "770": {
+              "channels": [
+                {
+                  "amplitude": 0.004213228151798417,
+                  "frequency": 770.05
+                },
+                {
+                  "amplitude": 0.004213228151798417,
+                  "frequency": 770.05
+                }
+              ],
+              "mono": {
+                "amplitude": 0.004213228151798417,
+                "frequency": 770.05
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "mono_only_verified_backend": [
+    {
+      "kind": "firefox",
+      "version": "160.0.1",
+      "cases": [
+        {
+          "label": "mono-128",
+          "channels": 1,
+          "bitrate": 128000,
+          "duration_ms": 11799.5,
+          "last_audio_timestamp_s": 11.779,
+          "sampled_windows": 3,
+          "last_checked_s": 10.779,
+          "mono_host_min": 0.011873249869131419,
+          "mono_guest_min": 0.011855399858636604,
+          "mono_fold_pass": true,
+          "source_present": true,
+          "stereo_separation_pass": null,
+          "native_packets_timestamps_decoder_config_and_trimming_preserved": true,
+          "decoded_audio_pcm_unchanged": true,
+          "mono_upmixed_stereo": {
+            "330": {
+              "channels": [
+                {
+                  "amplitude": 0.004211387633742486,
+                  "frequency": 329.95
+                },
+                {
+                  "amplitude": 0.004211387633742486,
+                  "frequency": 329.95
+                }
+              ],
+              "mono": {
+                "amplitude": 0.004211387633742486,
+                "frequency": 329.95
+              }
+            },
+            "440": {
+              "channels": [
+                {
+                  "amplitude": 0.008397009204018464,
+                  "frequency": 440.1
+                },
+                {
+                  "amplitude": 0.008397009204018464,
+                  "frequency": 440.1
+                }
+              ],
+              "mono": {
+                "amplitude": 0.008397009204018464,
+                "frequency": 440.1
+              }
+            },
+            "660": {
+              "channels": [
+                {
+                  "amplitude": 0.00838384829958211,
+                  "frequency": 659.9
+                },
+                {
+                  "amplitude": 0.00838384829958211,
+                  "frequency": 659.9
+                }
+              ],
+              "mono": {
+                "amplitude": 0.00838384829958211,
+                "frequency": 659.9
+              }
+            },
+            "770": {
+              "channels": [
+                {
+                  "amplitude": 0.004197126725062638,
+                  "frequency": 770.05
+                },
+                {
+                  "amplitude": 0.004197126725062638,
+                  "frequency": 770.05
+                }
+              ],
+              "mono": {
+                "amplitude": 0.004197126725062638,
+                "frequency": 770.05
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "encoder_control_limit": "The controlled stereo-128 and stereo-256 cases also pass; they do not reproduce the archived source/mix failure and do not establish a higher-bitrate stereo fix.",
+  "long_backend_limit": "The long generated-PCM encoder comparison did not establish OS routing: its unused private PulseAudio launcher exited on a D-Bus collision. Pre-encoder PCM and decoded encoded files were independently checked. Later standalone and full-application cases use a verified private backend.",
+  "application": [
+    {
+      "name": "app-5",
+      "browser": "160.0.1",
+      "participants": 2,
+      "cameras": false,
+      "result": "pass",
+      "scope": "Firefox recorder with Chrome guests: actual WebRTC voice inputs plus host local-file audio, full recording/export/reopen/bookmarks, explicit mono mode. Guest source delivery, physical speech/devices and cameras unqualified.",
+      "duration_ms": 20299.5,
+      "audio_channels": 1,
+      "audio_sample_rate": 48000,
+      "voice_checks": [
+        {
+          "label": "five voices plus source",
+          "at_s": 2.141,
+          "pilots": {
+            "220": {
+              "amplitude": 0.014093820919637458,
+              "frequency": 220.05
+            },
+            "440": {
+              "amplitude": 0.011993864173877888,
+              "frequency": 440.85
+            },
+            "660": {
+              "amplitude": 0.011864237103253536,
+              "frequency": 661.4
+            },
+            "770": {
+              "amplitude": 0.00005437129881281586,
+              "frequency": 763.3
+            },
+            "880": {
+              "amplitude": 0.0000298561479948094,
+              "frequency": 875.45
+            },
+            "990": {
+              "amplitude": 0.000020695890247840254,
+              "frequency": 982.1
+            }
+          }
+        },
+        {
+          "label": "five voices while source paused",
+          "at_s": 10.44,
+          "pilots": {
+            "220": {
+              "amplitude": 0.00004120669731333355,
+              "frequency": 220.55
+            },
+            "440": {
+              "amplitude": 0.012000727822914097,
+              "frequency": 439.85
+            },
+            "660": {
+              "amplitude": 0.011936991297673206,
+              "frequency": 659.65
+            },
+            "770": {
+              "amplitude": 0.00006229971390390799,
+              "frequency": 763.05
+            },
+            "880": {
+              "amplitude": 0.00003336955566276422,
+              "frequency": 872.45
+            },
+            "990": {
+              "amplitude": 0.000023079826931548004,
+              "frequency": 980.35
+            }
+          }
+        },
+        {
+          "label": "backward seek and resumed source",
+          "at_s": 16.249000000000002,
+          "pilots": {
+            "220": {
+              "amplitude": 0.014065176429790941,
+              "frequency": 220.05
+            },
+            "440": {
+              "amplitude": 0.011981127452106305,
+              "frequency": 440.1
+            },
+            "660": {
+              "amplitude": 0.011876164524041452,
+              "frequency": 660.15
+            },
+            "770": {
+              "amplitude": 0.000022844383338000872,
+              "frequency": 764.8
+            },
+            "880": {
+              "amplitude": 0.000007498917780670318,
+              "frequency": 872.7
+            },
+            "990": {
+              "amplitude": 0.000006185454070623068,
+              "frequency": 999.35
+            }
+          }
+        }
+      ],
+      "bookmark_count": 6,
+      "max_event_frame_error_ms": 40,
+      "file": "/home/dillon/review_project/tmp/local-recording-spike/mono-compat-20261201/app-5/downloads/review-ef1afb37-d5f6-4f66-927c-cf55596a4275.webm",
+      "sidecar": "/home/dillon/review_project/tmp/local-recording-spike/mono-compat-20261201/app-5/downloads/review-ef1afb37-d5f6-4f66-927c-cf55596a4275.json",
+      "verified_private_audio_backend": true,
+      "capture_processes_stopped": true
+    },
+    {
+      "name": "app-6",
+      "browser": "160.0.1",
+      "participants": 5,
+      "cameras": false,
+      "result": "pass",
+      "scope": "Firefox recorder with Chrome guests: actual WebRTC voice inputs plus host local-file audio, full recording/export/reopen/bookmarks, explicit mono mode. Guest source delivery, physical speech/devices and cameras unqualified.",
+      "duration_ms": 20319.499999999996,
+      "audio_channels": 1,
+      "audio_sample_rate": 48000,
+      "voice_checks": [
+        {
+          "label": "5 voices plus source",
+          "at_s": 2.127,
+          "pilots": {
+            "220": {
+              "amplitude": 0.014083904695725888,
+              "frequency": 220.05
+            },
+            "440": {
+              "amplitude": 0.011987061324959912,
+              "frequency": 440.85
+            },
+            "660": {
+              "amplitude": 0.012090331283464427,
+              "frequency": 661.4
+            },
+            "770": {
+              "amplitude": 0.012085207667906364,
+              "frequency": 771.55
+            },
+            "880": {
+              "amplitude": 0.011984140864469698,
+              "frequency": 881.7
+            },
+            "990": {
+              "amplitude": 0.011913978057279725,
+              "frequency": 991.85
+            }
+          }
+        },
+        {
+          "label": "5 voices while source paused",
+          "at_s": 10.422,
+          "pilots": {
+            "220": {
+              "amplitude": 0.000013366179332950686,
+              "frequency": 222.05
+            },
+            "440": {
+              "amplitude": 0.011865212523503267,
+              "frequency": 439.85
+            },
+            "660": {
+              "amplitude": 0.012068807091720613,
+              "frequency": 659.65
+            },
+            "770": {
+              "amplitude": 0.012126571089566688,
+              "frequency": 769.55
+            },
+            "880": {
+              "amplitude": 0.01207416263453847,
+              "frequency": 879.45
+            },
+            "990": {
+              "amplitude": 0.012071323933507398,
+              "frequency": 989.35
+            }
+          }
+        },
+        {
+          "label": "backward seek and resumed source",
+          "at_s": 16.244999999999997,
+          "pilots": {
+            "220": {
+              "amplitude": 0.014089130977088277,
+              "frequency": 220.05
+            },
+            "440": {
+              "amplitude": 0.012045951091881675,
+              "frequency": 440.1
+            },
+            "660": {
+              "amplitude": 0.01213971366447529,
+              "frequency": 660.15
+            },
+            "770": {
+              "amplitude": 0.012017666180862743,
+              "frequency": 770.05
+            },
+            "880": {
+              "amplitude": 0.011993458810242306,
+              "frequency": 880.2
+            },
+            "990": {
+              "amplitude": 0.011903339527645294,
+              "frequency": 990.35
+            }
+          }
+        }
+      ],
+      "bookmark_count": 4,
+      "max_event_frame_error_ms": 27,
+      "file": "/home/dillon/review_project/tmp/local-recording-spike/mono-compat-20261201/app-6/downloads/review-035866b2-e91d-45ed-bebf-4e55ccbc4504.webm",
+      "sidecar": "/home/dillon/review_project/tmp/local-recording-spike/mono-compat-20261201/app-6/downloads/review-035866b2-e91d-45ed-bebf-4e55ccbc4504.json",
+      "verified_private_audio_backend": true,
+      "capture_processes_stopped": true
+    }
+  ],
+  "final_source_sha256": {
+    "recording-audio.mjs": "629247d94fcc29f81c27fe9777f48082361a97d570f78bf073dd0fdd5d48fa38",
+    "recorder.mjs": "fc6b216df9dae95208550c80916de480a8cfa0d344e953a05268f2d75d4a0dff",
+    "audio-mono-bench.mjs": "e419f46871a87b8e4056a8ad3fdda644d1b0798c5d87f4fbece4af85d72906c6",
+    "audio-phase-worklet.mjs": "15f1950fa59c0f86c15eaff6c616052fb97ac91d3e39b07c1b9efa23b41ba097",
+    "audio-mono-runner.mjs": "0308d969baa3129fff6e4b762409ef9003ff1f055dc1b5c2921d712ac5361cd6",
+    "audio-mono-validate.mjs": "f8f91c7bbb25aa6d1458cc371e5f4a6ae5fcfa68e02eff6e3756fc68336d65a3",
+    "audio-mono-app-harness.mjs": "8131406a9cee3ea5b53d57a0b2af3f280767edce036211b21894024751aa8648",
+    "audio-mono-app-runner.mjs": "fe2f5d0b45a0ff1e9995604a835632eba2174cb49f11834b8a12c01370cd8309"
+  },
+  "new_dependencies": [],
+  "additional_library_patches": [],
+  "verification": {
+    "javascript_tests": 108,
+    "elixir_tests": 523,
+    "mix_precommit": "pass"
+  },
+  "failed_attempts": [
+    {
+      "path": "app-1",
+      "reason": "All-Firefox RTP fixture did not become ready; no capture."
+    },
+    {
+      "path": "app-2",
+      "reason": "Unverified private audio process had exited; pitch/timeline mismatch and bookmark failure retained."
+    },
+    {
+      "path": "app-3",
+      "reason": "Unverified private audio process had exited; recording-start timeout retained."
+    },
+    {
+      "path": "app-4",
+      "reason": "Native-rate diagnostic with unavailable private audio backend; recording-start timeout retained, candidate removed."
+    },
+    {
+      "path": "solo-2",
+      "reason": "Driver ended with code 143 before exporting/finishing its report. Only its verified owned processes were cleaned up; not counted as a pass."
+    },
+    {
+      "path": "short-1/validation*.log",
+      "reason": "Validator setup fixes: container language tags, decimal duration syntax, per-track interleaving, and actual first/last audio bounds. Earlier failures retained; v6 is the completed file validation."
+    }
+  ],
+  "limits": [
+    "No real microphone/speech intelligibility, physical mono speaker/headphones, platform/hardware or long full-call qualification.",
+    "No exact rerun of the historical window/OS-loopback mix; the original stereo cancellation mechanism remains unconfirmed.",
+    "Mono prevents output-channel cancellation; it cannot recover audio already cancelled upstream or preserve stereo source information.",
+    "The five-person application case excludes webcams and does not qualify guest source-file delivery.",
+    "Original failed files remain unchanged; this is a new-recording option, not a lossless repair of archived stereo files."
+  ],
+  "evidence": {
+    "root": "/home/dillon/review_project/tmp/local-recording-spike/mono-compat-20261201",
+    "original": "/home/dillon/review_project/tmp/local-recording-spike/mono-compat-20261201/original-decoder-phase.json",
+    "short": "tmp/local-recording-spike/mono-compat-20261201/short-1/report.json",
+    "long": "tmp/local-recording-spike/mono-compat-20261201/long-1/report.json",
+    "solo": "tmp/local-recording-spike/mono-compat-20261201/solo-3/report.json"
+  }
+}

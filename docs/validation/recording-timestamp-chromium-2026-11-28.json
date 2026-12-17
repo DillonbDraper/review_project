@@ -1,0 +1,922 @@
+{
+  "date": "2026-11-29T04:12:23.351Z",
+  "browser": "Chrome/158.0.8127.36",
+  "scope": "Two isolated Chromium contexts, synthetic camera/audio, real app room/chat/drawing and loopback WebRTC; post-session FFmpeg composition",
+  "hardware": {
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12700KF",
+    "available_parallelism": 20,
+    "system_memory_bytes": 50312769536,
+    "node": "v24.15.0"
+  },
+  "result": "pass",
+  "checks": [
+    "generated an original test video with source-frame time codes and audio; no YouTube access",
+    "real two-participant room, direct local-file sharing, and bidirectional WebRTC media",
+    "captured chat, a long source pause, a backward seek, and an edited drawing revisit with distinct anchors",
+    "recomposed the original file, accepted vector history, both participant videos and mixed audio into MP4",
+    "measured source and both participant tones in mixed audio, with source silence during the pause",
+    "clicked every message/start/revisit bookmark and measured decoded source and participant-frame timestamps"
+  ],
+  "bookmark_checks": [
+    {
+      "id": "message-3a72ddff-d403-4d74-9f7d-83cdda5f0b69",
+      "event_ms": 1361.344482421875,
+      "target_ms": 1366.7666666666667,
+      "current_ms": 1366.7659999999998,
+      "presented_ms": 1366.6670000000001,
+      "host_camera_ms": 1350,
+      "guest_camera_ms": 1320,
+      "source_seconds": 0.13333333333333333,
+      "red_pixels": 13348,
+      "host_error_ms": -16.667000000000144,
+      "guest_error_ms": -46.667000000000144,
+      "source_error_ms": 28.499870117187367
+    },
+    {
+      "id": "message-9daa3124-7c07-4132-ab81-fe21bab4f970",
+      "event_ms": 7127.5380859375,
+      "target_ms": 7133.433333333333,
+      "current_ms": 7133.433,
+      "presented_ms": 7133.3330000000005,
+      "host_camera_ms": 7110,
+      "guest_camera_ms": 7150,
+      "source_seconds": 2.4,
+      "red_pixels": 13306,
+      "host_error_ms": -23.33300000000054,
+      "guest_error_ms": 16.66699999999946,
+      "source_error_ms": 5.9749999999998415
+    },
+    {
+      "id": "message-1396aa5b-2b84-4278-b6c9-25572f638d53",
+      "event_ms": 10316.350219726562,
+      "target_ms": 10333.433333333334,
+      "current_ms": 10333.432999999999,
+      "presented_ms": 10333.333,
+      "host_camera_ms": 10290,
+      "guest_camera_ms": 10350,
+      "source_seconds": 2.4,
+      "red_pixels": 13313,
+      "host_error_ms": -43.33300000000054,
+      "guest_error_ms": 16.66699999999946,
+      "source_error_ms": 5.9749999999998415
+    },
+    {
+      "id": "drawing-start-1396aa5b-2b84-4278-b6c9-25572f638d53",
+      "event_ms": 3758.5335693359375,
+      "target_ms": 3766.7666666666664,
+      "current_ms": 3766.766,
+      "presented_ms": 3766.667,
+      "host_camera_ms": 3710,
+      "guest_camera_ms": 3750,
+      "source_seconds": 2.4,
+      "red_pixels": 13144,
+      "host_error_ms": -56.666999999999916,
+      "guest_error_ms": -16.666999999999916,
+      "source_error_ms": 5.9749999999998415
+    },
+    {
+      "id": "drawing-visit-1396aa5b-2b84-4278-b6c9-25572f638d53-0",
+      "event_ms": 16698.6201171875,
+      "target_ms": 16700.1,
+      "current_ms": 16700.099000000002,
+      "presented_ms": 16700,
+      "host_camera_ms": 16680,
+      "guest_camera_ms": 16680,
+      "source_seconds": 2.4,
+      "red_pixels": 13308,
+      "host_error_ms": -20,
+      "guest_error_ms": -20,
+      "source_error_ms": 5.9749999999998415
+    },
+    {
+      "id": "message-332782e0-8252-4e59-9999-a7bec9be1c03",
+      "event_ms": 10546.191284179688,
+      "target_ms": 10566.766666666666,
+      "current_ms": 10566.766,
+      "presented_ms": 10566.667000000001,
+      "host_camera_ms": 10550,
+      "guest_camera_ms": 10580,
+      "source_seconds": 2.4,
+      "red_pixels": 13313,
+      "host_error_ms": -16.66700000000128,
+      "guest_error_ms": 13.33299999999872,
+      "source_error_ms": 5.9749999999998415
+    },
+    {
+      "id": "message-c09b757a-b33e-45a2-b265-de2587b7a929",
+      "event_ms": 15009.856201171875,
+      "target_ms": 15033.433333333334,
+      "current_ms": 15033.433,
+      "presented_ms": 15033.333,
+      "host_camera_ms": 15010,
+      "guest_camera_ms": 15050,
+      "source_seconds": 1.2333333333333334,
+      "red_pixels": 12412,
+      "host_error_ms": -23.33300000000054,
+      "guest_error_ms": 16.66699999999946,
+      "source_error_ms": 10.83382942708333
+    },
+    {
+      "id": "message-f7fc59b2-129f-43ae-88fc-4f27f36ee176",
+      "event_ms": 18385.337524414062,
+      "target_ms": 18400.1,
+      "current_ms": 18400.1,
+      "presented_ms": 18400,
+      "host_camera_ms": 18350,
+      "guest_camera_ms": 18410,
+      "source_seconds": 2.4,
+      "red_pixels": 14270,
+      "host_error_ms": -50,
+      "guest_error_ms": 10,
+      "source_error_ms": 5.9749999999998415
+    }
+  ],
+  "recording_id": "eb2f535b-d8fd-438b-8ae0-145644219eb4",
+  "calibrations": [
+    {
+      "best_rtt_ms": 0.5,
+      "samples": [
+        {
+          "rtt_ms": 0.5,
+          "offset": -576460743675.3151
+        },
+        {
+          "rtt_ms": 0.5,
+          "offset": -576460743675.2714
+        },
+        {
+          "rtt_ms": 0.5,
+          "offset": -576460743675.2738
+        },
+        {
+          "rtt_ms": 0.5,
+          "offset": -576460743675.2827
+        },
+        {
+          "rtt_ms": 0.5,
+          "offset": -576460743675.2948
+        },
+        {
+          "rtt_ms": 0.6000000014901161,
+          "offset": -576460743675.2968
+        },
+        {
+          "rtt_ms": 0.8000000044703484,
+          "offset": -576460743675.2827
+        },
+        {
+          "rtt_ms": 1.8999999985098839,
+          "offset": -576460743674.8763
+        }
+      ]
+    },
+    {
+      "best_rtt_ms": 0.6000000014901161,
+      "samples": [
+        {
+          "rtt_ms": 0.6000000014901161,
+          "offset": -576460743231.2031
+        },
+        {
+          "rtt_ms": 0.6000000014901161,
+          "offset": -576460743231.2632
+        },
+        {
+          "rtt_ms": 0.8000000044703484,
+          "offset": -576460743231.2078
+        },
+        {
+          "rtt_ms": 0.8000000044703484,
+          "offset": -576460743231.2788
+        },
+        {
+          "rtt_ms": 0.8999999985098839,
+          "offset": -576460743231.2543
+        },
+        {
+          "rtt_ms": 0.8999999985098839,
+          "offset": -576460743231.2797
+        },
+        {
+          "rtt_ms": 1.0999999940395355,
+          "offset": -576460743231.342
+        },
+        {
+          "rtt_ms": 1.7000000029802322,
+          "offset": -576460743230.8912
+        }
+      ]
+    }
+  ],
+  "media_started": [
+    {
+      "name": "host",
+      "start_ms": 1093.5184326171875,
+      "started_event_ms": 1152.91845703125
+    },
+    {
+      "name": "guest",
+      "start_ms": 1153.0184326171875,
+      "started_event_ms": 1216.118408203125
+    }
+  ],
+  "capture_resources": {
+    "wall_ms": 21700.695203,
+    "browser_cpu_seconds": 21.919999999999995,
+    "cpu_core_equivalents": 1.0101058880809348,
+    "before_summed_rss_kib": 2099272,
+    "after_summed_rss_kib": 2241684,
+    "caveat": "Whole isolated Chrome process tree including both app contexts and recording; summed RSS double-counts shared pages; two snapshots are not peak memory."
+  },
+  "media": [
+    {
+      "name": "host",
+      "start_ms": 1093.5184326171875,
+      "started_event_ms": 1152.91845703125,
+      "stop_ms": 22737.318481445312,
+      "timecodes": [
+        {
+          "timecode": 0,
+          "delivered_ms": 1634.2183837890625,
+          "bytes": 17750
+        },
+        {
+          "timecode": 534.1999999955297,
+          "delivered_ms": 2168.41845703125,
+          "bytes": 17528
+        },
+        {
+          "timecode": 1078.0999999940395,
+          "delivered_ms": 2712.2183837890625,
+          "bytes": 16306
+        },
+        {
+          "timecode": 1621.8999999985099,
+          "delivered_ms": 3256.118408203125,
+          "bytes": 15383
+        },
+        {
+          "timecode": 2177.2999999970198,
+          "delivered_ms": 3831.0184326171875,
+          "bytes": 14782
+        },
+        {
+          "timecode": 2698.5,
+          "delivered_ms": 4332.7183837890625,
+          "bytes": 15166
+        },
+        {
+          "timecode": 3231.89999999851,
+          "delivered_ms": 4866.118408203125,
+          "bytes": 23200
+        },
+        {
+          "timecode": 3775.6999999955297,
+          "delivered_ms": 5409.8184814453125,
+          "bytes": 15813
+        },
+        {
+          "timecode": 4319.5,
+          "delivered_ms": 5953.618408203125,
+          "bytes": 13485
+        },
+        {
+          "timecode": 4855.29999999702,
+          "delivered_ms": 6489.41845703125,
+          "bytes": 14009
+        },
+        {
+          "timecode": 5396.89999999851,
+          "delivered_ms": 7031.118408203125,
+          "bytes": 13240
+        },
+        {
+          "timecode": 5941,
+          "delivered_ms": 7575.118408203125,
+          "bytes": 13338
+        },
+        {
+          "timecode": 6474.39999999851,
+          "delivered_ms": 8108.618408203125,
+          "bytes": 21053
+        },
+        {
+          "timecode": 7018.5999999940395,
+          "delivered_ms": 8652.818481445312,
+          "bytes": 15096
+        },
+        {
+          "timecode": 7555.39999999851,
+          "delivered_ms": 9189.518432617188,
+          "bytes": 13524
+        },
+        {
+          "timecode": 8095.5999999940395,
+          "delivered_ms": 9729.818481445312,
+          "bytes": 13900
+        },
+        {
+          "timecode": 8640.39999999851,
+          "delivered_ms": 10274.518432617188,
+          "bytes": 16251
+        },
+        {
+          "timecode": 9173,
+          "delivered_ms": 10807.218383789062,
+          "bytes": 15809
+        },
+        {
+          "timecode": 9717.29999999702,
+          "delivered_ms": 11351.518432617188,
+          "bytes": 16584
+        },
+        {
+          "timecode": 10261.19999999553,
+          "delivered_ms": 11895.318481445312,
+          "bytes": 19743
+        },
+        {
+          "timecode": 10794.5,
+          "delivered_ms": 12428.618408203125,
+          "bytes": 16279
+        },
+        {
+          "timecode": 11338.5,
+          "delivered_ms": 12972.718383789062,
+          "bytes": 13766
+        },
+        {
+          "timecode": 11871.69999999553,
+          "delivered_ms": 13505.818481445312,
+          "bytes": 13859
+        },
+        {
+          "timecode": 12415.79999999702,
+          "delivered_ms": 14049.91845703125,
+          "bytes": 13221
+        },
+        {
+          "timecode": 12960,
+          "delivered_ms": 14594.118408203125,
+          "bytes": 13588
+        },
+        {
+          "timecode": 13493.29999999702,
+          "delivered_ms": 15127.41845703125,
+          "bytes": 23324
+        },
+        {
+          "timecode": 14037.09999999404,
+          "delivered_ms": 15671.218383789062,
+          "bytes": 15617
+        },
+        {
+          "timecode": 14581.09999999404,
+          "delivered_ms": 16215.218383789062,
+          "bytes": 15418
+        },
+        {
+          "timecode": 15125,
+          "delivered_ms": 16779.41845703125,
+          "bytes": 13471
+        },
+        {
+          "timecode": 15658.39999999851,
+          "delivered_ms": 17292.618408203125,
+          "bytes": 15704
+        },
+        {
+          "timecode": 16203.59999999404,
+          "delivered_ms": 17837.818481445312,
+          "bytes": 15945
+        },
+        {
+          "timecode": 16752,
+          "delivered_ms": 18387.318481445312,
+          "bytes": 22046
+        },
+        {
+          "timecode": 17279.69999999553,
+          "delivered_ms": 18913.91845703125,
+          "bytes": 15568
+        },
+        {
+          "timecode": 17813.29999999702,
+          "delivered_ms": 19447.518432617188,
+          "bytes": 13956
+        },
+        {
+          "timecode": 18359.19999999553,
+          "delivered_ms": 19993.318481445312,
+          "bytes": 13032
+        },
+        {
+          "timecode": 18901.5,
+          "delivered_ms": 20535.618408203125,
+          "bytes": 14024
+        },
+        {
+          "timecode": 19435,
+          "delivered_ms": 21069.118408203125,
+          "bytes": 13648
+        },
+        {
+          "timecode": 19978.39999999851,
+          "delivered_ms": 21612.618408203125,
+          "bytes": 22172
+        },
+        {
+          "timecode": 20512,
+          "delivered_ms": 22146.218383789062,
+          "bytes": 16488
+        },
+        {
+          "timecode": 21055.79999999702,
+          "delivered_ms": 22689.91845703125,
+          "bytes": 13142
+        },
+        {
+          "timecode": 21100.69999999553,
+          "delivered_ms": 22735.018432617188,
+          "bytes": 3062
+        }
+      ],
+      "bytes": 639290
+    },
+    {
+      "name": "guest",
+      "start_ms": 1153.0184326171875,
+      "started_event_ms": 1216.118408203125,
+      "stop_ms": 22739.218383789062,
+      "timecodes": [
+        {
+          "timecode": 0,
+          "delivered_ms": 1698.118408203125,
+          "bytes": 20253
+        },
+        {
+          "timecode": 534.1999999955297,
+          "delivered_ms": 2232.3184814453125,
+          "bytes": 17540
+        },
+        {
+          "timecode": 1078.1000000014901,
+          "delivered_ms": 2776.118408203125,
+          "bytes": 16643
+        },
+        {
+          "timecode": 1621.6999999955297,
+          "delivered_ms": 3319.7183837890625,
+          "bytes": 17094
+        },
+        {
+          "timecode": 2159.6999999955297,
+          "delivered_ms": 3859.2183837890625,
+          "bytes": 14220
+        },
+        {
+          "timecode": 2700.6999999955297,
+          "delivered_ms": 4398.8184814453125,
+          "bytes": 15911
+        },
+        {
+          "timecode": 3242.2999999970198,
+          "delivered_ms": 4940.41845703125,
+          "bytes": 21477
+        },
+        {
+          "timecode": 3775.7999999970198,
+          "delivered_ms": 5473.8184814453125,
+          "bytes": 15602
+        },
+        {
+          "timecode": 4319.69999999553,
+          "delivered_ms": 6017.7183837890625,
+          "bytes": 14940
+        },
+        {
+          "timecode": 4853.10000000149,
+          "delivered_ms": 6551.2183837890625,
+          "bytes": 13955
+        },
+        {
+          "timecode": 5396.89999999851,
+          "delivered_ms": 7094.91845703125,
+          "bytes": 14595
+        },
+        {
+          "timecode": 5940.89999999851,
+          "delivered_ms": 7639.0184326171875,
+          "bytes": 14229
+        },
+        {
+          "timecode": 6474.39999999851,
+          "delivered_ms": 8172.41845703125,
+          "bytes": 22608
+        },
+        {
+          "timecode": 7018.29999999702,
+          "delivered_ms": 8716.318481445312,
+          "bytes": 14845
+        },
+        {
+          "timecode": 7562.29999999702,
+          "delivered_ms": 9260.41845703125,
+          "bytes": 14375
+        },
+        {
+          "timecode": 8095.60000000149,
+          "delivered_ms": 9793.718383789062,
+          "bytes": 14292
+        },
+        {
+          "timecode": 8643.10000000149,
+          "delivered_ms": 10341.118408203125,
+          "bytes": 16715
+        },
+        {
+          "timecode": 9173.5,
+          "delivered_ms": 10871.518432617188,
+          "bytes": 15810
+        },
+        {
+          "timecode": 9717.10000000149,
+          "delivered_ms": 11415.118408203125,
+          "bytes": 21407
+        },
+        {
+          "timecode": 10265,
+          "delivered_ms": 11974.91845703125,
+          "bytes": 15721
+        },
+        {
+          "timecode": 10794.5,
+          "delivered_ms": 12492.518432617188,
+          "bytes": 14642
+        },
+        {
+          "timecode": 11338.60000000149,
+          "delivered_ms": 13036.618408203125,
+          "bytes": 14167
+        },
+        {
+          "timecode": 11889.19999999553,
+          "delivered_ms": 13588.118408203125,
+          "bytes": 15125
+        },
+        {
+          "timecode": 12415.69999999553,
+          "delivered_ms": 14113.818481445312,
+          "bytes": 13969
+        },
+        {
+          "timecode": 12959.79999999702,
+          "delivered_ms": 14657.818481445312,
+          "bytes": 13858
+        },
+        {
+          "timecode": 13493.19999999553,
+          "delivered_ms": 15191.318481445312,
+          "bytes": 23355
+        },
+        {
+          "timecode": 14037.69999999553,
+          "delivered_ms": 15735.718383789062,
+          "bytes": 14076
+        },
+        {
+          "timecode": 14581.19999999553,
+          "delivered_ms": 16279.218383789062,
+          "bytes": 14713
+        },
+        {
+          "timecode": 15081.39999999851,
+          "delivered_ms": 16797.818481445312,
+          "bytes": 12947
+        },
+        {
+          "timecode": 15594.39999999851,
+          "delivered_ms": 17292.518432617188,
+          "bytes": 15475
+        },
+        {
+          "timecode": 16139.79999999702,
+          "delivered_ms": 17837.818481445312,
+          "bytes": 14068
+        },
+        {
+          "timecode": 16688.39999999851,
+          "delivered_ms": 18387.41845703125,
+          "bytes": 23764
+        },
+        {
+          "timecode": 17215.89999999851,
+          "delivered_ms": 18913.91845703125,
+          "bytes": 14817
+        },
+        {
+          "timecode": 17759.89999999851,
+          "delivered_ms": 19458.018432617188,
+          "bytes": 15585
+        },
+        {
+          "timecode": 18295.29999999702,
+          "delivered_ms": 19993.318481445312,
+          "bytes": 15229
+        },
+        {
+          "timecode": 18837.5,
+          "delivered_ms": 20535.618408203125,
+          "bytes": 15685
+        },
+        {
+          "timecode": 19381.39999999851,
+          "delivered_ms": 21079.41845703125,
+          "bytes": 14053
+        },
+        {
+          "timecode": 19914.5,
+          "delivered_ms": 21612.618408203125,
+          "bytes": 23411
+        },
+        {
+          "timecode": 20458.69999999553,
+          "delivered_ms": 22156.718383789062,
+          "bytes": 15926
+        },
+        {
+          "timecode": 21002.29999999702,
+          "delivered_ms": 22700.41845703125,
+          "bytes": 13889
+        },
+        {
+          "timecode": 21039.29999999702,
+          "delivered_ms": 22737.318481445312,
+          "bytes": 2466
+        }
+      ],
+      "bytes": 653452
+    }
+  ],
+  "event_counts": {
+    "room_state": 9,
+    "room_drawing": 28,
+    "room_chat_message": 6
+  },
+  "composition": {
+    "segments": [
+      {
+        "start_frame": 0,
+        "frames": 3,
+        "duration": 0.1,
+        "source_seconds": 0,
+        "playing": false
+      },
+      {
+        "start_frame": 3,
+        "frames": 35,
+        "duration": 1.1666666666666667,
+        "source_seconds": 0,
+        "playing": false
+      },
+      {
+        "start_frame": 38,
+        "frames": 75,
+        "duration": 2.5,
+        "source_seconds": 0.0048331298828125,
+        "playing": true
+      },
+      {
+        "start_frame": 113,
+        "frames": 246,
+        "duration": 8.2,
+        "source_seconds": 2.394025,
+        "playing": false
+      },
+      {
+        "start_frame": 359,
+        "frames": 85,
+        "duration": 2.8333333333333335,
+        "source_seconds": 2.4018581298828128,
+        "playing": true
+      },
+      {
+        "start_frame": 444,
+        "frames": 57,
+        "duration": 1.9,
+        "source_seconds": 0.98916650390625,
+        "playing": true
+      },
+      {
+        "start_frame": 501,
+        "frames": 7,
+        "duration": 0.23333333333333334,
+        "source_seconds": 2.394025,
+        "playing": false
+      },
+      {
+        "start_frame": 508,
+        "frames": 110,
+        "duration": 3.6666666666666665,
+        "source_seconds": 2.394025,
+        "playing": false
+      },
+      {
+        "start_frame": 618,
+        "frames": 66,
+        "duration": 2.2,
+        "source_seconds": 2.40119150390625,
+        "playing": true
+      }
+    ],
+    "track_timings": [
+      {
+        "name": "host",
+        "start_request_ms": 1093.5184326171875,
+        "video_container_start_ms": 0,
+        "audio_container_start_ms": 39
+      },
+      {
+        "name": "guest",
+        "start_request_ms": 1153.0184326171875,
+        "video_container_start_ms": 0,
+        "audio_container_start_ms": 32
+      }
+    ],
+    "duration_seconds": 22.8,
+    "render_wall_ms": 739.562672,
+    "render_cpu_seconds": 3.2279999999999998,
+    "render_peak_rss_kib": 540328,
+    "output_bytes": 2037737,
+    "probe": {
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+          "profile": "High",
+          "codec_type": "video",
+          "codec_tag_string": "avc1",
+          "codec_tag": "0x31637661",
+          "mime_codec_string": "avc1.64001f",
+          "width": 960,
+          "height": 360,
+          "coded_width": 960,
+          "coded_height": 360,
+          "has_b_frames": 2,
+          "sample_aspect_ratio": "1:1",
+          "display_aspect_ratio": "8:3",
+          "pix_fmt": "yuv420p",
+          "level": 31,
+          "chroma_location": "left",
+          "field_order": "progressive",
+          "is_avc": "true",
+          "nal_length_size": "4",
+          "id": "0x1",
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "30/1",
+          "time_base": "1/15360",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 350208,
+          "duration": "22.800000",
+          "bit_rate": "583843",
+          "bits_per_raw_sample": "8",
+          "nb_frames": "684",
+          "extradata_size": 46,
+          "disposition": {
+            "default": 1,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "language": "und",
+            "handler_name": "VideoHandler",
+            "encoder": "Lavc62.28.100 libx264"
+          }
+        },
+        {
+          "index": 1,
+          "codec_name": "aac",
+          "codec_long_name": "AAC (Advanced Audio Coding)",
+          "profile": "LC",
+          "codec_type": "audio",
+          "codec_tag_string": "mp4a",
+          "codec_tag": "0x6134706d",
+          "mime_codec_string": "mp4a.40.2",
+          "sample_fmt": "fltp",
+          "sample_rate": "48000",
+          "channels": 2,
+          "channel_layout": "stereo",
+          "bits_per_sample": 0,
+          "initial_padding": 0,
+          "id": "0x2",
+          "r_frame_rate": "0/0",
+          "avg_frame_rate": "0/0",
+          "time_base": "1/48000",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 1094400,
+          "duration": "22.800000",
+          "bit_rate": "121917",
+          "nb_frames": "1070",
+          "extradata_size": 5,
+          "disposition": {
+            "default": 1,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "language": "und",
+            "handler_name": "SoundHandler"
+          }
+        }
+      ],
+      "format": {
+        "filename": "/home/dillon/review_project/tmp/recording-spike/run-20261128/session.mp4",
+        "nb_streams": 2,
+        "nb_programs": 0,
+        "nb_stream_groups": 0,
+        "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+        "format_long_name": "QuickTime / MOV",
+        "start_time": "0.000000",
+        "duration": "22.800000",
+        "size": "2037737",
+        "bit_rate": "714995",
+        "probe_score": 100,
+        "tags": {
+          "major_brand": "isom",
+          "minor_version": "512",
+          "compatible_brands": "isomiso2avc1mp41",
+          "encoder": "Lavf62.12.100"
+        }
+      }
+    }
+  },
+  "audio_checks": [
+    {
+      "label": "playing",
+      "source_220hz": 0.04157250545348539,
+      "host_440hz": 0.02837098962496637,
+      "guest_660hz": 0.020154348897764095
+    },
+    {
+      "label": "paused",
+      "source_220hz": 0.0000018969353772397943,
+      "host_440hz": 0.02845628396963664,
+      "guest_660hz": 0.02005333944344123
+    }
+  ],
+  "summary": {
+    "bookmark_links": 8,
+    "max_presented_vs_event_ms": 23.47679882812554,
+    "max_presented_vs_requested_ms": 0.10033333333376504,
+    "max_host_error_ms": 56.666999999999916,
+    "max_guest_error_ms": 46.667000000000144,
+    "max_source_error_ms": 28.499870117187367,
+    "drawing_started_ms": 3758.5335693359375,
+    "bot_posted_ms": 10316.350219726562,
+    "drawing_revisited_ms": 16698.6201171875,
+    "bot_posting_delay_ms": 6557.816650390625,
+    "participant_webm_bytes": 1292742,
+    "source_bytes": 4844209,
+    "output_mb_per_minute": 5.362465789473684,
+    "output_gb_per_hour": 0.32174794736842105
+  },
+  "verification": {
+    "mix_precommit": "521 passed",
+    "node_timeline_tests": "4 passed"
+  }
+}

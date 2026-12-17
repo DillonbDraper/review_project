@@ -163,6 +163,13 @@ export async function createReplayPlayer(host, source, videoId, {signal,onChange
   const set=value=>{position=Math.max(0,Math.min(duration,value));anchor=env.performance.now();paint();};
   raf=env.requestAnimationFrame(tick);
   return {
+    // Native snapshot handle: explicitly paint even when rAF is suspended in a
+    // hidden document. Consumers must copy the SVG before yielding; it is live.
+    captureFrame(){
+      if(destroyed)return null;
+      paint();
+      return {svg:scene.querySelector('svg'),frame_index:paintedFrame,position:paintedPosition,video_id:videoId};
+    },
     getVideoUrl:()=>`https://replay.invalid/?v=${encodeURIComponent(videoId)}`,
     getCurrentTime:current,getDuration:()=>duration,getPlayerState:()=>current()>=duration?0:playing?1:2,
     getPlaybackRate:()=>rate,setPlaybackRate(value){set(current());rate=value;},

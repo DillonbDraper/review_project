@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recording timeline · research preview</title>
+<link rel="stylesheet" href="/viewer.css">
+<script type="module" src="/viewer.mjs"></script>
+<main>
+  <p class="eyebrow">LOCAL RESEARCH · SYNTHETIC MEDIA</p>
+  <h1>A conversation, with its context.</h1>
+  <p class="intro">Jump from a message to the recording. Drawing entries also link to the beginning of the explanation and later visits.</p>
+  <div class="workspace">
+    <section><video id="recording" controls preload="auto" src="/artifacts/session.mp4"></video><p id="seek-status" role="status">Choose a moment from the conversation.</p><p class="note">Original test video on the left. Local and WebRTC-received participant recordings on the right. The small bars encode independent timing measurements.</p></section>
+    <aside><h2>Conversation</h2><ol id="bookmarks"></ol></aside>
+  </div>
+  <p id="results" class="note"></p>
+</main>
+</html>

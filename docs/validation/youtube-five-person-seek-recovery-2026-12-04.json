@@ -1,0 +1,909 @@
+{
+  "date": "2026-12-04",
+  "trace_archive": "youtube-five-person-seek-traces-2026-12-04.tar.gz",
+  "host": "Single Linux machine, private Xvfb, disposable browser profiles and room database",
+  "firefox": "160.0.1",
+  "chrome": "Chrome/158.0.8127.36",
+  "video": "eRsGyueVLvQ",
+  "gates": {
+    "settled_p95_absolute_drift_s": 0.5,
+    "settled_p95_participant_spread_s": 0.5,
+    "ready_player_recovery_ms": 5000
+  },
+  "measurement": "One Firefox and four Chrome participants per room. Shared controls drive play, playing seek from about 17 s to 80 s, backward seek, pause, paused seek to 125 s and resume. Settling requires all five ready in the requested state, within drift and spread limits continuously for one second. Recovery is timed to the beginning of that window. Playing phases then observe 15 s and paused phases 2.5 s. Seat 1 is the host. Rebuilding is inferred from samples that lose readiness, which can miss a fast rebuild.",
+  "plain_control": {
+    "trace": "tmp/yt80/plain-five/firefox-voices/youtube-playback-probe.json",
+    "method": "Five independent official YouTube embeds, one simultaneous seek each, no room or recovery code.",
+    "seats": [
+      {
+        "browser": "firefox",
+        "passed": true,
+        "seek_s": 80,
+        "final_media_s": 95.21645789700317,
+        "sdk_errors": []
+      },
+      {
+        "browser": "chrome",
+        "passed": true,
+        "seek_s": 80,
+        "final_media_s": 95.06882582643128,
+        "sdk_errors": []
+      },
+      {
+        "browser": "chrome",
+        "passed": false,
+        "seek_s": 80,
+        "final_media_s": 80,
+        "sdk_errors": [
+          5
+        ]
+      },
+      {
+        "browser": "chrome",
+        "passed": true,
+        "seek_s": 80,
+        "final_media_s": 95.09645593133546,
+        "sdk_errors": []
+      },
+      {
+        "browser": "chrome",
+        "passed": false,
+        "seek_s": 80,
+        "final_media_s": 80,
+        "sdk_errors": [
+          5
+        ]
+      }
+    ]
+  },
+  "original": {
+    "trace": "tmp/yt80/baseline/firefox-voices/youtube-playback-probe.json",
+    "browser_roles": [
+      {
+        "firefox_role": "host",
+        "pass": false,
+        "phases": [
+          {
+            "action": "play",
+            "pass": true,
+            "recovery_ms": 1942,
+            "p95_abs_drift_s": 0.13659488174457102,
+            "p95_spread_s": 0.10055179591369612,
+            "seeks_after_settling": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "errors_in_final_sample": 0,
+            "seats_sampled_rebuilding": []
+          },
+          {
+            "action": "forward seek to 80 s",
+            "pass": false,
+            "recovery_ms": null,
+            "p95_abs_drift_s": null,
+            "p95_spread_s": null,
+            "seeks_after_settling": null,
+            "errors_in_final_sample": 2,
+            "seats_sampled_rebuilding": []
+          },
+          {
+            "action": "backward seek to 35 s",
+            "pass": false,
+            "recovery_ms": null,
+            "p95_abs_drift_s": null,
+            "p95_spread_s": null,
+            "seeks_after_settling": null,
+            "errors_in_final_sample": 2,
+            "seats_sampled_rebuilding": []
+          },
+          {
+            "action": "pause",
+            "pass": false,
+            "recovery_ms": null,
+            "p95_abs_drift_s": null,
+            "p95_spread_s": null,
+            "seeks_after_settling": null,
+            "errors_in_final_sample": 2,
+            "seats_sampled_rebuilding": []
+          },
+          {
+            "action": "paused seek to 125 s",
+            "pass": false,
+            "recovery_ms": null,
+            "p95_abs_drift_s": null,
+            "p95_spread_s": null,
+            "seeks_after_settling": null,
+            "errors_in_final_sample": 2,
+            "seats_sampled_rebuilding": []
+          },
+          {
+            "action": "resume past two minutes",
+            "pass": false,
+            "recovery_ms": null,
+            "p95_abs_drift_s": null,
+            "p95_spread_s": null,
+            "seeks_after_settling": null,
+            "errors_in_final_sample": 2,
+            "seats_sampled_rebuilding": []
+          }
+        ]
+      }
+    ]
+  },
+  "experimental_traces": {
+    "integer": "tmp/yt80/integer/firefox-voices/youtube-playback-probe.json",
+    "reload": "tmp/yt80/reload/firefox-voices/youtube-playback-probe.json",
+    "direct": "tmp/yt80/direct/firefox-voices/youtube-playback-probe.json",
+    "fresh": "tmp/yt80/fresh/firefox-voices/youtube-playback-probe.json"
+  },
+  "plain_additional_controls": [
+    {
+      "trace": "tmp/yt80/plain-start80/firefox-voices/youtube-playback-probe.json",
+      "method": "Start five fresh embeds at 80 s and play together.",
+      "seats": [
+        {
+          "browser": "firefox",
+          "pass": false,
+          "end_position": 80,
+          "commands": [
+            [
+              19598,
+              "onError",
+              5
+            ]
+          ]
+        },
+        {
+          "browser": "chrome",
+          "pass": true,
+          "end_position": 95.05750209346009,
+          "commands": []
+        },
+        {
+          "browser": "chrome",
+          "pass": false,
+          "end_position": 80,
+          "commands": [
+            [
+              35561,
+              "onError",
+              5
+            ]
+          ]
+        },
+        {
+          "browser": "chrome",
+          "pass": true,
+          "end_position": 95.09159912779236,
+          "commands": []
+        },
+        {
+          "browser": "chrome",
+          "pass": true,
+          "end_position": 95.32475609346008,
+          "commands": []
+        }
+      ]
+    },
+    {
+      "trace": "tmp/yt80/stagger-measured/firefox-voices/youtube-playback-probe.json",
+      "method": "Space seeks by 650 ms per seat and advance the destination to compensate.",
+      "seats": [
+        {
+          "browser": "firefox",
+          "pass": false,
+          "end_position": 80,
+          "commands": [
+            [
+              17671,
+              "seekTo",
+              80,
+              true,
+              1,
+              16.39402005722046
+            ],
+            [
+              36446,
+              "onError",
+              5
+            ]
+          ]
+        },
+        {
+          "browser": "chrome",
+          "pass": true,
+          "end_position": 95.3807717997284,
+          "commands": [
+            [
+              18580,
+              "seekTo",
+              80.65,
+              true,
+              1,
+              17.106834171661376
+            ]
+          ]
+        },
+        {
+          "browser": "chrome",
+          "pass": true,
+          "end_position": 95.23297412969971,
+          "commands": [
+            [
+              19225,
+              "seekTo",
+              81.3,
+              true,
+              1,
+              17.770981996185302
+            ]
+          ]
+        },
+        {
+          "browser": "chrome",
+          "pass": true,
+          "end_position": 95.05136216021728,
+          "commands": [
+            [
+              19882,
+              "seekTo",
+              81.95,
+              true,
+              1,
+              18.371286938964843
+            ]
+          ]
+        },
+        {
+          "browser": "chrome",
+          "pass": false,
+          "end_position": 82.6,
+          "commands": [
+            [
+              20533,
+              "seekTo",
+              82.6,
+              true,
+              1,
+              18.95472701525879
+            ],
+            [
+              46168,
+              "onError",
+              5
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "earlier_candidate": [
+    {
+      "trace": "tmp/yt80/single-load/firefox-voices/youtube-playback-probe.json",
+      "browser_roles": [
+        {
+          "firefox_role": "follower",
+          "pass": true,
+          "phases": [
+            {
+              "action": "play",
+              "pass": true,
+              "recovery_ms": 2120,
+              "p95_abs_drift_s": 0.12482288937228891,
+              "p95_spread_s": 0.08055894087219251,
+              "seeks_after_settling": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "errors_in_final_sample": 0,
+              "seats_sampled_rebuilding": []
+            },
+            {
+              "action": "forward seek to 80 s",
+              "pass": true,
+              "recovery_ms": 3806,
+              "p95_abs_drift_s": 0.22428382071370834,
+              "p95_spread_s": 0.3640570801086369,
+              "seeks_after_settling": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "errors_in_final_sample": 0,
+              "seats_sampled_rebuilding": [
+                4
+              ]
+            },
+            {
+              "action": "backward seek to 35 s",
+              "pass": true,
+              "recovery_ms": 3303,
+              "p95_abs_drift_s": 0.18548301144558366,
+              "p95_spread_s": 0.29335616212463833,
+              "seeks_after_settling": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "errors_in_final_sample": 0,
+              "seats_sampled_rebuilding": []
+            },
+            {
+              "action": "pause",
+              "pass": true,
+              "recovery_ms": 1097,
+              "p95_abs_drift_s": 0.12300099999999503,
+              "p95_spread_s": 0.15407799999999838,
+              "seeks_after_settling": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "errors_in_final_sample": 0,
+              "seats_sampled_rebuilding": []
+            },
+            {
+              "action": "paused seek to 125 s",
+              "pass": true,
+              "recovery_ms": 801,
+              "p95_abs_drift_s": 0,
+              "p95_spread_s": 0,
+              "seeks_after_settling": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "errors_in_final_sample": 0,
+              "seats_sampled_rebuilding": []
+            },
+            {
+              "action": "resume past two minutes",
+              "pass": true,
+              "recovery_ms": 1366,
+              "p95_abs_drift_s": 0.1337710209838292,
+              "p95_spread_s": 0.32023709727479854,
+              "seeks_after_settling": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "errors_in_final_sample": 0,
+              "seats_sampled_rebuilding": []
+            }
+          ]
+        },
+        {
+          "firefox_role": "host",
+          "pass": true,
+          "phases": [
+            {
+              "action": "play",
+              "pass": true,
+              "recovery_ms": 2471,
+              "p95_abs_drift_s": 0.13946295612800075,
+              "p95_spread_s": 0.09137214495849655,
+              "seeks_after_settling": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "errors_in_final_sample": 0,
+              "seats_sampled_rebuilding": []
+            },
+            {
+              "action": "forward seek to 80 s",
+              "pass": true,
+              "recovery_ms": 3832,
+              "p95_abs_drift_s": 0.21735916021280843,
+              "p95_spread_s": 0.16407905340577145,
+              "seeks_after_settling": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "errors_in_final_sample": 0,
+              "seats_sampled_rebuilding": [
+                3,
+                4
+              ]
+            },
+            {
+              "action": "backward seek to 35 s",
+              "pass": true,
+              "recovery_ms": 3293,
+              "p95_abs_drift_s": 0.19337005149840536,
+              "p95_spread_s": 0.3136838264312729,
+              "seeks_after_settling": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "errors_in_final_sample": 0,
+              "seats_sampled_rebuilding": []
+            },
+            {
+              "action": "pause",
+              "pass": true,
+              "recovery_ms": 1152,
+              "p95_abs_drift_s": 0.05581300000000056,
+              "p95_spread_s": 0.08781300000000414,
+              "seeks_after_settling": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "errors_in_final_sample": 0,
+              "seats_sampled_rebuilding": []
+            },
+            {
+              "action": "paused seek to 125 s",
+              "pass": true,
+              "recovery_ms": 771,
+              "p95_abs_drift_s": 0,
+              "p95_spread_s": 0,
+              "seeks_after_settling": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "errors_in_final_sample": 0,
+              "seats_sampled_rebuilding": []
+            },
+            {
+              "action": "resume past two minutes",
+              "pass": true,
+              "recovery_ms": 1168,
+              "p95_abs_drift_s": 0.18863613160854698,
+              "p95_spread_s": 0.32969695613098793,
+              "seeks_after_settling": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "errors_in_final_sample": 0,
+              "seats_sampled_rebuilding": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trace": "tmp/yt80/final-repeat/firefox-voices/youtube-playback-probe.json",
+      "browser_roles": [
+        {
+          "firefox_role": "host",
+          "pass": false,
+          "phases": [
+            {
+              "action": "play",
+              "pass": true,
+              "recovery_ms": 1942,
+              "p95_abs_drift_s": 0.1192030438719982,
+              "p95_spread_s": 0.10130105340576279,
+              "seeks_after_settling": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "errors_in_final_sample": 0,
+              "seats_sampled_rebuilding": []
+            },
+            {
+              "action": "forward seek to 80 s",
+              "pass": false,
+              "recovery_ms": null,
+              "p95_abs_drift_s": null,
+              "p95_spread_s": null,
+              "seeks_after_settling": null,
+              "errors_in_final_sample": 2,
+              "seats_sampled_rebuilding": [
+                1,
+                4
+              ]
+            },
+            {
+              "action": "backward seek to 35 s",
+              "pass": true,
+              "recovery_ms": 1572,
+              "p95_abs_drift_s": 0.16791614495849672,
+              "p95_spread_s": 0.10180793324279591,
+              "seeks_after_settling": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "errors_in_final_sample": 0,
+              "seats_sampled_rebuilding": [
+                1,
+                4
+              ]
+            },
+            {
+              "action": "pause",
+              "pass": true,
+              "recovery_ms": 1218,
+              "p95_abs_drift_s": 0.10366700000000151,
+              "p95_spread_s": 0.15085599999999744,
+              "seeks_after_settling": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "errors_in_final_sample": 0,
+              "seats_sampled_rebuilding": []
+            },
+            {
+              "action": "paused seek to 125 s",
+              "pass": false,
+              "recovery_ms": null,
+              "p95_abs_drift_s": null,
+              "p95_spread_s": null,
+              "seeks_after_settling": null,
+              "errors_in_final_sample": 0,
+              "seats_sampled_rebuilding": [
+                1
+              ]
+            },
+            {
+              "action": "resume past two minutes",
+              "pass": false,
+              "recovery_ms": null,
+              "p95_abs_drift_s": null,
+              "p95_spread_s": null,
+              "seeks_after_settling": null,
+              "errors_in_final_sample": 0,
+              "seats_sampled_rebuilding": []
+            }
+          ]
+        },
+        {
+          "firefox_role": "follower",
+          "pass": false,
+          "phases": [
+            {
+              "action": "play",
+              "pass": true,
+              "recovery_ms": 1868,
+              "p95_abs_drift_s": 0.08095889128410816,
+              "p95_spread_s": 0.09611322697448621,
+              "seeks_after_settling": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "errors_in_final_sample": 0,
+              "seats_sampled_rebuilding": []
+            },
+            {
+              "action": "forward seek to 80 s",
+              "pass": false,
+              "recovery_ms": null,
+              "p95_abs_drift_s": null,
+              "p95_spread_s": null,
+              "seeks_after_settling": null,
+              "errors_in_final_sample": 1,
+              "seats_sampled_rebuilding": [
+                2,
+                3,
+                4,
+                5
+              ]
+            },
+            {
+              "action": "backward seek to 35 s",
+              "pass": false,
+              "recovery_ms": 5080,
+              "p95_abs_drift_s": 0.21173602479404252,
+              "p95_spread_s": 0.33674402861022656,
+              "seeks_after_settling": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "errors_in_final_sample": 0,
+              "seats_sampled_rebuilding": [
+                2
+              ]
+            },
+            {
+              "action": "pause",
+              "pass": true,
+              "recovery_ms": 1084,
+              "p95_abs_drift_s": 0.09851799999999855,
+              "p95_spread_s": 0.13351799999999514,
+              "seeks_after_settling": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "errors_in_final_sample": 0,
+              "seats_sampled_rebuilding": []
+            },
+            {
+              "action": "paused seek to 125 s",
+              "pass": true,
+              "recovery_ms": 768,
+              "p95_abs_drift_s": 0,
+              "p95_spread_s": 0,
+              "seeks_after_settling": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "errors_in_final_sample": 0,
+              "seats_sampled_rebuilding": []
+            },
+            {
+              "action": "resume past two minutes",
+              "pass": true,
+              "recovery_ms": 1111,
+              "p95_abs_drift_s": 0.2025560572219547,
+              "p95_spread_s": 0.34540412397765863,
+              "seeks_after_settling": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "errors_in_final_sample": 0,
+              "seats_sampled_rebuilding": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "final_candidate": {
+    "trace": "tmp/yt80/final-paused/firefox-voices/youtube-playback-probe.json",
+    "browser_roles": [
+      {
+        "firefox_role": "host",
+        "pass": false,
+        "phases": [
+          {
+            "action": "play",
+            "pass": true,
+            "recovery_ms": 2208,
+            "p95_abs_drift_s": 0.12308212397915064,
+            "p95_spread_s": 0.10080817166137734,
+            "seeks_after_settling": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "errors_in_final_sample": 0,
+            "seats_sampled_rebuilding": []
+          },
+          {
+            "action": "forward seek to 80 s",
+            "pass": false,
+            "recovery_ms": null,
+            "p95_abs_drift_s": null,
+            "p95_spread_s": null,
+            "seeks_after_settling": null,
+            "errors_in_final_sample": 2,
+            "seats_sampled_rebuilding": [
+              1,
+              3,
+              4
+            ]
+          },
+          {
+            "action": "backward seek to 35 s",
+            "pass": true,
+            "recovery_ms": 1553,
+            "p95_abs_drift_s": 0.18064595803832617,
+            "p95_spread_s": 0.023503162124633548,
+            "seeks_after_settling": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "errors_in_final_sample": 0,
+            "seats_sampled_rebuilding": [
+              3,
+              4
+            ]
+          },
+          {
+            "action": "pause",
+            "pass": true,
+            "recovery_ms": 437,
+            "p95_abs_drift_s": 0.1371690000000001,
+            "p95_spread_s": 0.2715650000000025,
+            "seeks_after_settling": [
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "errors_in_final_sample": 0,
+            "seats_sampled_rebuilding": []
+          },
+          {
+            "action": "paused seek to 125 s",
+            "pass": true,
+            "recovery_ms": 781,
+            "p95_abs_drift_s": 0,
+            "p95_spread_s": 0,
+            "seeks_after_settling": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "errors_in_final_sample": 0,
+            "seats_sampled_rebuilding": []
+          },
+          {
+            "action": "resume past two minutes",
+            "pass": true,
+            "recovery_ms": 1430,
+            "p95_abs_drift_s": 0.1852329084442772,
+            "p95_spread_s": 0.3373372670288006,
+            "seeks_after_settling": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "errors_in_final_sample": 0,
+            "seats_sampled_rebuilding": []
+          }
+        ]
+      },
+      {
+        "firefox_role": "follower",
+        "pass": false,
+        "phases": [
+          {
+            "action": "play",
+            "pass": true,
+            "recovery_ms": 2117,
+            "p95_abs_drift_s": 0.14541301716315758,
+            "p95_spread_s": 0.09372295994567992,
+            "seeks_after_settling": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "errors_in_final_sample": 0,
+            "seats_sampled_rebuilding": []
+          },
+          {
+            "action": "forward seek to 80 s",
+            "pass": false,
+            "recovery_ms": null,
+            "p95_abs_drift_s": null,
+            "p95_spread_s": null,
+            "seeks_after_settling": null,
+            "errors_in_final_sample": 2,
+            "seats_sampled_rebuilding": [
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "action": "backward seek to 35 s",
+            "pass": true,
+            "recovery_ms": 3101,
+            "p95_abs_drift_s": 0.20945889128113038,
+            "p95_spread_s": 0.33416776730346953,
+            "seeks_after_settling": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "errors_in_final_sample": 0,
+            "seats_sampled_rebuilding": [
+              4,
+              5
+            ]
+          },
+          {
+            "action": "pause",
+            "pass": true,
+            "recovery_ms": 1103,
+            "p95_abs_drift_s": 0.1610680000000002,
+            "p95_spread_s": 0.1370679999999993,
+            "seeks_after_settling": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "errors_in_final_sample": 0,
+            "seats_sampled_rebuilding": []
+          },
+          {
+            "action": "paused seek to 125 s",
+            "pass": false,
+            "recovery_ms": null,
+            "p95_abs_drift_s": null,
+            "p95_spread_s": null,
+            "seeks_after_settling": null,
+            "errors_in_final_sample": 0,
+            "seats_sampled_rebuilding": [
+              5
+            ]
+          },
+          {
+            "action": "resume past two minutes",
+            "pass": false,
+            "recovery_ms": 14498,
+            "p95_abs_drift_s": 0.17334389318995136,
+            "p95_spread_s": 0.2976451659393433,
+            "seeks_after_settling": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "errors_in_final_sample": 0,
+            "seats_sampled_rebuilding": [
+              5
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

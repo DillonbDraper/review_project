@@ -1,0 +1,128 @@
+{
+  "date": "2026-11-28T23:41:49.730Z",
+  "browser": "Chrome/157.0.8103.38",
+  "scope": "Controlled local replay reproduction: first playing sample delayed 100ms; playing room replies and drawing-hide updates delayed 500ms.",
+  "outcome": "Reported synchronization error reproduced before the fix",
+  "error": "Error: Timed out: replay autosave play (Drawing could not be saved or synchronized. Your draft is kept.)\n    at until (file:///home/dillon/review_project/scripts/lib/spike_browser.mjs:20:9)\n    at async file:///tmp/drawing-autoplay-race-repro.mjs:102:4",
+  "last": {
+    "sample": {
+      "generation": 3,
+      "now": 10553.30000000447,
+      "ready": true,
+      "blocked": false,
+      "error": "",
+      "preparing": false,
+      "position": 9.527850048832596,
+      "duration": 147.76666666666668,
+      "state": 1,
+      "volume": 80,
+      "muted": false,
+      "video_id": "slippi_replay:ab295fef-fb58-41f0-a383-98b3b7be7c30",
+      "live": false,
+      "seek_count": 4,
+      "playback_rate": 1,
+      "frame_index": 570,
+      "hidden": false,
+      "focused": false
+    },
+    "status": "Your draft is kept. Retry saving or discard it.",
+    "error": "Drawing could not be saved or synchronized. Your draft is kept.",
+    "canvas": false,
+    "bot": 1
+  },
+  "events": [
+    {
+      "at": 2872.2000000029802,
+      "command": "seek",
+      "value": 2.5
+    },
+    {
+      "at": 2998.60000000149,
+      "action": "drawing_result",
+      "status": "ok",
+      "revision": 1,
+      "editing": true
+    },
+    {
+      "at": 3176.89999999851,
+      "action": "drawing_result",
+      "status": "ok",
+      "revision": 2,
+      "editing": true
+    },
+    {
+      "at": 3216.5,
+      "action": "drawing_result",
+      "status": "ok",
+      "revision": 3,
+      "editing": true
+    },
+    {
+      "at": 3292.60000000149,
+      "action": "drawing_result",
+      "status": "ok",
+      "revision": 4,
+      "editing": true
+    },
+    {
+      "at": 3307,
+      "action": "drawing_result",
+      "status": "ok",
+      "revision": 5,
+      "editing": true
+    },
+    {
+      "at": 3409.2000000029802,
+      "action": "drawing_result",
+      "status": "ok",
+      "revision": 6,
+      "editing": false
+    },
+    {
+      "at": 3415.8000000044703,
+      "command": "play",
+      "value": null
+    },
+    {
+      "at": 3518.60000000149,
+      "command": "pause",
+      "value": null
+    },
+    {
+      "at": 3520.89999999851,
+      "command": "seek",
+      "value": 2.5
+    },
+    {
+      "at": 3534.39999999851,
+      "command": "pause",
+      "value": null
+    },
+    {
+      "at": 3534.8000000044703,
+      "command": "seek",
+      "value": 2.5
+    },
+    {
+      "at": 3540,
+      "action": "drawing_result",
+      "status": "error",
+      "reason": "stale_revision"
+    },
+    {
+      "at": 3551.5,
+      "command": "pause",
+      "value": null
+    },
+    {
+      "at": 3970.8000000044703,
+      "command": "play",
+      "value": null
+    },
+    {
+      "at": 4646.5,
+      "command": "seek",
+      "value": 3.621050048828125
+    }
+  ]
+}

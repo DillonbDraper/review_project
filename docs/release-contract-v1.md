@@ -349,6 +349,48 @@ bounds and recorded verification, including unperformed browser checks.
 Chat belongs in every tier, including free. The exclusion of recording does not
 settle chat retention or storage policy; that remains an open decision.
 
+For future recording work, on 2026-11-29 the owner selected preserving saved
+bookmarks whose corresponding media was lost in a crash, with their recording
+targets marked unavailable. This is a future recording behavior decision, not
+authorization to include recording in the first release.
+
+On 2026-11-29, the owner identified YouTube and Slippi as intended sources for
+future recording alongside shared local videos. Research should explore both
+YouTube media included in an exported recording and recorded discussion replayed
+alongside the official YouTube embed. The capture approach, permitted platform
+use and final YouTube export form remain unresolved; this intent does not change
+the first-release recording exclusion.
+
+On 2026-11-29, the owner tentatively accepted the singles local-recording
+exploration as sufficient to advance research to YouTube, retaining the documented
+frame-gap, hardware and platform qualification limits. This is acceptance of a
+research milestone; production recording approval and the final YouTube export
+form remain open.
+
+On 2026-11-29, the owner expressed a strong preference for future standalone
+exports containing YouTube video and audio. Prioritize investigating that form;
+the synchronized official-embed viewer remains an alternative. Platform/content
+permissions and production approval remain open research dependencies.
+
+On 2026-11-30, the owner authorized exploring optional OS audio loopback or a
+desktop helper where Firefox cannot supply embedded-source audio through native
+browser APIs. This is research authorization; shipping a helper, selecting its
+supported operating systems and changing the first-release recording exclusion
+are not accepted requirements.
+
+On 2026-12-02, the owner confirmed that future recording must keep Firefox
+support; restricting recording to Chromium-based browsers was discussed and not
+adopted. This is a future recording requirement, not authorization to include
+recording in the first release.
+
+On 2026-12-02, the owner selected shared local files and Slippi replays for
+the first future recording release. Exports include the shared source, voices
+and drawing. Participant webcams remain available in the live call and are
+excluded from the export. Qualify a Linux pilot first, followed by Windows
+and macOS. Embedded-source recording, including
+YouTube export and the Firefox OS audio route it would require, is deferred to
+a later milestone. The free first release continues to exclude recording.
+
 If paid tiers are introduced, the room owner's subscription determines the room's
 capabilities. Giving a guest playback control does not make that guest the owner
 or change the room's entitlement source. This future rule does not require billing

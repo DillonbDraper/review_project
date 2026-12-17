@@ -1,0 +1,1350 @@
+{
+  "date": "2026-11-29T19:19:14.477Z",
+  "library": "mediabunny@1.66.5",
+  "result": "capture-and-recovery-gates-pass-with-open-readiness-items",
+  "production_ready": false,
+  "gates": {
+    "five_person_30_minute_capture": "pass",
+    "full_decode_audio_and_packet_timing": "pass",
+    "damaged_long_tail_repair": "pass",
+    "native_chrome_packet_and_metadata_integrity": "pass",
+    "process_crashes_after_1_2_7_commits": "pass",
+    "chrome_formats_quota_reload": "pass",
+    "firefox_hidden_audible_and_silent": "pass",
+    "firefox_formats_quota_reload": "pass",
+    "headed_tab_and_window_focus": "pass-after-verifier-correction",
+    "exact_native_firefox_audio_metadata": "fail"
+  },
+  "scope": {
+    "machine": "Linux i7-12700KF, approximately 47 GiB RAM; synthetic devices; concurrent lab browsers",
+    "chrome": "Chrome/158.0.8127.36",
+    "firefox": "160.0.1",
+    "suspension": "Browser freezes and OS sleep excluded by owner; no workaround implemented",
+    "unverified": [
+      "Edge",
+      "Safari",
+      "physical devices",
+      "representative laptop power/resource behavior",
+      "WAN/TURN"
+    ],
+    "contract": "Recording research only; no first-release recording feature"
+  },
+  "long": {
+    "requested_seconds": 1800,
+    "duration_ms": 1801874,
+    "participants": 5,
+    "bytes": 438824685,
+    "stop_to_file_ms": 6351.89999999851,
+    "implementation_unchanged": true,
+    "implementation_sha256": {
+      "recorder.mjs": "3ae44745d2c4c7c1283a74408db12128d783d94085d109116666acd6738af73f",
+      "storage.mjs": "e73e3ae3e8c445004ef3ad066c95510629ae65ad783b9275a5068cdbc24fa899",
+      "mediabunny-remux.mjs": "b3582593f332123d3e8c1f6bbe56ff9159f60dfc119daaf5ff8c35bab492b794",
+      "journal-source.mjs": "729a4e30aea407970e290458f423193a18158f24426f6d87c8ce1098caef877e",
+      "frame-clock.mjs": "b5a4f787548cf7c7b65985a23f64e4b0020d2d89fb4a6211983a790c25f13e87",
+      "background-fixture.mjs": "a1a90c358066b26620c79e63466c710a00f79d3e755b33cd13abd04a45367ab3",
+      "harness.mjs": "260387cb5982f33f4106e7bdff3f03e9f857cee4bacb8f9b99ead9ba45088d02",
+      "soak.mjs": "c15138966f96b9dbe5825313e2c23f2a1b00c3577a4e166942c8be39a99cc158",
+      "package-lock.json": "a7255aa9752d20d44d8f45369a60489b81e10ac400564d10083f1250e50979e7",
+      "node_modules/mediabunny/dist/bundles/mediabunny.mjs": "10d057e8c1083f9bcdbf7e7bd3a4bc48f71484c199574aabf8eaa60d9efd6b66"
+    },
+    "events": [
+      {
+        "at_seconds": 180.801957653,
+        "action": "recording tab hidden"
+      },
+      {
+        "at_seconds": 601.245826564,
+        "action": "guest camera/microphone off and on"
+      },
+      {
+        "at_seconds": 721.3007403400001,
+        "action": "recording tab visible"
+      },
+      {
+        "at_seconds": 900.813209803,
+        "action": "all microphones off and source muted"
+      },
+      {
+        "at_seconds": 900.813209803,
+        "action": "recording tab hidden"
+      },
+      {
+        "at_seconds": 1201.0678987979998,
+        "action": "guest explicitly leaves and a fresh guest joins"
+      },
+      {
+        "at_seconds": 1441.2717171269999,
+        "action": "microphones and source audio restored"
+      },
+      {
+        "at_seconds": 1441.2717171269999,
+        "action": "recording tab visible"
+      }
+    ],
+    "remux": {
+      "bytes": 438824685,
+      "duration_ms": 1801874,
+      "last_video_ms": 1801874,
+      "clusters": 895,
+      "keyframes": 895,
+      "samples": {
+        "1": 30031,
+        "2": 51768
+      },
+      "tracks": [
+        {
+          "number": 1,
+          "type": "audio",
+          "codec": "opus"
+        },
+        {
+          "number": 2,
+          "type": "video",
+          "codec": "vp8"
+        }
+      ],
+      "io": {
+        "input_cache_limit_bytes": 2097152,
+        "output_chunk_bytes": 1048576,
+        "max_source_request_bytes": 48975,
+        "max_output_write_bytes": 1048576,
+        "source_bytes_read": 438770264
+      },
+      "container_seek_index": "Mediabunny SeekHead and Cues",
+      "mode": "mediabunny-encoded-packet-remux",
+      "library": "mediabunny@1.66.5"
+    },
+    "streams": [
+      {
+        "index": 0,
+        "type": "audio",
+        "packets": 30031,
+        "nonincreasing_dts": 0,
+        "min_gap_ms": 48.99999999997817,
+        "p95_gap_ms": 66.00000000003092,
+        "max_gap_ms": 69.00000000001683,
+        "keyframes": 30031
+      },
+      {
+        "index": 1,
+        "type": "video",
+        "packets": 51768,
+        "nonincreasing_dts": 0,
+        "min_gap_ms": 4.000000000019099,
+        "p95_gap_ms": 49.999999999954525,
+        "max_gap_ms": 469.99999999997044,
+        "keyframes": 895,
+        "average_fps": 28.73008878534237
+      }
+    ],
+    "audio": [
+      {
+        "label": "mixed",
+        "at_seconds": 30,
+        "rms": 0.030233760563221756,
+        "amplitudes": {
+          "220": 0.02008339522468836,
+          "440": 0.017003935679887727,
+          "660": 0.016806789075431424,
+          "770": 0.016826249022918748,
+          "880": 0.016916813881574004,
+          "990": 0.016815530016776763
+        }
+      },
+      {
+        "label": "silent hidden",
+        "at_seconds": 1170,
+        "rms": 0,
+        "amplitudes": {
+          "220": 0,
+          "440": 0,
+          "660": 0,
+          "770": 0,
+          "880": 0,
+          "990": 0
+        }
+      },
+      {
+        "label": "restored",
+        "at_seconds": 1620,
+        "rms": 0.029926273874447636,
+        "amplitudes": {
+          "220": 0.020136587045425647,
+          "440": 0.016640278648045303,
+          "660": 0.016528693163574353,
+          "770": 0.01654732549775922,
+          "880": 0.016680376413835348,
+          "990": 0.01689748897968168
+        }
+      }
+    ],
+    "bookmarks": {
+      "count": 36,
+      "max_event_to_recorded_frame_ms": 55.30000000074506,
+      "max_event_to_presented_media_ms": 74.79999999701977,
+      "max_clock_vs_media_pts_ms": 35,
+      "max_target_to_presented_ms": 103.09999999997672,
+      "seek_latency_p95_ms": 148.19999999925494,
+      "seek_latency_max_ms": 148.19999999925494,
+      "checks": [
+        {
+          "id": "local-bookmark-ab4fe05b-7c31-4d18-a73f-27d208fad0d9",
+          "event_ms": 353.29999999701977,
+          "target_ms": 366.7666666666667,
+          "presented_ms": 346,
+          "encoded_recording_ms": 370,
+          "source_seconds": 0.16666666666666666,
+          "seek_latency_ms": 46.5,
+          "camera_markers_ms": [
+            360,
+            350,
+            350,
+            330,
+            290
+          ],
+          "clock_error_ms": 24
+        },
+        {
+          "id": "local-bookmark-74563b76-6937-4b31-bb4d-c1b3cbbdcc88",
+          "event_ms": 60688,
+          "target_ms": 60700.1,
+          "presented_ms": 60677,
+          "encoded_recording_ms": 60700,
+          "source_seconds": 60.5,
+          "seek_latency_ms": 132.5,
+          "camera_markers_ms": [
+            60680,
+            60670,
+            60660,
+            60650,
+            60650
+          ],
+          "clock_error_ms": 23
+        },
+        {
+          "id": "local-bookmark-19b17cd9-c797-4fda-87ce-3b485ac4cb54",
+          "event_ms": 121039.29999999702,
+          "target_ms": 121066.76666666668,
+          "presented_ms": 121024,
+          "encoded_recording_ms": 121050,
+          "source_seconds": 120.86666666666666,
+          "seek_latency_ms": 116.60000000149012,
+          "camera_markers_ms": [
+            121050,
+            120990,
+            120980,
+            121010,
+            121010
+          ],
+          "clock_error_ms": 26
+        },
+        {
+          "id": "local-bookmark-b555b4c0-3964-4bb5-93a9-2b1eb4e614ea",
+          "event_ms": 181287,
+          "target_ms": 181300.1,
+          "presented_ms": 181242,
+          "encoded_recording_ms": 181270,
+          "source_seconds": 181.06666666666666,
+          "seek_latency_ms": 114.5,
+          "camera_markers_ms": [
+            181260,
+            181250,
+            181240,
+            181240,
+            181230
+          ],
+          "clock_error_ms": 28
+        },
+        {
+          "id": "local-bookmark-3b4a2a97-231f-4fa5-8be4-6d42979e51f5",
+          "event_ms": 181340.09999999776,
+          "target_ms": 181366.76666666666,
+          "presented_ms": 181340,
+          "encoded_recording_ms": 181370,
+          "source_seconds": 181.13333333333333,
+          "seek_latency_ms": 98,
+          "camera_markers_ms": [
+            181360,
+            181350,
+            181340,
+            181340,
+            181360
+          ],
+          "clock_error_ms": 30
+        },
+        {
+          "id": "local-bookmark-3c086adb-0004-407f-b73d-08321699fc8f",
+          "event_ms": 241485.79999999702,
+          "target_ms": 241500.1,
+          "presented_ms": 241499,
+          "encoded_recording_ms": 241530,
+          "source_seconds": 241.26666666666668,
+          "seek_latency_ms": 121.69999999925494,
+          "camera_markers_ms": [
+            241520,
+            241510,
+            241500,
+            241500,
+            241520
+          ],
+          "clock_error_ms": 31
+        },
+        {
+          "id": "local-bookmark-2e08ad2f-183d-4981-b434-f7840ca0ef6f",
+          "event_ms": 301776.299999997,
+          "target_ms": 301800.1,
+          "presented_ms": 301789,
+          "encoded_recording_ms": 301820,
+          "source_seconds": 301.56666666666666,
+          "seek_latency_ms": 99.60000000149012,
+          "camera_markers_ms": [
+            301810,
+            301800,
+            301790,
+            301790,
+            301780
+          ],
+          "clock_error_ms": 31
+        },
+        {
+          "id": "local-bookmark-a220cd38-38a0-4c8f-b497-a67c99f268ac",
+          "event_ms": 361910.299999997,
+          "target_ms": 361933.4333333333,
+          "presented_ms": 361889,
+          "encoded_recording_ms": 361920,
+          "source_seconds": 361.7,
+          "seek_latency_ms": 89.10000000149012,
+          "camera_markers_ms": [
+            361910,
+            361890,
+            361880,
+            361910,
+            361910
+          ],
+          "clock_error_ms": 31
+        },
+        {
+          "id": "local-bookmark-11cefbc0-9cbb-40d8-b603-1272e5198a89",
+          "event_ms": 420756.799999997,
+          "target_ms": 420766.76666666666,
+          "presented_ms": 420756,
+          "encoded_recording_ms": 420790,
+          "source_seconds": 420.56666666666666,
+          "seek_latency_ms": 114.89999999850988,
+          "camera_markers_ms": [
+            420780,
+            420770,
+            420760,
+            420750,
+            420750
+          ],
+          "clock_error_ms": 34
+        },
+        {
+          "id": "local-bookmark-be370e47-481b-4612-b72f-1114f1fde5d0",
+          "event_ms": 481002.8999999985,
+          "target_ms": 481033.4333333333,
+          "presented_ms": 480956,
+          "encoded_recording_ms": 480990,
+          "source_seconds": 480.73333333333335,
+          "seek_latency_ms": 102.39999999850988,
+          "camera_markers_ms": [
+            480970,
+            480960,
+            480950,
+            480940,
+            480970
+          ],
+          "clock_error_ms": 34
+        },
+        {
+          "id": "local-bookmark-aa834c2f-ef29-43fd-8110-f4fbf3e30f11",
+          "event_ms": 541496.5,
+          "target_ms": 541500.1,
+          "presented_ms": 541478,
+          "encoded_recording_ms": 541510,
+          "source_seconds": 541.2666666666667,
+          "seek_latency_ms": 100.89999999850988,
+          "camera_markers_ms": [
+            541490,
+            541480,
+            541470,
+            541470,
+            541460
+          ],
+          "clock_error_ms": 32
+        },
+        {
+          "id": "local-bookmark-a4a488fc-7643-4994-906d-abcbcd951682",
+          "event_ms": 603939.3999999985,
+          "target_ms": 603966.7666666666,
+          "presented_ms": 603938,
+          "encoded_recording_ms": 603970,
+          "source_seconds": 603.7333333333333,
+          "seek_latency_ms": 99.30000000074506,
+          "camera_markers_ms": [
+            603960,
+            603940,
+            603940,
+            603930,
+            603930
+          ],
+          "clock_error_ms": 32
+        },
+        {
+          "id": "local-bookmark-32262178-17ca-4252-b298-7d2639b12743",
+          "event_ms": 661446,
+          "target_ms": 661466.7666666666,
+          "presented_ms": 661457,
+          "encoded_recording_ms": 661490,
+          "source_seconds": 661.2333333333333,
+          "seek_latency_ms": 65.80000000074506,
+          "camera_markers_ms": [
+            661480,
+            661460,
+            661460,
+            661450,
+            661450
+          ],
+          "clock_error_ms": 33
+        },
+        {
+          "id": "local-bookmark-f82534f4-0ccb-4b2b-a351-6a789db16119",
+          "event_ms": 721779.8999999985,
+          "target_ms": 721800.1,
+          "presented_ms": 721787,
+          "encoded_recording_ms": 721820,
+          "source_seconds": 721.6,
+          "seek_latency_ms": 65.60000000149012,
+          "camera_markers_ms": [
+            721810,
+            721780,
+            721780,
+            721780,
+            721770
+          ],
+          "clock_error_ms": 33
+        },
+        {
+          "id": "local-bookmark-341716a0-694b-434b-9ba0-cf3230f0c4f1",
+          "event_ms": 721932.8999999985,
+          "target_ms": 721933.4333333333,
+          "presented_ms": 721920,
+          "encoded_recording_ms": 721950,
+          "source_seconds": 721.7333333333333,
+          "seek_latency_ms": 48.30000000074506,
+          "camera_markers_ms": [
+            721950,
+            721950,
+            721920,
+            721910,
+            721910
+          ],
+          "clock_error_ms": 30
+        },
+        {
+          "id": "local-bookmark-97b008f4-9972-4b89-b00f-42f2cf984555",
+          "event_ms": 780728.299999997,
+          "target_ms": 780733.4333333333,
+          "presented_ms": 780731,
+          "encoded_recording_ms": 780750,
+          "source_seconds": 780.5666666666667,
+          "seek_latency_ms": 81.5,
+          "camera_markers_ms": [
+            780740,
+            780720,
+            780720,
+            780720,
+            780740
+          ],
+          "clock_error_ms": 19
+        },
+        {
+          "id": "local-bookmark-348b0497-81bb-4955-9bc9-6a5993eb4d19",
+          "event_ms": 841035.3999999985,
+          "target_ms": 841066.7666666666,
+          "presented_ms": 841028,
+          "encoded_recording_ms": 841050,
+          "source_seconds": 840.8666666666667,
+          "seek_latency_ms": 69.10000000149012,
+          "camera_markers_ms": [
+            841050,
+            841010,
+            841010,
+            841040,
+            841030
+          ],
+          "clock_error_ms": 22
+        },
+        {
+          "id": "local-bookmark-436ca0b7-f464-491c-ba6f-c00bce2db77a",
+          "event_ms": 901830,
+          "target_ms": 901833.4333333333,
+          "presented_ms": 901830,
+          "encoded_recording_ms": 901860,
+          "source_seconds": 901.6333333333333,
+          "seek_latency_ms": 68.60000000149012,
+          "camera_markers_ms": [
+            901860,
+            901830,
+            901780,
+            901780,
+            901790
+          ],
+          "clock_error_ms": 30
+        },
+        {
+          "id": "local-bookmark-c66bea06-36d6-4637-8d8c-b907dfdd6d2f",
+          "event_ms": 901874.6999999993,
+          "target_ms": 901900.1,
+          "presented_ms": 901895,
+          "encoded_recording_ms": 901930,
+          "source_seconds": 901.6333333333333,
+          "seek_latency_ms": 50.69999999925494,
+          "camera_markers_ms": [
+            901920,
+            901890,
+            901900,
+            901900,
+            901790
+          ],
+          "clock_error_ms": 35
+        },
+        {
+          "id": "local-bookmark-181c10fe-4b81-4c55-9784-12c42cbdd9e1",
+          "event_ms": 962004.5,
+          "target_ms": 962033.4333333333,
+          "presented_ms": 962022,
+          "encoded_recording_ms": 962050,
+          "source_seconds": 961.7666666666667,
+          "seek_latency_ms": 81.79999999701977,
+          "camera_markers_ms": [
+            962040,
+            962020,
+            962020,
+            962020,
+            962010
+          ],
+          "clock_error_ms": 28
+        },
+        {
+          "id": "local-bookmark-bb6fd0c5-7b86-4773-9bda-c8ecd2f7dd1c",
+          "event_ms": 1020771.799999997,
+          "target_ms": 1020800.1,
+          "presented_ms": 1020697,
+          "encoded_recording_ms": 1020730,
+          "source_seconds": 1020.4333333333333,
+          "seek_latency_ms": 81.89999999850988,
+          "camera_markers_ms": [
+            1020720,
+            1020690,
+            1020700,
+            1020690,
+            1020690
+          ],
+          "clock_error_ms": 33
+        },
+        {
+          "id": "local-bookmark-a584c53f-2c5e-4ac1-bb4f-6bf511dc036d",
+          "event_ms": 1081039.0999999978,
+          "target_ms": 1081066.7666666668,
+          "presented_ms": 1081022,
+          "encoded_recording_ms": 1081050,
+          "source_seconds": 1080.7666666666667,
+          "seek_latency_ms": 85.90000000223517,
+          "camera_markers_ms": [
+            1081050,
+            1081020,
+            1081030,
+            1081010,
+            1081010
+          ],
+          "clock_error_ms": 28
+        },
+        {
+          "id": "local-bookmark-c988641f-2177-4d60-a333-22c62cbdf61e",
+          "event_ms": 1141329.0999999978,
+          "target_ms": 1141333.4333333333,
+          "presented_ms": 1141310,
+          "encoded_recording_ms": 1141340,
+          "source_seconds": 1141.0333333333333,
+          "seek_latency_ms": 81.5,
+          "camera_markers_ms": [
+            1141340,
+            1141310,
+            1141310,
+            1141310,
+            1141330
+          ],
+          "clock_error_ms": 30
+        },
+        {
+          "id": "local-bookmark-3e242338-5354-4c12-b223-39af0e5cf2b2",
+          "event_ms": 1206200.5,
+          "target_ms": 1206233.4333333333,
+          "presented_ms": 1206222,
+          "encoded_recording_ms": 1206250,
+          "source_seconds": 1205.9666666666667,
+          "seek_latency_ms": 65.5,
+          "camera_markers_ms": [
+            1206240,
+            1206220,
+            1206220,
+            1206210,
+            1206220
+          ],
+          "clock_error_ms": 28
+        },
+        {
+          "id": "local-bookmark-13e72d39-496b-42f4-b6ae-dd0c73f59a17",
+          "event_ms": 1206380.299999997,
+          "target_ms": 1206400.1,
+          "presented_ms": 1206385,
+          "encoded_recording_ms": 1206420,
+          "source_seconds": 1206.1333333333334,
+          "seek_latency_ms": 48.20000000298023,
+          "camera_markers_ms": [
+            1206410,
+            1206390,
+            1206380,
+            1206380,
+            1206390
+          ],
+          "clock_error_ms": 35
+        },
+        {
+          "id": "local-bookmark-24bcb157-ca94-42c8-9eea-a344d0097e24",
+          "event_ms": 1260986.1999999993,
+          "target_ms": 1261000.1,
+          "presented_ms": 1260934,
+          "encoded_recording_ms": 1260960,
+          "source_seconds": 1260.6333333333334,
+          "seek_latency_ms": 81.69999999925494,
+          "camera_markers_ms": [
+            1260960,
+            1260940,
+            1260940,
+            1260960,
+            1260940
+          ],
+          "clock_error_ms": 26
+        },
+        {
+          "id": "local-bookmark-37dc2f93-5790-4464-88a7-d1fbb008e67a",
+          "event_ms": 1321262.3999999985,
+          "target_ms": 1321266.7666666668,
+          "presented_ms": 1321231,
+          "encoded_recording_ms": 1321260,
+          "source_seconds": 1320.9666666666667,
+          "seek_latency_ms": 97.89999999850988,
+          "camera_markers_ms": [
+            1321260,
+            1321230,
+            1321250,
+            1321250,
+            1321230
+          ],
+          "clock_error_ms": 29
+        },
+        {
+          "id": "local-bookmark-07059d22-7080-4e96-b310-747c36c99c59",
+          "event_ms": 1381508.5,
+          "target_ms": 1381533.4333333333,
+          "presented_ms": 1381494,
+          "encoded_recording_ms": 1381520,
+          "source_seconds": 1381.2333333333333,
+          "seek_latency_ms": 86,
+          "camera_markers_ms": [
+            1381520,
+            1381490,
+            1381480,
+            1381470,
+            1381490
+          ],
+          "clock_error_ms": 26
+        },
+        {
+          "id": "local-bookmark-670b23de-9f7e-4b51-a930-53202dee2482",
+          "event_ms": 1441751.799999997,
+          "target_ms": 1441766.7666666668,
+          "presented_ms": 1441763,
+          "encoded_recording_ms": 1441790,
+          "source_seconds": 1441.5666666666666,
+          "seek_latency_ms": 80.30000000074506,
+          "camera_markers_ms": [
+            1441790,
+            1441740,
+            1441770,
+            1441770,
+            1441740
+          ],
+          "clock_error_ms": 27
+        },
+        {
+          "id": "local-bookmark-bfc496ba-8a78-430b-a585-a7d34bd2a244",
+          "event_ms": 1442736.6999999993,
+          "target_ms": 1442766.7666666668,
+          "presented_ms": 1442738,
+          "encoded_recording_ms": 1442760,
+          "source_seconds": 1442.6,
+          "seek_latency_ms": 81.70000000298023,
+          "camera_markers_ms": [
+            1442750,
+            1442730,
+            1442730,
+            1442730,
+            1442740
+          ],
+          "clock_error_ms": 22
+        },
+        {
+          "id": "local-bookmark-71ccbb59-8482-45fa-852d-8d36db848fc9",
+          "event_ms": 1501559.5,
+          "target_ms": 1501566.7666666668,
+          "presented_ms": 1501521,
+          "encoded_recording_ms": 1501540,
+          "source_seconds": 1501.3333333333333,
+          "seek_latency_ms": 148.19999999925494,
+          "camera_markers_ms": [
+            1501540,
+            1501510,
+            1501500,
+            1501500,
+            1501510
+          ],
+          "clock_error_ms": 19
+        },
+        {
+          "id": "local-bookmark-e832832e-6072-400c-8ad8-c99c6c9009ae",
+          "event_ms": 1561924.299999997,
+          "target_ms": 1561933.4333333333,
+          "presented_ms": 1561917,
+          "encoded_recording_ms": 1561940,
+          "source_seconds": 1561.7333333333333,
+          "seek_latency_ms": 132.19999999925494,
+          "camera_markers_ms": [
+            1561920,
+            1561910,
+            1561890,
+            1561890,
+            1561900
+          ],
+          "clock_error_ms": 23
+        },
+        {
+          "id": "local-bookmark-9be0dd3a-e590-4216-87ef-68fe7468c9fd",
+          "event_ms": 1620744.8999999985,
+          "target_ms": 1620766.7666666668,
+          "presented_ms": 1620725,
+          "encoded_recording_ms": 1620740,
+          "source_seconds": 1620.5333333333333,
+          "seek_latency_ms": 68.39999999850988,
+          "camera_markers_ms": [
+            1620730,
+            1620700,
+            1620700,
+            1620690,
+            1620700
+          ],
+          "clock_error_ms": 15
+        },
+        {
+          "id": "local-bookmark-7ec7df4f-5191-4e98-a605-7f12a6ff0b78",
+          "event_ms": 1681068,
+          "target_ms": 1681100.1,
+          "presented_ms": 1681092,
+          "encoded_recording_ms": 1681120,
+          "source_seconds": 1680.9333333333334,
+          "seek_latency_ms": 148.19999999925494,
+          "camera_markers_ms": [
+            1681110,
+            1681090,
+            1681090,
+            1681080,
+            1681060
+          ],
+          "clock_error_ms": 28
+        },
+        {
+          "id": "local-bookmark-e35d6df9-f84e-4bdc-a321-d091cf0ad775",
+          "event_ms": 1741433.0999999978,
+          "target_ms": 1741433.4333333333,
+          "presented_ms": 1741426,
+          "encoded_recording_ms": 1741450,
+          "source_seconds": 1741.2666666666667,
+          "seek_latency_ms": 132.69999999925494,
+          "camera_markers_ms": [
+            1741440,
+            1741420,
+            1741420,
+            1741410,
+            1741380
+          ],
+          "clock_error_ms": 24
+        },
+        {
+          "id": "local-bookmark-0da20056-6876-4856-94b1-8d2d28b6854e",
+          "event_ms": 1801763.3999999985,
+          "target_ms": 1801766.7666666668,
+          "presented_ms": 1801757,
+          "encoded_recording_ms": 1801780,
+          "source_seconds": 1801.6,
+          "seek_latency_ms": 131.80000000074506,
+          "camera_markers_ms": [
+            1801770,
+            1801740,
+            1801730,
+            1801730,
+            1801740
+          ],
+          "clock_error_ms": 23
+        }
+      ]
+    },
+    "capture_stats": {
+      "frames": 51770,
+      "max_frame_gap_ms": 468.8999999985099,
+      "paint_cpu_ms": 151898.2999889739,
+      "pending_peak_bytes": 302268
+    },
+    "renderer_heap_bytes": {
+      "min": 16664424,
+      "max": 50974816,
+      "first": 20249580,
+      "last": 35318936
+    },
+    "summed_profile_rss_kib": {
+      "before": 4437908,
+      "after": 4761872,
+      "caveat": "Includes every simulated client, shared pages can be counted repeatedly; not recording-only cost or a total-memory bound"
+    },
+    "native_packet_integrity": [
+      {
+        "type": "audio",
+        "codec": "opus",
+        "packets": 30031,
+        "all_packet_hashes_match": true,
+        "all_pts_and_dts_match": true,
+        "side_data_differences": 0,
+        "decoder_config_hash_matches": true
+      },
+      {
+        "type": "video",
+        "codec": "vp8",
+        "packets": 51768,
+        "all_packet_hashes_match": true,
+        "all_pts_and_dts_match": true,
+        "side_data_differences": 0,
+        "decoder_config_hash_matches": true
+      }
+    ]
+  },
+  "long_repair": {
+    "result": "pass",
+    "removed_input_bytes": 137,
+    "wall_ms": 4305.800000000745,
+    "remux": {
+      "bytes": 438817130,
+      "duration_ms": 1801841,
+      "last_video_ms": 1801840,
+      "clusters": 895,
+      "keyframes": 895,
+      "samples": {
+        "1": 30031,
+        "2": 51767
+      },
+      "tracks": [
+        {
+          "number": 1,
+          "type": "audio",
+          "codec": "opus"
+        },
+        {
+          "number": 2,
+          "type": "video",
+          "codec": "vp8"
+        }
+      ],
+      "io": {
+        "input_cache_limit_bytes": 2097152,
+        "output_chunk_bytes": 1048576,
+        "max_source_request_bytes": 48975,
+        "max_output_write_bytes": 1048576,
+        "source_bytes_read": 438770127
+      },
+      "container_seek_index": "Mediabunny SeekHead and Cues",
+      "mode": "mediabunny-encoded-packet-remux",
+      "library": "mediabunny@1.66.5"
+    },
+    "payload_integrity": {
+      "original_packets": 81799,
+      "retained_packets": 81798,
+      "all_retained_packet_hashes_match_original_prefix": true,
+      "all_retained_timestamps_match_original_prefix": true
+    },
+    "bookmarks": 36
+  },
+  "crashes": [
+    {
+      "result": "pass",
+      "chunks_before": 1,
+      "chunks_after": 1,
+      "recovered_duration_ms": 894,
+      "packet_timing": [
+        {
+          "stream": 0,
+          "packets": 15,
+          "nonincreasing_dts": 0
+        },
+        {
+          "stream": 1,
+          "packets": 27,
+          "nonincreasing_dts": 0
+        }
+      ],
+      "decoder_clean": true
+    },
+    {
+      "result": "pass",
+      "chunks_before": 2,
+      "chunks_after": 2,
+      "recovered_duration_ms": 1889,
+      "packet_timing": [
+        {
+          "stream": 0,
+          "packets": 32,
+          "nonincreasing_dts": 0
+        },
+        {
+          "stream": 1,
+          "packets": 55,
+          "nonincreasing_dts": 0
+        }
+      ],
+      "decoder_clean": true
+    },
+    {
+      "result": "pass",
+      "chunks_before": 7,
+      "chunks_after": 7,
+      "recovered_duration_ms": 7002.000000000001,
+      "packet_timing": [
+        {
+          "stream": 0,
+          "packets": 117,
+          "nonincreasing_dts": 0
+        },
+        {
+          "stream": 1,
+          "packets": 198,
+          "nonincreasing_dts": 0
+        }
+      ],
+      "decoder_clean": true
+    }
+  ],
+  "chrome_cases": [
+    {
+      "name": "format video/webm;codecs=vp8,opus",
+      "result": "pass"
+    },
+    {
+      "name": "format video/webm;codecs=vp9,opus",
+      "result": "pass"
+    },
+    {
+      "name": "format video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+      "result": "unsupported"
+    },
+    {
+      "name": "format video/mp4",
+      "result": "pass"
+    },
+    {
+      "name": "slow first metadata write does not move recording zero",
+      "result": "pass"
+    },
+    {
+      "name": "quota failure stops visibly and preserves previously committed chunks",
+      "result": "pass"
+    },
+    {
+      "name": "page reload recovers committed recording data without stopping cleanly",
+      "result": "pass"
+    }
+  ],
+  "firefox_cases": [
+    {
+      "name": "format video/webm;codecs=vp8,opus",
+      "result": "pass"
+    },
+    {
+      "name": "format video/webm;codecs=vp9,opus",
+      "result": "unsupported"
+    },
+    {
+      "name": "format video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+      "result": "unsupported"
+    },
+    {
+      "name": "format video/mp4",
+      "result": "unsupported"
+    },
+    {
+      "name": "slow first metadata write does not move recording zero",
+      "result": "pass"
+    },
+    {
+      "name": "quota failure stops visibly and preserves previously committed chunks",
+      "result": "pass"
+    },
+    {
+      "name": "page reload recovers committed recording data without stopping cleanly",
+      "result": "pass"
+    }
+  ],
+  "firefox_background": [
+    {
+      "name": "hidden with mixed audio",
+      "result": "pass",
+      "hidden_paint_fps": 26.791639017916392,
+      "hidden_seconds": 12.056,
+      "bookmark_checks": [
+        {
+          "id": "local-bookmark-62df7bd1-52d6-4830-bd3a-6955d2061b30",
+          "event_ms": 1437,
+          "target_ms": 1466.7666666666667,
+          "presented_ms": 1466.7669999999998,
+          "encoded_recording_ms": 1460,
+          "source_seconds": 1.2666666666666666,
+          "seek_latency_ms": 51,
+          "camera_markers_ms": [
+            1440,
+            1430,
+            0,
+            0,
+            0
+          ],
+          "clock_error_ms": -6.766999999999825
+        },
+        {
+          "id": "local-bookmark-9e84027d-80f5-4d17-8a1b-a4254107efe9",
+          "event_ms": 4444,
+          "target_ms": 4466.766666666667,
+          "presented_ms": 4466.767,
+          "encoded_recording_ms": 4470,
+          "source_seconds": 4.266666666666667,
+          "seek_latency_ms": 80,
+          "camera_markers_ms": [
+            4450,
+            4440,
+            0,
+            0,
+            0
+          ],
+          "clock_error_ms": 3.2330000000001746
+        },
+        {
+          "id": "local-bookmark-e93327c9-31fd-4ea2-8894-ef064493b20e",
+          "event_ms": 10458,
+          "target_ms": 10466.766666666666,
+          "presented_ms": 10466.767000000002,
+          "encoded_recording_ms": 10450,
+          "source_seconds": 10.266666666666667,
+          "seek_latency_ms": 78,
+          "camera_markers_ms": [
+            10410,
+            10430,
+            0,
+            0,
+            0
+          ],
+          "clock_error_ms": -16.767000000001644
+        },
+        {
+          "id": "local-bookmark-d065a5f0-26af-4483-8a25-928e53ed604c",
+          "event_ms": 13466,
+          "target_ms": 13466.766666666666,
+          "presented_ms": 13466.767000000002,
+          "encoded_recording_ms": 13410,
+          "source_seconds": 13.233333333333333,
+          "seek_latency_ms": 112,
+          "camera_markers_ms": [
+            13380,
+            13380,
+            0,
+            0,
+            0
+          ],
+          "clock_error_ms": -56.767000000001644
+        }
+      ]
+    },
+    {
+      "name": "hidden with source muted and microphones off",
+      "result": "pass",
+      "hidden_paint_fps": 27.637712872229095,
+      "hidden_seconds": 42.044,
+      "bookmark_checks": [
+        {
+          "id": "local-bookmark-54b13a23-a482-4012-b218-d4f23b6df977",
+          "event_ms": 1386,
+          "target_ms": 1400.1,
+          "presented_ms": 1400.1,
+          "encoded_recording_ms": 1400,
+          "source_seconds": 17.733333333333334,
+          "seek_latency_ms": 52,
+          "camera_markers_ms": [
+            1390,
+            1380,
+            0,
+            0,
+            0
+          ],
+          "clock_error_ms": -0.09999999999990905
+        },
+        {
+          "id": "local-bookmark-7c89a01f-2c4d-4cde-b95f-718158e10474",
+          "event_ms": 4392,
+          "target_ms": 4400.1,
+          "presented_ms": 4400.1,
+          "encoded_recording_ms": 4380,
+          "source_seconds": 20.7,
+          "seek_latency_ms": 96,
+          "camera_markers_ms": [
+            4360,
+            4360,
+            0,
+            0,
+            0
+          ],
+          "clock_error_ms": -20.100000000000364
+        },
+        {
+          "id": "local-bookmark-4fc66ff3-b65a-400c-ac50-e14f844936e0",
+          "event_ms": 40399,
+          "target_ms": 40400.1,
+          "presented_ms": 40400.1,
+          "encoded_recording_ms": 40370,
+          "source_seconds": 56.666666666666664,
+          "seek_latency_ms": 145,
+          "camera_markers_ms": [
+            40360,
+            40360,
+            0,
+            0,
+            0
+          ],
+          "clock_error_ms": -30.099999999998545
+        },
+        {
+          "id": "local-bookmark-f7ce51c6-3afe-4d95-a2ba-0547e52b57d2",
+          "event_ms": 43404,
+          "target_ms": 43433.433333333334,
+          "presented_ms": 43433.433,
+          "encoded_recording_ms": 43380,
+          "source_seconds": 59.733333333333334,
+          "seek_latency_ms": 45,
+          "camera_markers_ms": [
+            43370,
+            43370,
+            0,
+            0,
+            0
+          ],
+          "clock_error_ms": -53.432999999997264
+        }
+      ]
+    }
+  ],
+  "headed_focus": {
+    "date": "2026-11-29T19:03:54.776Z",
+    "result": "pass-after-verifier-correction",
+    "original_result": "fail",
+    "original_error": "Error: Timed out: presented local bookmark\n    at until (file:///home/dillon/review_project/scripts/lib/spike_browser.mjs:20:9)\n    at async verifyBookmarks (file:///home/dillon/review_project/scripts/local_recording_spike/harness.mjs:194:37)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/focus.mjs:53:63",
+    "scope": "Independent acceptance of the preserved headed capture after correcting the duplicate-target presentation verifier; no video bytes changed",
+    "phases": [
+      {
+        "name": "foreground",
+        "paint_fps": 28.644017136589284,
+        "measured_visibility": [
+          "visible"
+        ],
+        "measured_focus": [
+          true
+        ]
+      },
+      {
+        "name": "another tab selected",
+        "paint_fps": 30.10780305787474,
+        "measured_visibility": [
+          "hidden"
+        ],
+        "measured_focus": [
+          false
+        ]
+      },
+      {
+        "name": "another window focused",
+        "paint_fps": 28.367783321454027,
+        "measured_visibility": [
+          "visible"
+        ],
+        "measured_focus": [
+          false
+        ]
+      },
+      {
+        "name": "silent hidden beyond recent-audio grace period",
+        "paint_fps": 29.81955919998335,
+        "measured_visibility": [
+          "hidden"
+        ],
+        "measured_focus": [
+          false
+        ]
+      },
+      {
+        "name": "foreground restored",
+        "paint_fps": 28.452697390585502,
+        "measured_visibility": [
+          "visible"
+        ],
+        "measured_focus": [
+          true
+        ]
+      }
+    ],
+    "bookmarks": {
+      "retained": 13,
+      "max_event_to_recorded_frame_ms": 50.099999997764826,
+      "max_source_clock_error_ms": 46
+    },
+    "stop_boundary": "Final direct probe was after the last retained video PTS and was filtered by the existing manifest policy. Nine of ten phase probes remain; production should define end-of-recording bookmark clamping.",
+    "streams": [
+      {
+        "type": "audio",
+        "packets": 6750,
+        "max_gap_ms": 67.00000000000728
+      },
+      {
+        "type": "video",
+        "packets": 12034,
+        "max_gap_ms": 507.99999999999557,
+        "average_fps": 29.71622168884148
+      }
+    ],
+    "decoder": "",
+    "native_packet_integrity": [
+      {
+        "type": "audio",
+        "codec": "opus",
+        "packets": 6750,
+        "all_packet_hashes_match": true,
+        "all_pts_and_dts_match": true,
+        "side_data_differences": 0,
+        "decoder_config_hash_matches": true
+      },
+      {
+        "type": "video",
+        "codec": "vp8",
+        "packets": 12034,
+        "all_packet_hashes_match": true,
+        "all_pts_and_dts_match": true,
+        "side_data_differences": 0,
+        "decoder_config_hash_matches": true
+      }
+    ]
+  },
+  "audio_metadata_issue": {
+    "native_firefox_gate": "fail",
+    "tracks": [
+      {
+        "type": "video",
+        "codec": "vp8",
+        "packets": 388,
+        "all_packet_hashes_match": true,
+        "all_pts_and_dts_match": true,
+        "side_data_differences": 0,
+        "decoder_config_hash_matches": true
+      },
+      {
+        "type": "audio",
+        "codec": "opus",
+        "packets": 717,
+        "all_packet_hashes_match": true,
+        "all_pts_and_dts_match": true,
+        "side_data_differences": 1,
+        "decoder_config_hash_matches": true
+      }
+    ],
+    "extra_native_firefox_samples": 264,
+    "extra_native_firefox_ms": 5.5,
+    "generated_complete_opus_cases": [
+      {
+        "name": "libvpx-opus",
+        "samples": {
+          "original": 96000,
+          "remuxed": 96624
+        },
+        "side_data_differences": [
+          {
+            "index": 1,
+            "packets": 101,
+            "all_complete_packets_retained": true,
+            "hashes_and_timestamps_match": true,
+            "side_data_differences": 2
+          },
+          {
+            "index": 0,
+            "packets": 60,
+            "all_complete_packets_retained": true,
+            "hashes_and_timestamps_match": true,
+            "side_data_differences": 0
+          }
+        ]
+      },
+      {
+        "name": "libvpx-vp9-opus",
+        "samples": {
+          "original": 96000,
+          "remuxed": 96624
+        },
+        "side_data_differences": [
+          {
+            "index": 1,
+            "packets": 101,
+            "all_complete_packets_retained": true,
+            "hashes_and_timestamps_match": true,
+            "side_data_differences": 2
+          },
+          {
+            "index": 0,
+            "packets": 60,
+            "all_complete_packets_retained": true,
+            "hashes_and_timestamps_match": true,
+            "side_data_differences": 0
+          }
+        ]
+      }
+    ],
+    "remediation": "Preserve original Opus decoder delay/end padding through the container layer; do not infer preskip only from first packet PTS"
+  },
+  "generated_matrix": {
+    "result": "pass-with-characterized-metadata-differences",
+    "variants": 18
+  },
+  "bundle": {
+    "date": "2026-11-29T19:02:37.995Z",
+    "scope": "Isolated remux adapter browser bundle using the repository existing esbuild; not a production assets integration",
+    "minified_bytes": 211553,
+    "gzip_bytes": 57148
+  },
+  "checks": {
+    "node_tests": 12,
+    "elixir_precommit_tests": 523
+  },
+  "stop_boundary": "A final headed phase probe after the last video PTS was filtered; production needs an explicit bookmark clamping policy",
+  "evidence_root": "tmp/local-recording-spike/mediabunny-20261129"
+}

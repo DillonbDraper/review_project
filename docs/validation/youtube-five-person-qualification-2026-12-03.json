@@ -1,0 +1,1292 @@
+{
+  "date": "2026-12-03",
+  "scope": "Linux, one machine, private Xvfb sessions, official YouTube embeds and normal room playback controls. Recorded playback telemetry only.",
+  "gates": {
+    "p95_absolute_drift_seconds": 0.5,
+    "p95_participant_spread_seconds": 0.5,
+    "recovery_ms": 5000
+  },
+  "measurement": "Poll all five players concurrently about every 250 ms. Recovery starts with the first sample of one second continuously in the requested state and within the two 0.5 s limits. After initial recovery, sample for at least 15 s for playing phases and 2.5 s for paused phases. Compute drift and spread for samples where all participants are in the requested player state. Post-settle seek counts are in seat order, host first. A null recovery or percentile means the room had no qualifying settled window.",
+  "plain": [
+    {
+      "clip": "M7lc1UVf-VE",
+      "browser": "160.0.1",
+      "end_seconds": 121.36945793705749,
+      "end_state": 1,
+      "seeks": [],
+      "player_errors": [],
+      "trace": "tmp/ff-stall-study/qualification-plain/firefox-voices/youtube-playback-probe.json"
+    },
+    {
+      "clip": "M7lc1UVf-VE",
+      "browser": "Chrome/158.0.8127.36",
+      "end_seconds": 47.71237,
+      "end_state": -1,
+      "seeks": [],
+      "player_errors": [
+        {
+          "ms": 49071,
+          "code": 5
+        }
+      ],
+      "trace": "tmp/ff-stall-study/qualification-plain/chrome-voices/youtube-playback-probe.json"
+    },
+    {
+      "clip": "M7lc1UVf-VE",
+      "browser": "Chrome/157.0.8103.78",
+      "end_seconds": 121.11757487220764,
+      "end_state": 1,
+      "seeks": [],
+      "player_errors": [],
+      "trace": "tmp/ff-stall-study/qualification-chrome157/chrome-voices/youtube-playback-probe.json"
+    },
+    {
+      "clip": "aqz-KE-bpKQ",
+      "browser": "160.0.1",
+      "end_seconds": 121.20668697901917,
+      "end_state": 1,
+      "seeks": [],
+      "player_errors": [],
+      "trace": "tmp/ff-stall-study/qualification-plain-retry/firefox-voices/youtube-playback-probe.json"
+    },
+    {
+      "clip": "aqz-KE-bpKQ",
+      "browser": "Chrome/158.0.8127.36",
+      "end_seconds": 47.723405,
+      "end_state": -1,
+      "seeks": [],
+      "player_errors": [
+        {
+          "ms": 49050,
+          "code": 5
+        }
+      ],
+      "trace": "tmp/ff-stall-study/qualification-plain-retry/firefox-voices/youtube-playback-probe.json"
+    },
+    {
+      "clip": "eRsGyueVLvQ",
+      "browser": "160.0.1",
+      "end_seconds": 121.07897903242493,
+      "end_state": 1,
+      "seeks": [],
+      "player_errors": [],
+      "trace": "tmp/ff-stall-study/qualification-plain-retry/firefox-voices/youtube-playback-probe.json"
+    },
+    {
+      "clip": "eRsGyueVLvQ",
+      "browser": "Chrome/158.0.8127.36",
+      "end_seconds": 121.35652091035462,
+      "end_state": 1,
+      "seeks": [],
+      "player_errors": [],
+      "trace": "tmp/ff-stall-study/qualification-plain-retry/firefox-voices/youtube-playback-probe.json"
+    }
+  ],
+  "plain_seek_control": [
+    {
+      "clip": "eRsGyueVLvQ",
+      "browser": "160.0.1",
+      "end_seconds": 95.2197498664856,
+      "end_state": 1,
+      "seeks": [
+        {
+          "ms": 17825,
+          "target": 80,
+          "position": 16.551061998092653
+        }
+      ],
+      "player_errors": [],
+      "trace": "tmp/ff-stall-study/qualification-cold-plain/firefox-voices/youtube-playback-probe.json"
+    },
+    {
+      "clip": "eRsGyueVLvQ",
+      "browser": "Chrome/158.0.8127.36",
+      "end_seconds": 95.1226271411438,
+      "end_state": 1,
+      "seeks": [
+        {
+          "ms": 17667,
+          "target": 80,
+          "position": 16.41907397329712
+        }
+      ],
+      "player_errors": [],
+      "trace": "tmp/ff-stall-study/qualification-cold-plain/firefox-voices/youtube-playback-probe.json"
+    }
+  ],
+  "rooms": [
+    {
+      "clip": "eRsGyueVLvQ",
+      "firefox": "160.0.1",
+      "chrome": "Chrome/158.0.8127.36",
+      "result": "failed",
+      "trace": "tmp/ff-stall-study/qualification-room-current/firefox-voices/youtube-playback-probe.json",
+      "runs": [
+        {
+          "firefox_role": "host",
+          "browsers_in_seat_order": [
+            "firefox",
+            "chrome",
+            "chrome",
+            "chrome",
+            "chrome"
+          ],
+          "pass": false,
+          "phases": [
+            {
+              "name": "play",
+              "playing": true,
+              "recovery_ms": 1998,
+              "measurement_samples": 61,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": 0.1429609122619162,
+              "p95_spread_s": 0.08349522888183536,
+              "additional_seeks": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": true,
+              "sampled_through_ms": 17224,
+              "total_seeks_through_phase": [
+                1,
+                2,
+                2,
+                2,
+                2
+              ],
+              "final_player_errors": []
+            },
+            {
+              "name": "forward seek to 80 s",
+              "playing": true,
+              "recovery_ms": null,
+              "measurement_samples": 0,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": null,
+              "p95_spread_s": null,
+              "additional_seeks": null,
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": false,
+              "sampled_through_ms": 23605,
+              "total_seeks_through_phase": [
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "final_player_errors": [
+                {
+                  "seat": 1,
+                  "error": "This browser could not play the video. Try another video or reload."
+                },
+                {
+                  "seat": 2,
+                  "error": "This browser could not play the video. Try another video or reload."
+                },
+                {
+                  "seat": 5,
+                  "error": "This browser could not play the video. Try another video or reload."
+                }
+              ]
+            },
+            {
+              "name": "backward seek to 35 s",
+              "playing": true,
+              "recovery_ms": null,
+              "measurement_samples": 0,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": null,
+              "p95_spread_s": null,
+              "additional_seeks": null,
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": false,
+              "sampled_through_ms": 23526,
+              "total_seeks_through_phase": [
+                0,
+                0,
+                1,
+                1,
+                0
+              ],
+              "final_player_errors": [
+                {
+                  "seat": 1,
+                  "error": "This browser could not play the video. Try another video or reload."
+                },
+                {
+                  "seat": 2,
+                  "error": "This browser could not play the video. Try another video or reload."
+                },
+                {
+                  "seat": 5,
+                  "error": "This browser could not play the video. Try another video or reload."
+                }
+              ]
+            },
+            {
+              "name": "pause",
+              "playing": false,
+              "recovery_ms": null,
+              "measurement_samples": 0,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": null,
+              "p95_spread_s": null,
+              "additional_seeks": null,
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": false,
+              "sampled_through_ms": 11047,
+              "total_seeks_through_phase": [
+                0,
+                0,
+                1,
+                0,
+                0
+              ],
+              "final_player_errors": [
+                {
+                  "seat": 1,
+                  "error": "This browser could not play the video. Try another video or reload."
+                },
+                {
+                  "seat": 2,
+                  "error": "This browser could not play the video. Try another video or reload."
+                },
+                {
+                  "seat": 5,
+                  "error": "This browser could not play the video. Try another video or reload."
+                }
+              ]
+            },
+            {
+              "name": "paused seek to 125 s",
+              "playing": false,
+              "recovery_ms": null,
+              "measurement_samples": 0,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": null,
+              "p95_spread_s": null,
+              "additional_seeks": null,
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": false,
+              "sampled_through_ms": 11149,
+              "total_seeks_through_phase": [
+                0,
+                0,
+                1,
+                1,
+                0
+              ],
+              "final_player_errors": [
+                {
+                  "seat": 1,
+                  "error": "This browser could not play the video. Try another video or reload."
+                },
+                {
+                  "seat": 2,
+                  "error": "This browser could not play the video. Try another video or reload."
+                },
+                {
+                  "seat": 5,
+                  "error": "This browser could not play the video. Try another video or reload."
+                }
+              ]
+            },
+            {
+              "name": "resume past two minutes",
+              "playing": true,
+              "recovery_ms": null,
+              "measurement_samples": 0,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": null,
+              "p95_spread_s": null,
+              "additional_seeks": null,
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": false,
+              "sampled_through_ms": 23707,
+              "total_seeks_through_phase": [
+                0,
+                0,
+                1,
+                0,
+                0
+              ],
+              "final_player_errors": [
+                {
+                  "seat": 1,
+                  "error": "This browser could not play the video. Try another video or reload."
+                },
+                {
+                  "seat": 2,
+                  "error": "This browser could not play the video. Try another video or reload."
+                },
+                {
+                  "seat": 5,
+                  "error": "This browser could not play the video. Try another video or reload."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "firefox_role": "follower",
+          "browsers_in_seat_order": [
+            "chrome",
+            "firefox",
+            "chrome",
+            "chrome",
+            "chrome"
+          ],
+          "pass": false,
+          "phases": [
+            {
+              "name": "play",
+              "playing": true,
+              "recovery_ms": 2148,
+              "measurement_samples": 61,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": 0.15729502861022926,
+              "p95_spread_s": 0.05293209346008254,
+              "additional_seeks": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": true,
+              "sampled_through_ms": 17393,
+              "total_seeks_through_phase": [
+                1,
+                2,
+                2,
+                2,
+                2
+              ],
+              "final_player_errors": []
+            },
+            {
+              "name": "forward seek to 80 s",
+              "playing": true,
+              "recovery_ms": null,
+              "measurement_samples": 0,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": null,
+              "p95_spread_s": null,
+              "additional_seeks": null,
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": false,
+              "sampled_through_ms": 23627,
+              "total_seeks_through_phase": [
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "final_player_errors": [
+                {
+                  "seat": 4,
+                  "error": "This browser could not play the video. Try another video or reload."
+                },
+                {
+                  "seat": 5,
+                  "error": "This browser could not play the video. Try another video or reload."
+                }
+              ]
+            },
+            {
+              "name": "backward seek to 35 s",
+              "playing": true,
+              "recovery_ms": null,
+              "measurement_samples": 0,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": null,
+              "p95_spread_s": null,
+              "additional_seeks": null,
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": false,
+              "sampled_through_ms": 23675,
+              "total_seeks_through_phase": [
+                1,
+                1,
+                1,
+                0,
+                0
+              ],
+              "final_player_errors": [
+                {
+                  "seat": 4,
+                  "error": "This browser could not play the video. Try another video or reload."
+                },
+                {
+                  "seat": 5,
+                  "error": "This browser could not play the video. Try another video or reload."
+                }
+              ]
+            },
+            {
+              "name": "pause",
+              "playing": false,
+              "recovery_ms": null,
+              "measurement_samples": 0,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": null,
+              "p95_spread_s": null,
+              "additional_seeks": null,
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": false,
+              "sampled_through_ms": 11075,
+              "total_seeks_through_phase": [
+                0,
+                0,
+                1,
+                0,
+                0
+              ],
+              "final_player_errors": [
+                {
+                  "seat": 4,
+                  "error": "This browser could not play the video. Try another video or reload."
+                },
+                {
+                  "seat": 5,
+                  "error": "This browser could not play the video. Try another video or reload."
+                }
+              ]
+            },
+            {
+              "name": "paused seek to 125 s",
+              "playing": false,
+              "recovery_ms": null,
+              "measurement_samples": 0,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": null,
+              "p95_spread_s": null,
+              "additional_seeks": null,
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": false,
+              "sampled_through_ms": 11150,
+              "total_seeks_through_phase": [
+                1,
+                1,
+                1,
+                0,
+                0
+              ],
+              "final_player_errors": [
+                {
+                  "seat": 4,
+                  "error": "This browser could not play the video. Try another video or reload."
+                },
+                {
+                  "seat": 5,
+                  "error": "This browser could not play the video. Try another video or reload."
+                }
+              ]
+            },
+            {
+              "name": "resume past two minutes",
+              "playing": true,
+              "recovery_ms": null,
+              "measurement_samples": 0,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": null,
+              "p95_spread_s": null,
+              "additional_seeks": null,
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": false,
+              "sampled_through_ms": 23724,
+              "total_seeks_through_phase": [
+                0,
+                1,
+                1,
+                0,
+                0
+              ],
+              "final_player_errors": [
+                {
+                  "seat": 4,
+                  "error": "This browser could not play the video. Try another video or reload."
+                },
+                {
+                  "seat": 5,
+                  "error": "This browser could not play the video. Try another video or reload."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "clip": "M7lc1UVf-VE",
+      "firefox": "160.0.1",
+      "chrome": "Chrome/157.0.8103.78",
+      "result": "failed",
+      "trace": "tmp/ff-stall-study/qualification-room/firefox-voices/youtube-playback-probe.json",
+      "runs": [
+        {
+          "firefox_role": "host",
+          "browsers_in_seat_order": [
+            "firefox",
+            "chrome",
+            "chrome",
+            "chrome",
+            "chrome"
+          ],
+          "pass": false,
+          "phases": [
+            {
+              "name": "play",
+              "playing": true,
+              "recovery_ms": 1948,
+              "measurement_samples": 60,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": 0.13685793515019284,
+              "p95_spread_s": 0.10873901144409182,
+              "additional_seeks": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": true,
+              "sampled_through_ms": 16951,
+              "total_seeks_through_phase": [
+                1,
+                2,
+                2,
+                2,
+                2
+              ],
+              "final_player_errors": []
+            },
+            {
+              "name": "forward seek to 80 s",
+              "playing": true,
+              "recovery_ms": null,
+              "measurement_samples": 0,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": null,
+              "p95_spread_s": null,
+              "additional_seeks": null,
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": false,
+              "sampled_through_ms": 23508,
+              "total_seeks_through_phase": [
+                1,
+                1,
+                1,
+                1,
+                3
+              ],
+              "final_player_errors": [
+                {
+                  "seat": 2,
+                  "error": "This browser could not play the video. Try another video or reload."
+                },
+                {
+                  "seat": 4,
+                  "error": "This browser could not play the video. Try another video or reload."
+                }
+              ]
+            },
+            {
+              "name": "backward seek to 35 s",
+              "playing": true,
+              "recovery_ms": null,
+              "measurement_samples": 0,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": null,
+              "p95_spread_s": null,
+              "additional_seeks": null,
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": false,
+              "sampled_through_ms": 23598,
+              "total_seeks_through_phase": [
+                1,
+                0,
+                1,
+                0,
+                1
+              ],
+              "final_player_errors": [
+                {
+                  "seat": 2,
+                  "error": "This browser could not play the video. Try another video or reload."
+                },
+                {
+                  "seat": 4,
+                  "error": "This browser could not play the video. Try another video or reload."
+                }
+              ]
+            },
+            {
+              "name": "pause",
+              "playing": false,
+              "recovery_ms": null,
+              "measurement_samples": 0,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": null,
+              "p95_spread_s": null,
+              "additional_seeks": null,
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": false,
+              "sampled_through_ms": 11073,
+              "total_seeks_through_phase": [
+                0,
+                0,
+                1,
+                0,
+                0
+              ],
+              "final_player_errors": [
+                {
+                  "seat": 2,
+                  "error": "This browser could not play the video. Try another video or reload."
+                },
+                {
+                  "seat": 4,
+                  "error": "This browser could not play the video. Try another video or reload."
+                }
+              ]
+            },
+            {
+              "name": "paused seek to 125 s",
+              "playing": false,
+              "recovery_ms": null,
+              "measurement_samples": 0,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": null,
+              "p95_spread_s": null,
+              "additional_seeks": null,
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": false,
+              "sampled_through_ms": 11191,
+              "total_seeks_through_phase": [
+                1,
+                0,
+                1,
+                0,
+                1
+              ],
+              "final_player_errors": [
+                {
+                  "seat": 2,
+                  "error": "This browser could not play the video. Try another video or reload."
+                },
+                {
+                  "seat": 4,
+                  "error": "This browser could not play the video. Try another video or reload."
+                }
+              ]
+            },
+            {
+              "name": "resume past two minutes",
+              "playing": true,
+              "recovery_ms": null,
+              "measurement_samples": 0,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": null,
+              "p95_spread_s": null,
+              "additional_seeks": null,
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": false,
+              "sampled_through_ms": 23683,
+              "total_seeks_through_phase": [
+                0,
+                0,
+                1,
+                0,
+                1
+              ],
+              "final_player_errors": [
+                {
+                  "seat": 2,
+                  "error": "This browser could not play the video. Try another video or reload."
+                },
+                {
+                  "seat": 4,
+                  "error": "This browser could not play the video. Try another video or reload."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "firefox_role": "follower",
+          "browsers_in_seat_order": [
+            "chrome",
+            "firefox",
+            "chrome",
+            "chrome",
+            "chrome"
+          ],
+          "pass": false,
+          "phases": [
+            {
+              "name": "play",
+              "playing": true,
+              "recovery_ms": 2157,
+              "measurement_samples": 61,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": 0.15216602861023,
+              "p95_spread_s": 0.08339306484985354,
+              "additional_seeks": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": true,
+              "sampled_through_ms": 17403,
+              "total_seeks_through_phase": [
+                1,
+                2,
+                2,
+                2,
+                2
+              ],
+              "final_player_errors": []
+            },
+            {
+              "name": "forward seek to 80 s",
+              "playing": true,
+              "recovery_ms": null,
+              "measurement_samples": 0,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": null,
+              "p95_spread_s": null,
+              "additional_seeks": null,
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": false,
+              "sampled_through_ms": 23643,
+              "total_seeks_through_phase": [
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "final_player_errors": [
+                {
+                  "seat": 5,
+                  "error": "This browser could not play the video. Try another video or reload."
+                }
+              ]
+            },
+            {
+              "name": "backward seek to 35 s",
+              "playing": true,
+              "recovery_ms": null,
+              "measurement_samples": 0,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": null,
+              "p95_spread_s": null,
+              "additional_seeks": null,
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": false,
+              "sampled_through_ms": 23525,
+              "total_seeks_through_phase": [
+                1,
+                1,
+                1,
+                1,
+                0
+              ],
+              "final_player_errors": [
+                {
+                  "seat": 5,
+                  "error": "This browser could not play the video. Try another video or reload."
+                }
+              ]
+            },
+            {
+              "name": "pause",
+              "playing": false,
+              "recovery_ms": null,
+              "measurement_samples": 0,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": null,
+              "p95_spread_s": null,
+              "additional_seeks": null,
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": false,
+              "sampled_through_ms": 11006,
+              "total_seeks_through_phase": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "final_player_errors": [
+                {
+                  "seat": 5,
+                  "error": "This browser could not play the video. Try another video or reload."
+                }
+              ]
+            },
+            {
+              "name": "paused seek to 125 s",
+              "playing": false,
+              "recovery_ms": null,
+              "measurement_samples": 0,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": null,
+              "p95_spread_s": null,
+              "additional_seeks": null,
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": false,
+              "sampled_through_ms": 11014,
+              "total_seeks_through_phase": [
+                1,
+                1,
+                1,
+                1,
+                0
+              ],
+              "final_player_errors": [
+                {
+                  "seat": 5,
+                  "error": "This browser could not play the video. Try another video or reload."
+                }
+              ]
+            },
+            {
+              "name": "resume past two minutes",
+              "playing": true,
+              "recovery_ms": null,
+              "measurement_samples": 0,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": null,
+              "p95_spread_s": null,
+              "additional_seeks": null,
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": false,
+              "sampled_through_ms": 23687,
+              "total_seeks_through_phase": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ],
+              "final_player_errors": [
+                {
+                  "seat": 5,
+                  "error": "This browser could not play the video. Try another video or reload."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "clip": "eRsGyueVLvQ",
+      "firefox": "160.0.1",
+      "chrome": "Chrome/158.0.8127.36",
+      "result": "playback-pass",
+      "trace": "tmp/ff-stall-study/qualification-room-near/firefox-voices/youtube-playback-probe.json",
+      "runs": [
+        {
+          "firefox_role": "host",
+          "browsers_in_seat_order": [
+            "firefox",
+            "chrome",
+            "chrome",
+            "chrome",
+            "chrome"
+          ],
+          "pass": true,
+          "phases": [
+            {
+              "name": "play",
+              "playing": true,
+              "recovery_ms": 1958,
+              "measurement_samples": 61,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": 0.11890391226200947,
+              "p95_spread_s": 0.07608928228759737,
+              "additional_seeks": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": true,
+              "sampled_through_ms": 17172,
+              "total_seeks_through_phase": [
+                1,
+                2,
+                2,
+                2,
+                2
+              ],
+              "final_player_errors": []
+            },
+            {
+              "name": "forward seek to 22 s",
+              "playing": true,
+              "recovery_ms": 1171,
+              "measurement_samples": 61,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": 0.11354296185302815,
+              "p95_spread_s": 0.0979639980926521,
+              "additional_seeks": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": true,
+              "sampled_through_ms": 16406,
+              "total_seeks_through_phase": [
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "final_player_errors": []
+            },
+            {
+              "name": "backward seek to 12 s",
+              "playing": true,
+              "recovery_ms": 835,
+              "measurement_samples": 61,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": 0.17854795803828338,
+              "p95_spread_s": 0.13207419264221265,
+              "additional_seeks": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": true,
+              "sampled_through_ms": 16020,
+              "total_seeks_through_phase": [
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "final_player_errors": []
+            },
+            {
+              "name": "pause",
+              "playing": false,
+              "recovery_ms": 1195,
+              "measurement_samples": 11,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": 0.07504199999999983,
+              "p95_spread_s": 0.08704200000000029,
+              "additional_seeks": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": true,
+              "sampled_through_ms": 3722,
+              "total_seeks_through_phase": [
+                0,
+                1,
+                1,
+                0,
+                0
+              ],
+              "final_player_errors": []
+            },
+            {
+              "name": "paused seek to 10 s",
+              "playing": false,
+              "recovery_ms": 792,
+              "measurement_samples": 11,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": 0,
+              "p95_spread_s": 0,
+              "additional_seeks": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": true,
+              "sampled_through_ms": 3322,
+              "total_seeks_through_phase": [
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "final_player_errors": []
+            },
+            {
+              "name": "resume",
+              "playing": true,
+              "recovery_ms": 2187,
+              "measurement_samples": 61,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": 0.22566693133563476,
+              "p95_spread_s": 0.35287806103515607,
+              "additional_seeks": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": true,
+              "sampled_through_ms": 17341,
+              "total_seeks_through_phase": [
+                0,
+                1,
+                1,
+                2,
+                1
+              ],
+              "final_player_errors": []
+            }
+          ]
+        },
+        {
+          "firefox_role": "follower",
+          "browsers_in_seat_order": [
+            "chrome",
+            "firefox",
+            "chrome",
+            "chrome",
+            "chrome"
+          ],
+          "pass": true,
+          "phases": [
+            {
+              "name": "play",
+              "playing": true,
+              "recovery_ms": 2113,
+              "measurement_samples": 61,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": 0.12165504577627395,
+              "p95_spread_s": 0.0865298703002928,
+              "additional_seeks": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": true,
+              "sampled_through_ms": 17277,
+              "total_seeks_through_phase": [
+                1,
+                2,
+                2,
+                2,
+                2
+              ],
+              "final_player_errors": []
+            },
+            {
+              "name": "forward seek to 22 s",
+              "playing": true,
+              "recovery_ms": 1287,
+              "measurement_samples": 61,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": 0.12391989318866337,
+              "p95_spread_s": 0.08808809918212646,
+              "additional_seeks": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": true,
+              "sampled_through_ms": 16450,
+              "total_seeks_through_phase": [
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "final_player_errors": []
+            },
+            {
+              "name": "backward seek to 12 s",
+              "playing": true,
+              "recovery_ms": 1024,
+              "measurement_samples": 61,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": 0.11434194659414487,
+              "p95_spread_s": 0.07195970054626244,
+              "additional_seeks": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": true,
+              "sampled_through_ms": 16199,
+              "total_seeks_through_phase": [
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "final_player_errors": []
+            },
+            {
+              "name": "pause",
+              "playing": false,
+              "recovery_ms": 1352,
+              "measurement_samples": 11,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": 0.10075300000000098,
+              "p95_spread_s": 0.1641779999999997,
+              "additional_seeks": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": true,
+              "sampled_through_ms": 3875,
+              "total_seeks_through_phase": [
+                0,
+                1,
+                1,
+                0,
+                0
+              ],
+              "final_player_errors": []
+            },
+            {
+              "name": "paused seek to 10 s",
+              "playing": false,
+              "recovery_ms": 851,
+              "measurement_samples": 11,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": 0,
+              "p95_spread_s": 0,
+              "additional_seeks": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": true,
+              "sampled_through_ms": 3385,
+              "total_seeks_through_phase": [
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "final_player_errors": []
+            },
+            {
+              "name": "resume",
+              "playing": true,
+              "recovery_ms": 1122,
+              "measurement_samples": 61,
+              "interrupted_samples_after_settling": 0,
+              "p95_drift_s": 0.20443390654000737,
+              "p95_spread_s": 0.10394782643127698,
+              "additional_seeks": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "followup_recovery_ms": [],
+              "unresolved_interruption_ms": null,
+              "pass": true,
+              "sampled_through_ms": 16309,
+              "total_seeks_through_phase": [
+                0,
+                0,
+                1,
+                1,
+                1
+              ],
+              "final_player_errors": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,4 @@
-import {createStore} from 'solid-js/store';
-import {batch,createContext,useContext} from 'solid-js';
+import {batch,createContext,createSignal,useContext} from 'solid-js';
 import {ActionName, actionNameById, characterNameByExternalId, characterNameByInternalId} from '~/common/ids';
 import {PlayerInputs, PlayerSettings, PlayerState, PlayerUpdate, PlayerUpdateWithNana, ReplayData} from '~/common/types';
 import {CharacterAnimations} from '~/viewer/animationCache';
@@ -27,8 +26,19 @@ export interface ReplayStore {replayData?: ReplayData; frame:number; renderDatas
 export const ReplayContext = createContext<ReplayStore>();
 export const useReplayStore = () => useContext(ReplayContext)!;
 export function createReplayState(replay:any, animations:any[]) {
- const [replayStore,setReplayState]=createStore<ReplayStore>({replayData:replay,frame:0,renderDatas:[],animations,zoom:1,isDebug:false});
- return {store:replayStore,showFrame:(frame:number)=>showFrame(replayStore,setReplayState,frame),clear:()=>setReplayState({replayData:undefined,animations:[],renderDatas:[]})};
+ // A deep store adds cached proxies/tracking nodes to visited replay frames.
+ // The replay and animations never change within a mounted player. Only the
+ // current presentation needs reactivity; release its references on disposal.
+ let replayData:ReplayData|undefined=replay,animationData=animations;
+ const [presentation,setPresentation]=createSignal<{frame:number;renderDatas:RenderData[]}>({frame:0,renderDatas:[]});
+ const store:ReplayStore={
+  get replayData(){return replayData;},get animations(){return animationData;},
+  get frame(){return presentation().frame;},get renderDatas(){return presentation().renderDatas;},
+  zoom:1,isDebug:false,
+ };
+ return {store,showFrame:(frame:number)=>showFrame(store,setPresentation,frame),clear(){
+  replayData=undefined;animationData=[];setPresentation({frame:0,renderDatas:[]});
+ }};
 }
 function showFrame(replayStore:ReplayStore,setReplayState:any,frame:number) {
  const replay = replayStore.replayData;

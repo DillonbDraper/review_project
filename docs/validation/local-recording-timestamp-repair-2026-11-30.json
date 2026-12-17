@@ -1,0 +1,839 @@
+{
+  "date": "2026-12-01T04:00:44.464Z",
+  "result": "timestamp-repair-pass-with-existing-bookmark-failures",
+  "repair_pass": true,
+  "strict_cross_browser_bookmark_pass": false,
+  "scope": "Opt-in bounded repair of archived native VP8 video timestamps; no application recording integration or capture/hardware requalification.",
+  "library": "mediabunny@1.66.5",
+  "new_dependencies": [],
+  "additional_library_patches": [],
+  "default_timestamp_policy": "preserve",
+  "policy": "bounded-video-ms-v1",
+  "max_allowed_shift_ms": 2,
+  "implementation_sha256": {
+    "timestamp-repair.mjs": "102a17b0b1fa1fd81e540473afced7421718b25bfab2d462108e6b0cf06957ae",
+    "mediabunny-remux.mjs": "6bc85681007001d119c7e3b3e965d0cebda1b7afe17ab19ea446d15eef262c60",
+    "timestamp-repair-files.mjs": "eed2079ef47f263c7da44dcff0dff93976640f0475969221b05292498a71c7e2",
+    "timestamp-repair-harness.mjs": "a65565aefeea15159c26332d404cf5a8d651645102a2de17b6170b3657136fa6",
+    "timestamp-repair-browser.mjs": "76b47de99ded2665efc63e5d9a88286dc70b8b7fc42736cd6c01a8159015d4c3",
+    "timestamp-repair-seek-equivalence.mjs": "c3329a34487ed5b551184c277a92b0a5adaac584f130641bed026b9560806659",
+    "timestamp-repair.test.mjs": "452007b88a17e486a7c7b27ecb3bc7ed43346d04b20fcae3b92cc28204eff431"
+  },
+  "totals": {
+    "files": 7,
+    "video_packets": 47194,
+    "repaired_packets": 19,
+    "max_shift_ms": 1,
+    "files_with_native_duplicates": 5,
+    "all_packet_payloads_and_side_data_unchanged": true,
+    "all_decoded_frames_and_audio_identical": true,
+    "all_audio_and_final_native_timestamps_unchanged": true,
+    "all_bookmark_objects_unchanged": true
+  },
+  "cases": [
+    {
+      "label": "firefox-webcam-free",
+      "result": "pass",
+      "input": "/home/dillon/review_project/tmp/local-recording-spike/quality-20261130/webcam-free/firefox/downloads/review-0f4919cd-cd21-45d0-90dd-fd7f823dfd99.webm",
+      "video": "/home/dillon/review_project/tmp/local-recording-spike/timestamp-repair-20261130/exports/firefox-webcam-free.webm",
+      "manifest": "/home/dillon/review_project/tmp/local-recording-spike/timestamp-repair-20261130/exports/firefox-webcam-free.json",
+      "repair": {
+        "policy": "bounded-video-ms-v1",
+        "tick_ms": 1,
+        "max_allowed_shift_ms": 2,
+        "repaired_packets": 12,
+        "repaired_runs": 12,
+        "max_shift_ms": 1,
+        "packets": 11804
+      },
+      "tracks": [
+        {
+          "type": "video",
+          "packets": 11804,
+          "before_equal_timestamps": 12,
+          "after_equal_timestamps": 0,
+          "payloads_and_side_data_unchanged": true,
+          "final_timestamp_unchanged": true
+        },
+        {
+          "type": "audio",
+          "packets": 23565,
+          "before_equal_timestamps": 0,
+          "after_equal_timestamps": 0,
+          "payloads_and_side_data_unchanged": true,
+          "final_timestamp_unchanged": true,
+          "audio_timestamps_unchanged": true
+        }
+      ],
+      "decoded": {
+        "video_frames": 11804,
+        "all_frame_hashes_identical": true,
+        "audio_pcm_sha256": "SHA256=1cac7e6191881fc990ae5efc320b6fce7ee5b8e4eb572814702268264d2a27d1",
+        "all_audio_samples_identical": true,
+        "comparison": "Only original discarded framehash output gets setpts; repaired file decodes on its own native clock."
+      },
+      "original_file_unchanged": true,
+      "strict_decode_before": false,
+      "strict_decode_after": true,
+      "bookmarks_unchanged": true,
+      "bookmarks": 37,
+      "unavailable_bookmarks": 0,
+      "remux_wall_ms": 456.26609599999983,
+      "remux_cpu_ms": 833.248
+    },
+    {
+      "label": "firefox-cameras",
+      "result": "pass",
+      "input": "/home/dillon/review_project/tmp/local-recording-spike/quality-20261130/firefox-pinned/downloads/review-74364dc4-841b-4b84-8e10-6c23da08a6aa.webm",
+      "video": "/home/dillon/review_project/tmp/local-recording-spike/timestamp-repair-20261130/exports/firefox-cameras.webm",
+      "manifest": "/home/dillon/review_project/tmp/local-recording-spike/timestamp-repair-20261130/exports/firefox-cameras.json",
+      "repair": {
+        "policy": "bounded-video-ms-v1",
+        "tick_ms": 1,
+        "max_allowed_shift_ms": 2,
+        "repaired_packets": 4,
+        "repaired_runs": 4,
+        "max_shift_ms": 1,
+        "packets": 4077
+      },
+      "tracks": [
+        {
+          "type": "video",
+          "packets": 4077,
+          "before_equal_timestamps": 4,
+          "after_equal_timestamps": 0,
+          "payloads_and_side_data_unchanged": true,
+          "final_timestamp_unchanged": true
+        },
+        {
+          "type": "audio",
+          "packets": 9023,
+          "before_equal_timestamps": 0,
+          "after_equal_timestamps": 0,
+          "payloads_and_side_data_unchanged": true,
+          "final_timestamp_unchanged": true,
+          "audio_timestamps_unchanged": true
+        }
+      ],
+      "decoded": {
+        "video_frames": 4077,
+        "all_frame_hashes_identical": true,
+        "audio_pcm_sha256": "SHA256=b61b20dc5296c187f38270dfcaccc82c02250c6f20a88f0939f7eec201efd3ab",
+        "all_audio_samples_identical": true,
+        "comparison": "Only original discarded framehash output gets setpts; repaired file decodes on its own native clock."
+      },
+      "original_file_unchanged": true,
+      "strict_decode_before": false,
+      "strict_decode_after": true,
+      "bookmarks_unchanged": true,
+      "bookmarks": 33,
+      "unavailable_bookmarks": 0,
+      "remux_wall_ms": 246.08407899999293,
+      "remux_cpu_ms": 631.723
+    },
+    {
+      "label": "firefox-native-soak",
+      "result": "pass",
+      "input": "/home/dillon/review_project/tmp/local-recording-spike/firefox-modest-20261130/firefox/downloads/native-a3ea3b87-16db-4b9a-8546-3ab6a3ae8dda.webm",
+      "video": "/home/dillon/review_project/tmp/local-recording-spike/timestamp-repair-20261130/native-retry/firefox-native-soak.webm",
+      "manifest": "/home/dillon/review_project/tmp/local-recording-spike/timestamp-repair-20261130/native-retry/firefox-native-soak.json",
+      "repair": {
+        "policy": "bounded-video-ms-v1",
+        "tick_ms": 1,
+        "max_allowed_shift_ms": 2,
+        "repaired_packets": 1,
+        "repaired_runs": 1,
+        "max_shift_ms": 1,
+        "packets": 19672
+      },
+      "tracks": [
+        {
+          "type": "video",
+          "packets": 19672,
+          "before_equal_timestamps": 1,
+          "after_equal_timestamps": 0,
+          "payloads_and_side_data_unchanged": true,
+          "final_timestamp_unchanged": true
+        },
+        {
+          "type": "audio",
+          "packets": 33343,
+          "before_equal_timestamps": 0,
+          "after_equal_timestamps": 0,
+          "payloads_and_side_data_unchanged": true,
+          "final_timestamp_unchanged": true,
+          "audio_timestamps_unchanged": true
+        }
+      ],
+      "decoded": {
+        "video_frames": 19672,
+        "all_frame_hashes_identical": true,
+        "audio_pcm_sha256": "SHA256=ac462980756f4622a5510f2b03506e4e817c02d12c8dac195067a44f205cad4e",
+        "all_audio_samples_identical": true,
+        "comparison": "Only original discarded framehash output gets setpts; repaired file decodes on its own native clock."
+      },
+      "original_file_unchanged": true,
+      "strict_decode_before": false,
+      "strict_decode_after": true,
+      "bookmarks_unchanged": true,
+      "bookmarks": 59,
+      "unavailable_bookmarks": 0,
+      "remux_wall_ms": 1638.5720169999995,
+      "remux_cpu_ms": 2665.72,
+      "native_container_tags": {
+        "before": [
+          {
+            "language": "eng"
+          },
+          {
+            "language": "eng"
+          }
+        ],
+        "after": [
+          {},
+          {}
+        ],
+        "same_as_preserve_only_control": true
+      }
+    },
+    {
+      "label": "firefox-direct",
+      "result": "pass",
+      "input": "/home/dillon/review_project/tmp/local-recording-spike/firefox-modest-20261130/firefox/downloads/review-12bf5bb1-6bc8-4d4d-a5fe-722977bae29d.webm",
+      "video": "/home/dillon/review_project/tmp/local-recording-spike/timestamp-repair-20261130/exports/firefox-direct.webm",
+      "manifest": "/home/dillon/review_project/tmp/local-recording-spike/timestamp-repair-20261130/exports/firefox-direct.json",
+      "repair": {
+        "policy": "bounded-video-ms-v1",
+        "tick_ms": 1,
+        "max_allowed_shift_ms": 2,
+        "repaired_packets": 1,
+        "repaired_runs": 1,
+        "max_shift_ms": 1,
+        "packets": 3524
+      },
+      "tracks": [
+        {
+          "type": "video",
+          "packets": 3524,
+          "before_equal_timestamps": 1,
+          "after_equal_timestamps": 0,
+          "payloads_and_side_data_unchanged": true,
+          "final_timestamp_unchanged": true
+        },
+        {
+          "type": "audio",
+          "packets": 6210,
+          "before_equal_timestamps": 0,
+          "after_equal_timestamps": 0,
+          "payloads_and_side_data_unchanged": true,
+          "final_timestamp_unchanged": true,
+          "audio_timestamps_unchanged": true
+        }
+      ],
+      "decoded": {
+        "video_frames": 3524,
+        "all_frame_hashes_identical": true,
+        "audio_pcm_sha256": "SHA256=bcbec6d45d4d6bd7dbb9650d62bc6357b2411ac0f50c0ef97a5f3ff5b8997783",
+        "all_audio_samples_identical": true,
+        "comparison": "Only original discarded framehash output gets setpts; repaired file decodes on its own native clock."
+      },
+      "original_file_unchanged": true,
+      "strict_decode_before": false,
+      "strict_decode_after": true,
+      "bookmarks_unchanged": true,
+      "bookmarks": 16,
+      "unavailable_bookmarks": 0,
+      "remux_wall_ms": 159.31251000000339,
+      "remux_cpu_ms": 290.498
+    },
+    {
+      "label": "firefox-recovered",
+      "result": "pass",
+      "input": "/home/dillon/review_project/tmp/local-recording-spike/quality-20261130/firefox/downloads/review-3086946d-be17-4dbe-9b24-68059945bf09.webm",
+      "video": "/home/dillon/review_project/tmp/local-recording-spike/timestamp-repair-20261130/exports/firefox-recovered.webm",
+      "manifest": "/home/dillon/review_project/tmp/local-recording-spike/timestamp-repair-20261130/exports/firefox-recovered.json",
+      "repair": {
+        "policy": "bounded-video-ms-v1",
+        "tick_ms": 1,
+        "max_allowed_shift_ms": 2,
+        "repaired_packets": 0,
+        "repaired_runs": 0,
+        "max_shift_ms": 0,
+        "packets": 5160
+      },
+      "tracks": [
+        {
+          "type": "video",
+          "packets": 5160,
+          "before_equal_timestamps": 0,
+          "after_equal_timestamps": 0,
+          "payloads_and_side_data_unchanged": true,
+          "final_timestamp_unchanged": true
+        },
+        {
+          "type": "audio",
+          "packets": 12156,
+          "before_equal_timestamps": 0,
+          "after_equal_timestamps": 0,
+          "payloads_and_side_data_unchanged": true,
+          "final_timestamp_unchanged": true,
+          "audio_timestamps_unchanged": true
+        }
+      ],
+      "decoded": {
+        "video_frames": 5160,
+        "all_frame_hashes_identical": true,
+        "audio_pcm_sha256": "SHA256=bb14470aa7b7a1881c38c9ddbcb9d3e3140ab7c40e28f6fa87c6f88a65ea5443",
+        "all_audio_samples_identical": true,
+        "comparison": "Only original discarded framehash output gets setpts; repaired file decodes on its own native clock."
+      },
+      "original_file_unchanged": true,
+      "strict_decode_before": true,
+      "strict_decode_after": true,
+      "bookmarks_unchanged": true,
+      "bookmarks": 37,
+      "unavailable_bookmarks": 0,
+      "remux_wall_ms": 244.1372379999957,
+      "remux_cpu_ms": 455.68
+    },
+    {
+      "label": "firefox-recovered-unavailable",
+      "result": "pass",
+      "input": "/home/dillon/review_project/tmp/local-recording-spike/firefox-modest-20261130/firefox/downloads/review-29358769-802c-4108-82e1-ec32ef5613d7.webm",
+      "video": "/home/dillon/review_project/tmp/local-recording-spike/timestamp-repair-20261130/exports/firefox-recovered-unavailable.webm",
+      "manifest": "/home/dillon/review_project/tmp/local-recording-spike/timestamp-repair-20261130/exports/firefox-recovered-unavailable.json",
+      "repair": {
+        "policy": "bounded-video-ms-v1",
+        "tick_ms": 1,
+        "max_allowed_shift_ms": 2,
+        "repaired_packets": 1,
+        "repaired_runs": 1,
+        "max_shift_ms": 1,
+        "packets": 994
+      },
+      "tracks": [
+        {
+          "type": "video",
+          "packets": 994,
+          "before_equal_timestamps": 1,
+          "after_equal_timestamps": 0,
+          "payloads_and_side_data_unchanged": true,
+          "final_timestamp_unchanged": true
+        },
+        {
+          "type": "audio",
+          "packets": 2538,
+          "before_equal_timestamps": 0,
+          "after_equal_timestamps": 0,
+          "payloads_and_side_data_unchanged": true,
+          "final_timestamp_unchanged": true,
+          "audio_timestamps_unchanged": true
+        }
+      ],
+      "decoded": {
+        "video_frames": 994,
+        "all_frame_hashes_identical": true,
+        "audio_pcm_sha256": "SHA256=60d2949de275799ee702d12dc4b45c24074a4af3565f9e261575310ba8e14451",
+        "all_audio_samples_identical": true,
+        "comparison": "Only original discarded framehash output gets setpts; repaired file decodes on its own native clock."
+      },
+      "original_file_unchanged": true,
+      "strict_decode_before": false,
+      "strict_decode_after": true,
+      "bookmarks_unchanged": true,
+      "bookmarks": 25,
+      "unavailable_bookmarks": 1,
+      "remux_wall_ms": 61.916465999995125,
+      "remux_cpu_ms": 105.085
+    },
+    {
+      "label": "chrome-control",
+      "result": "pass",
+      "input": "/home/dillon/review_project/tmp/local-recording-spike/quality-20261130/webcam-free/chrome-720p30-v2/downloads/review-07c8b1c4-30f4-47f8-a6cf-35469681da2d.webm",
+      "video": "/home/dillon/review_project/tmp/local-recording-spike/timestamp-repair-20261130/exports/chrome-control.webm",
+      "manifest": "/home/dillon/review_project/tmp/local-recording-spike/timestamp-repair-20261130/exports/chrome-control.json",
+      "repair": {
+        "policy": "bounded-video-ms-v1",
+        "tick_ms": 1,
+        "max_allowed_shift_ms": 2,
+        "repaired_packets": 0,
+        "repaired_runs": 0,
+        "max_shift_ms": 0,
+        "packets": 1963
+      },
+      "tracks": [
+        {
+          "type": "audio",
+          "packets": 2826,
+          "before_equal_timestamps": 0,
+          "after_equal_timestamps": 0,
+          "payloads_and_side_data_unchanged": true,
+          "final_timestamp_unchanged": true,
+          "audio_timestamps_unchanged": true
+        },
+        {
+          "type": "video",
+          "packets": 1963,
+          "before_equal_timestamps": 0,
+          "after_equal_timestamps": 0,
+          "payloads_and_side_data_unchanged": true,
+          "final_timestamp_unchanged": true
+        }
+      ],
+      "decoded": {
+        "video_frames": 1963,
+        "all_frame_hashes_identical": true,
+        "audio_pcm_sha256": "SHA256=272ca366520887a0365d56aedcdb1c009fb026954f02e8207e479fbdd862ef6e",
+        "all_audio_samples_identical": true,
+        "comparison": "Only original discarded framehash output gets setpts; repaired file decodes on its own native clock."
+      },
+      "original_file_unchanged": true,
+      "strict_decode_before": true,
+      "strict_decode_after": true,
+      "bookmarks_unchanged": true,
+      "bookmarks": 31,
+      "unavailable_bookmarks": 0,
+      "remux_wall_ms": 108.95102599999518,
+      "remux_cpu_ms": 231.185
+    }
+  ],
+  "browsers": [
+    {
+      "kind": "firefox",
+      "version": "160.0.1",
+      "file_bookmark_seeks": 206,
+      "cases": [
+        {
+          "label": "firefox-webcam-free",
+          "result": "pass",
+          "seeks": 37,
+          "unavailable_bookmarks_retained": 0,
+          "max_event_frame_error_ms": 252
+        },
+        {
+          "label": "firefox-cameras",
+          "result": "pass",
+          "seeks": 33,
+          "unavailable_bookmarks_retained": 0,
+          "max_event_frame_error_ms": 165
+        },
+        {
+          "label": "firefox-native-soak",
+          "result": "pass",
+          "seeks": 59,
+          "unavailable_bookmarks_retained": 0,
+          "max_event_frame_error_ms": 84
+        },
+        {
+          "label": "firefox-direct",
+          "result": "pass",
+          "seeks": 16,
+          "unavailable_bookmarks_retained": 0,
+          "max_event_frame_error_ms": 165
+        },
+        {
+          "label": "firefox-recovered",
+          "result": "pass",
+          "seeks": 37,
+          "unavailable_bookmarks_retained": 0,
+          "max_event_frame_error_ms": 270
+        },
+        {
+          "label": "firefox-recovered-unavailable",
+          "result": "pass",
+          "seeks": 24,
+          "unavailable_bookmarks_retained": 1,
+          "max_event_frame_error_ms": 127
+        }
+      ],
+      "in_browser_remux": {
+        "result": "pass",
+        "wall_ms": 810.7154260000025,
+        "repair": {
+          "policy": "bounded-video-ms-v1",
+          "tick_ms": 1,
+          "max_allowed_shift_ms": 2,
+          "repaired_packets": 12,
+          "repaired_runs": 12,
+          "max_shift_ms": 1,
+          "packets": 11804
+        },
+        "bookmark_seeks": 37,
+        "max_event_frame_error_ms": 252,
+        "export_completed": true
+      }
+    },
+    {
+      "kind": "chrome",
+      "version": "Chrome/158.0.8127.36",
+      "file_bookmark_seeks": 116,
+      "cases": [
+        {
+          "label": "firefox-webcam-free",
+          "result": "fail",
+          "error": "Error: Timed out: presented local bookmark\n    at until (file:///home/dillon/review_project/scripts/lib/spike_browser.mjs:20:9)\n    at async verifyBookmarks (file:///home/dillon/review_project/scripts/local_recording_spike/harness.mjs:236:37)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/timestamp-repair-browser.mjs:59:34"
+        },
+        {
+          "label": "firefox-cameras",
+          "result": "pass",
+          "seeks": 33,
+          "unavailable_bookmarks_retained": 0,
+          "max_event_frame_error_ms": 165
+        },
+        {
+          "label": "firefox-native-soak",
+          "result": "pass",
+          "seeks": 59,
+          "unavailable_bookmarks_retained": 0,
+          "max_event_frame_error_ms": 84
+        },
+        {
+          "label": "firefox-direct",
+          "result": "fail",
+          "error": "Error: Timed out: presented local bookmark\n    at until (file:///home/dillon/review_project/scripts/lib/spike_browser.mjs:20:9)\n    at async verifyBookmarks (file:///home/dillon/review_project/scripts/local_recording_spike/harness.mjs:236:37)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/timestamp-repair-browser.mjs:59:34"
+        },
+        {
+          "label": "firefox-recovered",
+          "result": "fail",
+          "error": "Error: Timed out: presented local bookmark\n    at until (file:///home/dillon/review_project/scripts/lib/spike_browser.mjs:20:9)\n    at async verifyBookmarks (file:///home/dillon/review_project/scripts/local_recording_spike/harness.mjs:236:37)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/timestamp-repair-browser.mjs:59:34"
+        },
+        {
+          "label": "firefox-recovered-unavailable",
+          "result": "pass",
+          "seeks": 24,
+          "unavailable_bookmarks_retained": 1,
+          "max_event_frame_error_ms": 127
+        }
+      ],
+      "in_browser_remux": {
+        "result": "export-complete-bookmark-check-failed",
+        "wall_ms": 644.8018589999992,
+        "repair": {
+          "policy": "bounded-video-ms-v1",
+          "tick_ms": 1,
+          "max_allowed_shift_ms": 2,
+          "repaired_packets": 12,
+          "repaired_runs": 12,
+          "max_shift_ms": 1,
+          "packets": 11804
+        },
+        "error": "Error: Timed out: presented local bookmark\n    at until (file:///home/dillon/review_project/scripts/lib/spike_browser.mjs:20:9)\n    at async verifyBookmarks (file:///home/dillon/review_project/scripts/local_recording_spike/harness.mjs:236:37)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/timestamp-repair-browser.mjs:91:43",
+        "export_completed": true
+      }
+    }
+  ],
+  "chrome_original_comparison": {
+    "strict_failed_labels": [
+      "firefox-webcam-free",
+      "firefox-direct",
+      "firefox-recovered"
+    ],
+    "untouched_files_fail_same_cases": true,
+    "original_failure_diagnostics": [
+      {
+        "label": "firefox-webcam-free",
+        "diagnostics": {
+          "trace": [
+            {
+              "at": 4290.29999999702,
+              "current_ms": 60100.1,
+              "ready": 4,
+              "type": "click",
+              "id": "local-bookmark-2e559e7a-e455-40ac-ab13-f9baec6cfcdb",
+              "target_ms": 75466.76666666668
+            },
+            {
+              "at": 4305.89999999851,
+              "current_ms": 75466.766,
+              "ready": 1,
+              "type": "seeking"
+            },
+            {
+              "at": 4313.20000000298,
+              "current_ms": 75466.766,
+              "ready": 4,
+              "type": "seeked"
+            },
+            {
+              "at": 4321.79999999702,
+              "current_ms": 75466.766,
+              "ready": 4,
+              "type": "presented",
+              "media_ms": 75457
+            },
+            {
+              "at": 4489.89999999851,
+              "current_ms": 75466.766,
+              "ready": 4,
+              "type": "click",
+              "id": "local-bookmark-3f28d314-8cdd-411b-af70-a2bf36c85500",
+              "target_ms": 76700.1
+            },
+            {
+              "at": 4505.89999999851,
+              "current_ms": 76700.1,
+              "ready": 1,
+              "type": "seeking"
+            },
+            {
+              "at": 4520.60000000149,
+              "current_ms": 76700.1,
+              "ready": 4,
+              "type": "seeked"
+            },
+            {
+              "at": 4521.89999999851,
+              "current_ms": 76700.1,
+              "ready": 4,
+              "type": "presented",
+              "media_ms": 76437
+            }
+          ],
+          "current_ms": 76700.1,
+          "ready": 4,
+          "seeking": false,
+          "paused": true,
+          "done": false,
+          "frame": {
+            "expectedDisplayTime": 4311,
+            "height": 720,
+            "mediaTime": 75.457,
+            "presentationTime": 4311,
+            "presentedFrames": 21,
+            "processingDuration": 0.0003,
+            "width": 1280
+          }
+        }
+      },
+      {
+        "label": "firefox-direct",
+        "diagnostics": {
+          "trace": [
+            {
+              "at": 1429.2999999970198,
+              "current_ms": 6933.433,
+              "ready": 4,
+              "type": "click",
+              "id": "local-bookmark-9f2ebf78-1d2e-45b4-8207-95e6a92c2a1b",
+              "target_ms": 7466.766666666667
+            },
+            {
+              "at": 1444.5,
+              "current_ms": 7466.766,
+              "ready": 1,
+              "type": "seeking"
+            },
+            {
+              "at": 1589.6000000014901,
+              "current_ms": 7466.766,
+              "ready": 1,
+              "type": "presented",
+              "media_ms": 7389
+            },
+            {
+              "at": 1592.1000000014901,
+              "current_ms": 7466.766,
+              "ready": 4,
+              "type": "seeked"
+            },
+            {
+              "at": 1778.3999999985099,
+              "current_ms": 7466.766,
+              "ready": 4,
+              "type": "click",
+              "id": "local-bookmark-f8d139d9-c820-4bd1-956e-deedab4d589b",
+              "target_ms": 14466.766666666666
+            },
+            {
+              "at": 1794.1000000014901,
+              "current_ms": 14466.766,
+              "ready": 1,
+              "type": "seeking"
+            },
+            {
+              "at": 1910.7999999970198,
+              "current_ms": 14466.766,
+              "ready": 1,
+              "type": "presented",
+              "media_ms": 14283
+            },
+            {
+              "at": 1912.7000000029802,
+              "current_ms": 14466.766,
+              "ready": 4,
+              "type": "seeked"
+            }
+          ],
+          "current_ms": 14466.766,
+          "ready": 4,
+          "seeking": false,
+          "paused": true,
+          "done": false,
+          "frame": {
+            "expectedDisplayTime": 1589.5,
+            "height": 720,
+            "mediaTime": 7.389,
+            "presentationTime": 1589.5,
+            "presentedFrames": 6,
+            "processingDuration": 0.0007,
+            "width": 1280
+          }
+        }
+      },
+      {
+        "label": "firefox-recovered",
+        "diagnostics": {
+          "trace": [
+            {
+              "at": 5960,
+              "current_ms": 104500.1,
+              "ready": 4,
+              "type": "click",
+              "id": "local-bookmark-555c40c7-849a-477f-b887-a79175b7db0f",
+              "target_ms": 119375.1
+            },
+            {
+              "at": 5975.19999999553,
+              "current_ms": 119375.1,
+              "ready": 1,
+              "type": "seeking"
+            },
+            {
+              "at": 5994.69999999553,
+              "current_ms": 119375.1,
+              "ready": 4,
+              "type": "seeked"
+            },
+            {
+              "at": 6008.39999999851,
+              "current_ms": 119375.1,
+              "ready": 4,
+              "type": "presented",
+              "media_ms": 119333
+            },
+            {
+              "at": 6159.79999999702,
+              "current_ms": 119375.1,
+              "ready": 4,
+              "type": "click",
+              "id": "local-bookmark-9c2bc3bb-7396-47a7-b2e7-558f501fa9fe",
+              "target_ms": 120583.43333333333
+            },
+            {
+              "at": 6175.29999999702,
+              "current_ms": 120583.433,
+              "ready": 1,
+              "type": "seeking"
+            },
+            {
+              "at": 6201.19999999553,
+              "current_ms": 120583.433,
+              "ready": 4,
+              "type": "seeked"
+            },
+            {
+              "at": 6208.5,
+              "current_ms": 120583.433,
+              "ready": 4,
+              "type": "presented",
+              "media_ms": 120304
+            }
+          ],
+          "current_ms": 120583.433,
+          "ready": 4,
+          "seeking": false,
+          "paused": true,
+          "done": false,
+          "frame": {
+            "expectedDisplayTime": 5993.7,
+            "height": 540,
+            "mediaTime": 119.333,
+            "presentationTime": 5993.7,
+            "presentedFrames": 32,
+            "processingDuration": 0.0009,
+            "width": 960
+          }
+        }
+      }
+    ],
+    "equivalence": [
+      {
+        "label": "firefox-webcam-free",
+        "result": "pass",
+        "bookmark_frames_compared": 37,
+        "all_returned_rgba_sha256_match": true,
+        "max_original_repaired_frame_timestamp_difference_ms": 0,
+        "existing_gap_targets": [
+          {
+            "id": "3f28d314-8cdd-411b-af70-a2bf36c85500",
+            "target_ms": 76700.1,
+            "original_frame_ms": 76437,
+            "repaired_frame_ms": 76437
+          },
+          {
+            "id": "3fe6b50f-d9a7-4b82-a05c-e0b6597c048c",
+            "target_ms": 123133.43333333333,
+            "original_frame_ms": 122909,
+            "repaired_frame_ms": 122909
+          }
+        ]
+      },
+      {
+        "label": "firefox-direct",
+        "result": "pass",
+        "bookmark_frames_compared": 16,
+        "all_returned_rgba_sha256_match": true,
+        "max_original_repaired_frame_timestamp_difference_ms": 0,
+        "existing_gap_targets": [
+          {
+            "id": "f8d139d9-c820-4bd1-956e-deedab4d589b",
+            "target_ms": 14466.766666666666,
+            "original_frame_ms": 14283,
+            "repaired_frame_ms": 14283
+          }
+        ]
+      },
+      {
+        "label": "firefox-recovered",
+        "result": "pass",
+        "bookmark_frames_compared": 37,
+        "all_returned_rgba_sha256_match": true,
+        "max_original_repaired_frame_timestamp_difference_ms": 0,
+        "existing_gap_targets": [
+          {
+            "id": "9c2bc3bb-7396-47a7-b2e7-558f501fa9fe",
+            "target_ms": 120583.43333333333,
+            "original_frame_ms": 120304,
+            "repaired_frame_ms": 120304
+          }
+        ]
+      }
+    ]
+  },
+  "verification": {
+    "javascript_tests": 108,
+    "elixir_tests": 523,
+    "mix_precommit": "pass",
+    "synthetic_truncation_depths": 5,
+    "unsafe_repairs_refused": true,
+    "repeat_repair_noop": true,
+    "owned_processes_stopped": true
+  },
+  "evidence": {
+    "files": "/home/dillon/review_project/tmp/local-recording-spike/timestamp-repair-20261130/file-report.json",
+    "browsers": "/home/dillon/review_project/tmp/local-recording-spike/timestamp-repair-20261130/browser/browser-report.json",
+    "first_attempt": "/home/dillon/review_project/tmp/local-recording-spike/timestamp-repair-20261130/exports/report.json",
+    "native_control_followup": "/home/dillon/review_project/tmp/local-recording-spike/timestamp-repair-20261130/native-retry/report.json",
+    "chrome_original": "/home/dillon/review_project/tmp/local-recording-spike/timestamp-repair-20261130/browser-original/browser-report.json",
+    "chrome_equivalence": "/home/dillon/review_project/tmp/local-recording-spike/timestamp-repair-20261130/browser-equivalence-v2/browser-report.json",
+    "initial_equivalence": "/home/dillon/review_project/tmp/local-recording-spike/timestamp-repair-20261130/browser-equivalence/browser-report.json"
+  },
+  "limits": [
+    "No broader editor/player, Safari or VP9 qualification.",
+    "Native capture still emits duplicates; only opt-in exported copies are repaired.",
+    "Existing capture frame gaps, source-switch dips, weak-machine Chrome failures and mono-fold behavior are unchanged.",
+    "Native eng container tags are omitted by both preserve-only and repaired remuxes; decoder configuration is unchanged.",
+    "Unsafe repair refusals need a production fallback; original journals/files are retained.",
+    "Chrome strict bookmark checks fail for three original and repaired recordings at genuine capture gaps; the strict gate is retained as failed."
+  ]
+}

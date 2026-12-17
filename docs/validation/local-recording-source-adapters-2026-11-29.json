@@ -1,0 +1,1660 @@
+{
+  "date": "2026-11-29T22:13:53.139Z",
+  "verdict": "Feasibility demonstrated; performance and platform qualification remain open",
+  "scope": "Isolated research only. No production recording UI/routes. Controlled owned media, no actual YouTube capture.",
+  "evidence_root": "tmp/local-recording-spike/source-adapters-20261129/",
+  "long": {
+    "result": "fail",
+    "benchmark_error": "AssertionError [ERR_ASSERTION]: Slow source capture in restored: 22.959675863399575\n    at phase (file:///home/dillon/review_project/scripts/local_recording_spike/source-harness.mjs:56:3)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/source-harness.mjs:111:3",
+    "source": {
+      "generation": 3,
+      "now": 20560.5,
+      "ready": true,
+      "blocked": false,
+      "error": "",
+      "preparing": false,
+      "position": 0,
+      "duration": 1860,
+      "state": 2,
+      "volume": 80,
+      "muted": false,
+      "video_id": "slippi_replay:19e2bd5b-a6aa-4283-9d59-9e2dd9fe6ec7",
+      "live": false,
+      "seek_count": 0,
+      "playback_rate": 1,
+      "frame_index": 0,
+      "hidden": false,
+      "focused": false
+    },
+    "phases": [
+      {
+        "name": "foreground",
+        "paint_fps": 27.143981117230528
+      },
+      {
+        "name": "paused",
+        "paint_fps": 29.132569558101473
+      },
+      {
+        "name": "hidden",
+        "paint_fps": 26.20157168312163
+      },
+      {
+        "name": "restored",
+        "paint_fps": 22.959675863399575
+      }
+    ],
+    "duration_ms": 1820509.3333333335,
+    "export_bytes": 417441254,
+    "stop_to_file_ms": 8251.800000000745,
+    "implementation_unchanged": true,
+    "bookmark_count": 14,
+    "max_bookmark_frame_error_ms": 60.399999998509884,
+    "benchmark_result": "fail",
+    "revalidation": {
+      "result": "pass",
+      "implementation_unchanged": true
+    },
+    "independent_file_validation": {
+      "date": "2026-11-29T21:59:58.885Z",
+      "input": "/home/dillon/review_project/tmp/local-recording-spike/source-adapters-20261129/canvg-final/source-slippi-analysis.json",
+      "result": "pass",
+      "frames": [
+        {
+          "at_ms": 32944.5,
+          "encoded_clock_ms": 32990,
+          "camera_clocks_ms": [
+            32950,
+            32960,
+            32970,
+            32980,
+            32970
+          ],
+          "reference_frame": 1226,
+          "encoded_frame": 1229,
+          "source_rgb_mae": 7.346064814814815
+        },
+        {
+          "at_ms": 133332,
+          "encoded_clock_ms": 133400,
+          "camera_clocks_ms": [
+            133380,
+            133380,
+            133380,
+            133370,
+            133370
+          ],
+          "reference_frame": 7249,
+          "encoded_frame": 7253,
+          "source_rgb_mae": 7.752314814814815
+        },
+        {
+          "at_ms": 229988.19999999925,
+          "encoded_clock_ms": 230050,
+          "camera_clocks_ms": [
+            230030,
+            230040,
+            230040,
+            230020,
+            230020
+          ],
+          "reference_frame": 13048,
+          "encoded_frame": 13052,
+          "source_rgb_mae": 5.170138888888889
+        },
+        {
+          "at_ms": 330375.8999999985,
+          "encoded_clock_ms": 330440,
+          "camera_clocks_ms": [
+            330410,
+            330390,
+            330390,
+            330410,
+            330400
+          ],
+          "reference_frame": 19071,
+          "encoded_frame": 19075,
+          "source_rgb_mae": 7.130787037037037
+        },
+        {
+          "at_ms": 426604.69999999925,
+          "encoded_clock_ms": 426670,
+          "camera_clocks_ms": [
+            426640,
+            426620,
+            426620,
+            426630,
+            426630
+          ],
+          "reference_frame": 24845,
+          "encoded_frame": 24849,
+          "source_rgb_mae": 15.180555555555555
+        },
+        {
+          "at_ms": 530946.8999999985,
+          "encoded_clock_ms": 531040,
+          "camera_clocks_ms": [
+            531020,
+            531000,
+            531000,
+            531010,
+            531010
+          ],
+          "reference_frame": 31106,
+          "encoded_frame": 31112,
+          "source_rgb_mae": 16.34027777777778
+        },
+        {
+          "at_ms": 627042.5,
+          "encoded_clock_ms": 627100,
+          "camera_clocks_ms": [
+            627080,
+            627060,
+            627060,
+            627080,
+            627070
+          ],
+          "reference_frame": 36872,
+          "encoded_frame": 36876,
+          "source_rgb_mae": 14.944444444444445
+        },
+        {
+          "at_ms": 723073.799999997,
+          "encoded_clock_ms": 723140,
+          "camera_clocks_ms": [
+            723110,
+            723130,
+            723130,
+            723110,
+            723140
+          ],
+          "reference_frame": 42633,
+          "encoded_frame": 42637,
+          "source_rgb_mae": 8.064814814814815
+        },
+        {
+          "at_ms": 819136.3999999985,
+          "encoded_clock_ms": 819200,
+          "camera_clocks_ms": [
+            819180,
+            819160,
+            819160,
+            819170,
+            819170
+          ],
+          "reference_frame": 48397,
+          "encoded_frame": 48401,
+          "source_rgb_mae": 15.841435185185185
+        },
+        {
+          "at_ms": 915166.8999999985,
+          "encoded_clock_ms": 915230,
+          "camera_clocks_ms": [
+            915210,
+            915190,
+            915190,
+            915200,
+            915200
+          ],
+          "reference_frame": 54159,
+          "encoded_frame": 54163,
+          "source_rgb_mae": 7.606481481481482
+        },
+        {
+          "at_ms": 1011229.1999999993,
+          "encoded_clock_ms": 1011290,
+          "camera_clocks_ms": [
+            1011270,
+            1011250,
+            1011260,
+            1011270,
+            1011260
+          ],
+          "reference_frame": 59923,
+          "encoded_frame": 59927,
+          "source_rgb_mae": 16.260416666666668
+        },
+        {
+          "at_ms": 1123265.299999997,
+          "encoded_clock_ms": 1123330,
+          "camera_clocks_ms": [
+            1123300,
+            1123280,
+            1123290,
+            1123300,
+            1123290
+          ],
+          "reference_frame": 66645,
+          "encoded_frame": 66649,
+          "source_rgb_mae": 6.858796296296297
+        },
+        {
+          "at_ms": 1219297.5,
+          "encoded_clock_ms": 1219390,
+          "camera_clocks_ms": [
+            1219370,
+            1219350,
+            1219350,
+            1219370,
+            1219360
+          ],
+          "reference_frame": 72407,
+          "encoded_frame": 72413,
+          "source_rgb_mae": 8.52662037037037
+        },
+        {
+          "at_ms": 1315357.299999997,
+          "encoded_clock_ms": 1315420,
+          "camera_clocks_ms": [
+            1315400,
+            1315380,
+            1315410,
+            1315390,
+            1315420
+          ],
+          "reference_frame": 78170,
+          "encoded_frame": 78174,
+          "source_rgb_mae": 8.594907407407407
+        },
+        {
+          "at_ms": 1411420,
+          "encoded_clock_ms": 1411480,
+          "camera_clocks_ms": [
+            1411460,
+            1411440,
+            1411440,
+            1411450,
+            1411450
+          ],
+          "reference_frame": 83934,
+          "encoded_frame": 83938,
+          "source_rgb_mae": 15.075231481481481
+        },
+        {
+          "at_ms": 1507450,
+          "encoded_clock_ms": 1507510,
+          "camera_clocks_ms": [
+            1507490,
+            1507470,
+            1507470,
+            1507480,
+            1507480
+          ],
+          "reference_frame": 89696,
+          "encoded_frame": 89700,
+          "source_rgb_mae": 7.549768518518518
+        },
+        {
+          "at_ms": 1603487.6999999993,
+          "encoded_clock_ms": 1603540,
+          "camera_clocks_ms": [
+            1603520,
+            1603500,
+            1603500,
+            1603510,
+            1603510
+          ],
+          "reference_frame": 95458,
+          "encoded_frame": 95462,
+          "source_rgb_mae": 13.543981481481481
+        },
+        {
+          "at_ms": 1699543.1999999993,
+          "encoded_clock_ms": 1699610,
+          "camera_clocks_ms": [
+            1699580,
+            1699560,
+            1699560,
+            1699580,
+            1699570
+          ],
+          "reference_frame": 101222,
+          "encoded_frame": 101226,
+          "source_rgb_mae": 8.141203703703704
+        },
+        {
+          "at_ms": 1795578.0999999978,
+          "encoded_clock_ms": 1795640,
+          "camera_clocks_ms": [
+            1795610,
+            1795590,
+            1795590,
+            1795610,
+            1795600
+          ],
+          "reference_frame": 106983,
+          "encoded_frame": 106987,
+          "source_rgb_mae": 5.077546296296297
+        }
+      ],
+      "decoder": "",
+      "video": {
+        "packets": 47680,
+        "encoded_fps": 26.19047270287729,
+        "keyframes": 903,
+        "median_gap_ms": 33.999999999991815,
+        "p95_gap_ms": 61.99999999989814,
+        "max_gap_ms": 819.0000000000737
+      },
+      "bookmarks": {
+        "count": 14,
+        "max_event_frame_error_ms": 60.399999998509884
+      }
+    },
+    "packet_integrity": {
+      "date": "2026-11-29T21:59:59.306Z",
+      "input_report": "/home/dillon/review_project/tmp/local-recording-spike/source-adapters-20261129/canvg-final/source-slippi-analysis.json",
+      "result": "pass",
+      "scope": "Native committed MediaRecorder bytes versus Mediabunny export; per-track encoded packet hashes, PTS, DTS and Opus metadata",
+      "native": {
+        "chunks": 1782,
+        "bytes": 417377235,
+        "path": "/home/dillon/review_project/tmp/local-recording-spike/source-adapters-20261129/canvg-final/native-journal/native-98673c4c-33be-45b2-aaef-2648e12d0430.webm"
+      },
+      "tracks": [
+        {
+          "type": "audio",
+          "codec": "opus",
+          "packets": 30341,
+          "all_packet_hashes_match": true,
+          "all_pts_and_dts_match": true,
+          "side_data_differences": 0,
+          "decoder_config_hash_matches": true
+        },
+        {
+          "type": "video",
+          "codec": "vp8",
+          "packets": 47680,
+          "all_packet_hashes_match": true,
+          "all_pts_and_dts_match": true,
+          "side_data_differences": 0,
+          "decoder_config_hash_matches": true
+        }
+      ]
+    },
+    "pcm_integrity": {
+      "result": "pass",
+      "native": {
+        "samples": 87382080,
+        "sha256": "063af2662b8d3c13e137ab0bc1ad4e447b9059d017db0547e5350fa0284e09ce"
+      },
+      "exported": {
+        "samples": 87382080,
+        "sha256": "063af2662b8d3c13e137ab0bc1ad4e447b9059d017db0547e5350fa0284e09ce"
+      }
+    },
+    "audio_validation": {
+      "result": "pass",
+      "video": "/home/dillon/review_project/tmp/local-recording-spike/source-adapters-20261129/canvg-final/downloads/review-98673c4c-33be-45b2-aaef-2648e12d0430.webm",
+      "decoder": "",
+      "tones": [
+        {
+          "at": 3,
+          "source220": 0.00005646156253882094,
+          "host440": 0.016826673919007027,
+          "guest660": 0.017237943694432073,
+          "guest770": 0.016881427270628507,
+          "guest880": 0.01676650993409592,
+          "guest990": 0.017053323937210586,
+          "rms": 0.026960129127610213
+        },
+        {
+          "at": 20,
+          "source220": 0.00005192723048333198,
+          "host440": 0.016904592071170826,
+          "guest660": 0.0169738746821226,
+          "guest770": 0.017031109657478085,
+          "guest880": 0.01696065280413993,
+          "guest990": 0.01688933863120982,
+          "rms": 0.02683704464425414
+        },
+        {
+          "at": 1815.5093333333334,
+          "source220": 0.00006230470698600764,
+          "host440": 0.01707691791642618,
+          "guest660": 0.017056409439064238,
+          "guest770": 0.016971627747330926,
+          "guest880": 0.017078485150359493,
+          "guest990": 0.016909817432184573,
+          "rms": 0.02690902087530002
+        }
+      ]
+    },
+    "heap": {
+      "samples": 58,
+      "first_bytes": 265109885,
+      "last_bytes": 673179585,
+      "max_bytes": 737628591,
+      "max_source_references": 62,
+      "min_camera_tiles": 5
+    },
+    "implementation_sha256": {
+      "recorder.mjs": "7abdb75e91c0617150ac2f515b4595f3344145cd2de25166bfd2001bba451b49",
+      "source-adapters.mjs": "41ed8cdadeb2382a39478e91d0499f40d7a061f06f27922acebad3798b2ef1a4",
+      "canvg-source.mjs": "c515be67796f04c958dec9a50a4320e1c7dc8832401502b636b805091fdedc7b",
+      "generated/canvg.mjs": "b199b5c3b44f08bb1b0d012b6d1a1ce22df2f9c6fb751f852d9099f3e42dacb8",
+      "generated/mediabunny-preserving.mjs": "d16a53c43bfc08e2a82a3e3db53ba5c63290b442e8e1d645bf03e9b10395e4ec",
+      "package-lock.json": "72cf7ebec78f30fa0e5efbee80213ddd6deacf063eb6a43a8cdd76c7f506e968",
+      "frame-clock.mjs": "dcaa8725a48bb0e1622eef1705846492bbf58db6c943e22cb176f80c49ec18b1",
+      "storage.mjs": "cae0b67a0edfe28df6abe9cae1e41e2f4d12826f97d369329e9612cab2dce94d",
+      "mediabunny-remux.mjs": "d6d17a4c6f784d4434b0ba2a8f3fc2cc1e595d162a3012bf6f059e5094ba4b31",
+      "journal-source.mjs": "729a4e30aea407970e290458f423193a18158f24426f6d87c8ce1098caef877e",
+      "harness.mjs": "0a2e2cbc50a7273241d89fad59b13c73d679b2b313d2e9a19e5057c068af3d12",
+      "source-harness.mjs": "97fb0bcf19cfedd8f54af89dbc49cd8c7f20c9b6af1fffb0452daab328a029d8",
+      "../../assets/js/replay_native.mjs": "7ce38857278b1733db611734a782702863eceda057aaa695d710cbe06261412f",
+      "../../assets/js/playback_native.mjs": "d1d876e1c7ad692f7687307a59f60f9ba7dfcdb8e49255600430a2dadb37062b"
+    },
+    "caveat": "31-minute generated positional replay, five synthetic mesh participants. Final stylesheet/audio-routing follow-ups were tested separately, not for 30 minutes."
+  },
+  "recovery": {
+    "result": "pass",
+    "kind": "Simulated incomplete last saved block in the retained long WebM journal; original journal/export preserved. Actual process crashes are a separate test.",
+    "removed_input_bytes": 137,
+    "remux_ms": 4070.800000000745,
+    "retained_duration_ms": 1820476.9999999998,
+    "integrity": {
+      "original_packets": 78021,
+      "retained_packets": 78020,
+      "all_retained_packet_hashes_match_original_prefix": true,
+      "all_retained_timestamps_match_original_prefix": true
+    },
+    "bookmarks": [
+      {
+        "id": "ab448c24-0ebd-4e76-9cce-5e91ec2c907f",
+        "kind": "probe",
+        "recording_ms": 213.69999999925494,
+        "seek_ms": 233.43333333333334,
+        "seek_status": "available"
+      },
+      {
+        "id": "dfff7189-096f-4a12-b487-9e78369cc6c1",
+        "kind": "probe",
+        "recording_ms": 6324.199999999255,
+        "seek_ms": 6333.433333333333,
+        "seek_status": "available"
+      },
+      {
+        "id": "2aad0aea-87a8-4f60-82d1-7e8b9767469d",
+        "kind": "probe",
+        "recording_ms": 6416.199999999255,
+        "seek_ms": 6433.433333333333,
+        "seek_status": "available"
+      },
+      {
+        "id": "dc2e2057-e68e-4df9-b4aa-8e21ce8e096b",
+        "kind": "probe",
+        "recording_ms": 10483.29999999702,
+        "seek_ms": 10500.1,
+        "seek_status": "available"
+      },
+      {
+        "id": "02f86f06-b628-4c4d-8e60-5dd5e01a9bec",
+        "kind": "drawing_started",
+        "recording_ms": 10621.79999999702,
+        "seek_ms": 10633.433333333334,
+        "seek_status": "available"
+      },
+      {
+        "id": "bda684cc-76e4-4f59-a84e-5b8e9adc8c96",
+        "kind": "chat",
+        "recording_ms": 10933.29999999702,
+        "seek_ms": 10933.433333333334,
+        "seek_status": "available"
+      },
+      {
+        "id": "74c1f954-1473-4369-a027-f070a45cb64b",
+        "kind": "drawing_posted",
+        "recording_ms": 12137.199999999255,
+        "seek_ms": 12166.766666666666,
+        "seek_status": "available"
+      },
+      {
+        "id": "35e3a1a1-0a6b-4128-974f-a68c02d40650",
+        "kind": "chat",
+        "recording_ms": 13329.099999997765,
+        "seek_ms": 13333.433333333334,
+        "seek_status": "available"
+      },
+      {
+        "id": "d2ef9ec3-245f-4a94-b2d4-5f5ba26ca8a4",
+        "kind": "system",
+        "recording_ms": 13520.39999999851,
+        "seek_ms": 13533.433333333334,
+        "seek_status": "available"
+      },
+      {
+        "id": "fa513cbf-fc26-4741-8e1d-0710b0c22466",
+        "kind": "probe",
+        "recording_ms": 13576.199999999255,
+        "seek_ms": 13600.1,
+        "seek_status": "available"
+      },
+      {
+        "id": "709e7a70-b943-4bf0-8ee1-cd4cdddc87d4",
+        "kind": "probe",
+        "recording_ms": 1814292.3999999985,
+        "seek_ms": 1814300.1,
+        "seek_status": "available"
+      },
+      {
+        "id": "95b9c67b-7128-4384-95c3-3e817803ed73",
+        "kind": "system",
+        "recording_ms": 1814296.799999997,
+        "seek_ms": 1814300.1,
+        "seek_status": "available"
+      },
+      {
+        "id": "a4d69fbe-5bad-4af3-87dc-112b662f9f1e",
+        "kind": "probe",
+        "recording_ms": 1814318.0999999978,
+        "seek_ms": 1814333.4333333333,
+        "seek_status": "available"
+      },
+      {
+        "id": "a3fc52fc-3470-4e11-9b42-6d983b654bbc",
+        "kind": "probe",
+        "recording_ms": 1820531.6999999993,
+        "seek_ms": null,
+        "seek_status": "unavailable"
+      }
+    ]
+  },
+  "final_short": {
+    "result": "fail",
+    "benchmark_error": "AssertionError [ERR_ASSERTION]: Slow source capture in hidden: 23.768501490832225\n    at phase (file:///home/dillon/review_project/scripts/local_recording_spike/source-harness.mjs:56:3)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/source-harness.mjs:106:3",
+    "source": {
+      "generation": 3,
+      "now": 14471.60000000149,
+      "ready": true,
+      "blocked": false,
+      "error": "",
+      "preparing": false,
+      "position": 0,
+      "duration": 147.76666666666668,
+      "state": 2,
+      "volume": 80,
+      "muted": false,
+      "video_id": "slippi_replay:2331dd05-c31f-48ee-a63f-695851abc201",
+      "live": false,
+      "seek_count": 0,
+      "playback_rate": 1,
+      "frame_index": 0,
+      "hidden": false,
+      "focused": false
+    },
+    "phases": [
+      {
+        "name": "foreground",
+        "paint_fps": 26.360310028728662
+      },
+      {
+        "name": "paused",
+        "paint_fps": 27.46803570843304
+      },
+      {
+        "name": "hidden",
+        "paint_fps": 23.768501490832225
+      }
+    ],
+    "duration_ms": 59462,
+    "export_bytes": 13767482,
+    "stop_to_file_ms": 433.19999999925494,
+    "implementation_unchanged": true,
+    "bookmark_count": 11,
+    "max_bookmark_frame_error_ms": 53.899999998509884,
+    "implementation_sha256": {
+      "recorder.mjs": "eef884db21b254d20fa7cba96f2394fd73b7f86491094edcf9798d4790eb6e0d",
+      "source-adapters.mjs": "b50bae7bcf8e698a57d2bf6aa5e13835f50281e07701fe76c3518ebbd38888ff",
+      "canvg-source.mjs": "6c93b927d0949c31a8ec5467dc8177ab8dd1d7c878c876681b95616b610f6dcc",
+      "svg-snapshot.mjs": "ebec0f13d7ce636a4380fed11667ffcf46b3516fe81fca0b5ca4e26a6b92e788",
+      "display-audio-router.mjs": "e5e1713b0dacab74599b8ec3584e440e567a9b6805c7867f69d49318d43761ad",
+      "generated/canvg.mjs": "b199b5c3b44f08bb1b0d012b6d1a1ce22df2f9c6fb751f852d9099f3e42dacb8",
+      "generated/mediabunny-preserving.mjs": "d16a53c43bfc08e2a82a3e3db53ba5c63290b442e8e1d645bf03e9b10395e4ec",
+      "package-lock.json": "72cf7ebec78f30fa0e5efbee80213ddd6deacf063eb6a43a8cdd76c7f506e968",
+      "frame-clock.mjs": "dcaa8725a48bb0e1622eef1705846492bbf58db6c943e22cb176f80c49ec18b1",
+      "storage.mjs": "cae0b67a0edfe28df6abe9cae1e41e2f4d12826f97d369329e9612cab2dce94d",
+      "mediabunny-remux.mjs": "d6d17a4c6f784d4434b0ba2a8f3fc2cc1e595d162a3012bf6f059e5094ba4b31",
+      "journal-source.mjs": "729a4e30aea407970e290458f423193a18158f24426f6d87c8ce1098caef877e",
+      "harness.mjs": "7e1ce2d1125cde8887be429448c12c595eb9c1e09208ea50212ff47f48ad4783",
+      "source-harness.mjs": "a0be7cfcd685bcd7984503afe697b6bfef1ef11d9e1abf2f2d0e79539b983b7b",
+      "../../assets/js/replay_native.mjs": "7ce38857278b1733db611734a782702863eceda057aaa695d710cbe06261412f",
+      "../../assets/js/playback_native.mjs": "d1d876e1c7ad692f7687307a59f60f9ba7dfcdb8e49255600430a2dadb37062b"
+    },
+    "file_validation": {
+      "date": "2026-11-29T22:13:01.794Z",
+      "input": "/home/dillon/review_project/tmp/local-recording-spike/source-adapters-20261129/final-short-isolated/source-slippi-analysis.json",
+      "result": "pass",
+      "frames": [
+        {
+          "at_ms": 1072.699999999255,
+          "encoded_clock_ms": 1130,
+          "camera_clocks_ms": [
+            1100,
+            1100,
+            1090,
+            1090,
+            1100
+          ],
+          "reference_frame": 52,
+          "encoded_frame": 56,
+          "source_rgb_mae": 5.77662037037037
+        },
+        {
+          "at_ms": 4170.5,
+          "encoded_clock_ms": 4230,
+          "camera_clocks_ms": [
+            4210,
+            4200,
+            4190,
+            4190,
+            4200
+          ],
+          "reference_frame": 238,
+          "encoded_frame": 242,
+          "source_rgb_mae": 7.7407407407407405
+        },
+        {
+          "at_ms": 7265.10000000149,
+          "encoded_clock_ms": 7330,
+          "camera_clocks_ms": [
+            7310,
+            7270,
+            7290,
+            7290,
+            7300
+          ],
+          "reference_frame": 370,
+          "encoded_frame": 370,
+          "source_rgb_mae": 5.618055555555555
+        },
+        {
+          "at_ms": 10334.400000002235,
+          "encoded_clock_ms": 10400,
+          "camera_clocks_ms": [
+            10370,
+            10370,
+            10360,
+            10360,
+            10370
+          ],
+          "reference_frame": 370,
+          "encoded_frame": 370,
+          "source_rgb_mae": 5.635416666666667
+        },
+        {
+          "at_ms": 13403.300000000745,
+          "encoded_clock_ms": 13460,
+          "camera_clocks_ms": [
+            13450,
+            13410,
+            13430,
+            13430,
+            13410
+          ],
+          "reference_frame": 60,
+          "encoded_frame": 60,
+          "source_rgb_mae": 5.59837962962963
+        },
+        {
+          "at_ms": 16500.60000000149,
+          "encoded_clock_ms": 16550,
+          "camera_clocks_ms": [
+            16520,
+            16510,
+            16530,
+            16530,
+            16510
+          ],
+          "reference_frame": 237,
+          "encoded_frame": 241,
+          "source_rgb_mae": 8.074074074074074
+        },
+        {
+          "at_ms": 19562.699999999255,
+          "encoded_clock_ms": 19650,
+          "camera_clocks_ms": [
+            19610,
+            19610,
+            19600,
+            19600,
+            19610
+          ],
+          "reference_frame": 421,
+          "encoded_frame": 427,
+          "source_rgb_mae": 12.28125
+        },
+        {
+          "at_ms": 22667.400000002235,
+          "encoded_clock_ms": 22750,
+          "camera_clocks_ms": [
+            22720,
+            22720,
+            22740,
+            22740,
+            22720
+          ],
+          "reference_frame": 607,
+          "encoded_frame": 613,
+          "source_rgb_mae": 8.136574074074074
+        },
+        {
+          "at_ms": 25759.900000002235,
+          "encoded_clock_ms": 25810,
+          "camera_clocks_ms": [
+            25760,
+            25790,
+            25770,
+            25770,
+            25790
+          ],
+          "reference_frame": 793,
+          "encoded_frame": 796,
+          "source_rgb_mae": 13.636574074074074
+        },
+        {
+          "at_ms": 29065.5,
+          "encoded_clock_ms": 29150,
+          "camera_clocks_ms": [
+            29120,
+            29120,
+            29140,
+            29140,
+            29120
+          ],
+          "reference_frame": 991,
+          "encoded_frame": 997,
+          "source_rgb_mae": 19.28587962962963
+        },
+        {
+          "at_ms": 32170.300000000745,
+          "encoded_clock_ms": 32260,
+          "camera_clocks_ms": [
+            32220,
+            32250,
+            32240,
+            32240,
+            32250
+          ],
+          "reference_frame": 1177,
+          "encoded_frame": 1183,
+          "source_rgb_mae": 15.222222222222221
+        },
+        {
+          "at_ms": 35282.60000000149,
+          "encoded_clock_ms": 35330,
+          "camera_clocks_ms": [
+            35290,
+            35290,
+            35310,
+            35310,
+            35290
+          ],
+          "reference_frame": 1364,
+          "encoded_frame": 1367,
+          "source_rgb_mae": 13.650462962962964
+        },
+        {
+          "at_ms": 38332.699999999255,
+          "encoded_clock_ms": 38380,
+          "camera_clocks_ms": [
+            38330,
+            38360,
+            38340,
+            38340,
+            38360
+          ],
+          "reference_frame": 1547,
+          "encoded_frame": 1550,
+          "source_rgb_mae": 14.145833333333334
+        },
+        {
+          "at_ms": 41431.300000000745,
+          "encoded_clock_ms": 41470,
+          "camera_clocks_ms": [
+            41430,
+            41430,
+            41450,
+            41450,
+            41430
+          ],
+          "reference_frame": 1733,
+          "encoded_frame": 1736,
+          "source_rgb_mae": 10.511574074074074
+        },
+        {
+          "at_ms": 44500.300000000745,
+          "encoded_clock_ms": 44570,
+          "camera_clocks_ms": [
+            44530,
+            44560,
+            44550,
+            44550,
+            44560
+          ],
+          "reference_frame": 1918,
+          "encoded_frame": 1922,
+          "source_rgb_mae": 10.049768518518519
+        },
+        {
+          "at_ms": 47897.699999999255,
+          "encoded_clock_ms": 47960,
+          "camera_clocks_ms": [
+            47930,
+            47930,
+            47950,
+            47950,
+            47930
+          ],
+          "reference_frame": 2122,
+          "encoded_frame": 2126,
+          "source_rgb_mae": 8.113425925925926
+        },
+        {
+          "at_ms": 50986.199999999255,
+          "encoded_clock_ms": 51040,
+          "camera_clocks_ms": [
+            51000,
+            51000,
+            51020,
+            51020,
+            51000
+          ],
+          "reference_frame": 2306,
+          "encoded_frame": 2310,
+          "source_rgb_mae": 9.97337962962963
+        },
+        {
+          "at_ms": 54045.10000000149,
+          "encoded_clock_ms": 54130,
+          "camera_clocks_ms": [
+            54100,
+            54100,
+            54120,
+            54120,
+            54100
+          ],
+          "reference_frame": 2490,
+          "encoded_frame": 2496,
+          "source_rgb_mae": 6.663194444444445
+        },
+        {
+          "at_ms": 57108.5,
+          "encoded_clock_ms": 57170,
+          "camera_clocks_ms": [
+            57140,
+            57140,
+            57150,
+            57150,
+            57130
+          ],
+          "reference_frame": 2674,
+          "encoded_frame": 2678,
+          "source_rgb_mae": 15.03125
+        }
+      ],
+      "decoder": "",
+      "video": {
+        "packets": 1452,
+        "encoded_fps": 24.41895664457973,
+        "keyframes": 30,
+        "median_gap_ms": 34.99999999999659,
+        "p95_gap_ms": 61.99999999999939,
+        "max_gap_ms": 618.9999999999998
+      },
+      "bookmarks": {
+        "count": 11,
+        "max_event_frame_error_ms": 53.899999998509884
+      }
+    },
+    "audio_validation": {
+      "result": "pass",
+      "video": "/home/dillon/review_project/tmp/local-recording-spike/source-adapters-20261129/final-short-isolated/downloads/review-91e0d28f-0c76-478e-84ba-4b264657aac0.webm",
+      "decoder": "",
+      "tones": [
+        {
+          "at": 3,
+          "source220": 0.00011943242568558475,
+          "host440": 0.01679654565128637,
+          "guest660": 0.01699036719023423,
+          "guest770": 0.016980619174552705,
+          "guest880": 0.01674905428416877,
+          "guest990": 0.016935922556540976,
+          "rms": 0.02685656462244268
+        },
+        {
+          "at": 20,
+          "source220": 0.00006103992178080225,
+          "host440": 0.01702562793606344,
+          "guest660": 0.017124286350128786,
+          "guest770": 0.017016005715886778,
+          "guest880": 0.016870146951712357,
+          "guest990": 0.016805288782373393,
+          "rms": 0.026837623464287502
+        },
+        {
+          "at": 54.462,
+          "source220": 0.000020648605480698012,
+          "host440": 0.01700239940680594,
+          "guest660": 0.017009992321721942,
+          "guest770": 0.01689540729011127,
+          "guest880": 0.016967044792994955,
+          "guest990": 0.01688294622120499,
+          "rms": 0.026822807697085928
+        }
+      ]
+    },
+    "concurrent_failed": {
+      "result": "fail",
+      "benchmark_error": "AssertionError [ERR_ASSERTION]: Slow source capture in hidden: 22.35096377355754\n    at phase (file:///home/dillon/review_project/scripts/local_recording_spike/source-harness.mjs:56:3)\n    at async file:///home/dillon/review_project/scripts/local_recording_spike/source-harness.mjs:106:3",
+      "source": {
+        "generation": 3,
+        "now": 15516.699999999255,
+        "ready": true,
+        "blocked": false,
+        "error": "",
+        "preparing": false,
+        "position": 0,
+        "duration": 147.76666666666668,
+        "state": 2,
+        "volume": 80,
+        "muted": false,
+        "video_id": "slippi_replay:fc69f4e2-ab38-48ba-bd6b-ae7ca2345314",
+        "live": false,
+        "seek_count": 0,
+        "playback_rate": 1,
+        "frame_index": 0,
+        "hidden": false,
+        "focused": false
+      },
+      "phases": [
+        {
+          "name": "foreground",
+          "paint_fps": 26.772707586908943
+        },
+        {
+          "name": "paused",
+          "paint_fps": 28.08805277940397
+        },
+        {
+          "name": "hidden",
+          "paint_fps": 22.35096377355754
+        }
+      ],
+      "duration_ms": 59345,
+      "export_bytes": 13367365,
+      "stop_to_file_ms": 368
+    }
+  },
+  "fidelity": {
+    "result": "pass",
+    "browser": "160.0.1",
+    "cases": [
+      {
+        "fixture": "unranked_game1",
+        "frame": 148,
+        "rgb_mae": 0.09253922325102881,
+        "materially_different_fraction": 0.0010185185185185184,
+        "mean_paint_wall_ms": 8.911764705882353
+      },
+      {
+        "fixture": "doubles",
+        "frame": 148,
+        "rgb_mae": 0.1852025462962963,
+        "materially_different_fraction": 0.0020601851851851853,
+        "mean_paint_wall_ms": 9.64516129032258
+      },
+      {
+        "fixture": "FodPlatforms",
+        "frame": 148,
+        "rgb_mae": 0.0853491512345679,
+        "materially_different_fraction": 0.0009529320987654321,
+        "mean_paint_wall_ms": 8.614285714285714
+      },
+      {
+        "fixture": "stage-2.slp",
+        "frame": 150,
+        "rgb_mae": 0.07444508744855967,
+        "materially_different_fraction": 0.0006963734567901234,
+        "mean_paint_wall_ms": 10.059701492537313
+      },
+      {
+        "fixture": "stage-3.slp",
+        "frame": 153,
+        "rgb_mae": 0.05700488683127572,
+        "materially_different_fraction": 0.00045910493827160494,
+        "mean_paint_wall_ms": 10.859375
+      },
+      {
+        "fixture": "stage-8.slp",
+        "frame": 148,
+        "rgb_mae": 0.059866255144032925,
+        "materially_different_fraction": 0.0004803240740740741,
+        "mean_paint_wall_ms": 9.194029850746269
+      },
+      {
+        "fixture": "stage-28.slp",
+        "frame": 148,
+        "rgb_mae": 0.08319701646090535,
+        "materially_different_fraction": 0.0008449074074074074,
+        "mean_paint_wall_ms": 9.723076923076922
+      },
+      {
+        "fixture": "stage-31.slp",
+        "frame": 147,
+        "rgb_mae": 0.08083590534979423,
+        "materially_different_fraction": 0.0008082561728395062,
+        "mean_paint_wall_ms": 7.984126984126984
+      },
+      {
+        "fixture": "stage-32.slp",
+        "frame": 148,
+        "rgb_mae": 0.060034079218106995,
+        "materially_different_fraction": 0.0004803240740740741,
+        "mean_paint_wall_ms": 8.845070422535212
+      }
+    ],
+    "caveat": "Native SVG reference uses the same explicit stylesheet snapshot, with the browser interpreting the original CSS transform; full exported frames also checked independently."
+  },
+  "silent": {
+    "result": "pass",
+    "source": {
+      "generation": 3,
+      "now": 8947.60000000149,
+      "ready": true,
+      "blocked": false,
+      "error": "",
+      "preparing": false,
+      "position": 0,
+      "duration": 1860,
+      "state": 2,
+      "volume": 80,
+      "muted": false,
+      "video_id": "slippi_replay:90b991e3-4621-44af-be6a-cbe1fa3ec67c",
+      "live": false,
+      "seek_count": 0,
+      "playback_rate": 1,
+      "frame_index": 0,
+      "hidden": false,
+      "focused": false
+    },
+    "phases": [
+      {
+        "name": "foreground",
+        "paint_fps": 27.36005038974112
+      },
+      {
+        "name": "paused",
+        "paint_fps": 28.657027484722352
+      },
+      {
+        "name": "hidden",
+        "paint_fps": 29.04962911812532
+      },
+      {
+        "name": "restored",
+        "paint_fps": 26.666139928111956
+      }
+    ],
+    "duration_ms": 380217,
+    "export_bytes": 50674302,
+    "stop_to_file_ms": 1327.699999999255,
+    "implementation_unchanged": true,
+    "bookmark_count": 15,
+    "max_bookmark_frame_error_ms": 66.90000000223517,
+    "file": {
+      "date": "2026-11-29T21:54:24.186Z",
+      "input": "tmp/local-recording-spike/source-adapters-20261129/canvg-silent/source-slippi.json",
+      "result": "pass",
+      "frames": [
+        {
+          "at_ms": 8256.29999999702,
+          "encoded_clock_ms": 8320,
+          "camera_clocks_ms": [],
+          "reference_frame": 372,
+          "encoded_frame": 372,
+          "source_rgb_mae": 4.409722222222222
+        },
+        {
+          "at_ms": 24664.099999997765,
+          "encoded_clock_ms": 24720,
+          "camera_clocks_ms": [],
+          "reference_frame": 728,
+          "encoded_frame": 732,
+          "source_rgb_mae": 16.60300925925926
+        },
+        {
+          "at_ms": 41099.29999999702,
+          "encoded_clock_ms": 41160,
+          "camera_clocks_ms": [],
+          "reference_frame": 1714,
+          "encoded_frame": 1718,
+          "source_rgb_mae": 7.961805555555555
+        },
+        {
+          "at_ms": 57467,
+          "encoded_clock_ms": 57560,
+          "camera_clocks_ms": [],
+          "reference_frame": 2696,
+          "encoded_frame": 2702,
+          "source_rgb_mae": 9.032407407407407
+        },
+        {
+          "at_ms": 74689.5,
+          "encoded_clock_ms": 74750,
+          "camera_clocks_ms": [],
+          "reference_frame": 3729,
+          "encoded_frame": 3733,
+          "source_rgb_mae": 6.886574074074074
+        },
+        {
+          "at_ms": 90795.29999999702,
+          "encoded_clock_ms": 90850,
+          "camera_clocks_ms": [],
+          "reference_frame": 4696,
+          "encoded_frame": 4700,
+          "source_rgb_mae": 8.741898148148149
+        },
+        {
+          "at_ms": 106899.19999999925,
+          "encoded_clock_ms": 106960,
+          "camera_clocks_ms": [],
+          "reference_frame": 5662,
+          "encoded_frame": 5666,
+          "source_rgb_mae": 15.582175925925926
+        },
+        {
+          "at_ms": 123002.89999999851,
+          "encoded_clock_ms": 123060,
+          "camera_clocks_ms": [],
+          "reference_frame": 6628,
+          "encoded_frame": 6632,
+          "source_rgb_mae": 8.912037037037036
+        },
+        {
+          "at_ms": 141127,
+          "encoded_clock_ms": 141180,
+          "camera_clocks_ms": [],
+          "reference_frame": 7715,
+          "encoded_frame": 7719,
+          "source_rgb_mae": 7.46875
+        },
+        {
+          "at_ms": 157223.09999999776,
+          "encoded_clock_ms": 157280,
+          "camera_clocks_ms": [],
+          "reference_frame": 8681,
+          "encoded_frame": 8685,
+          "source_rgb_mae": 8.243055555555555
+        },
+        {
+          "at_ms": 173328.59999999776,
+          "encoded_clock_ms": 173390,
+          "camera_clocks_ms": [],
+          "reference_frame": 9648,
+          "encoded_frame": 9652,
+          "source_rgb_mae": 12.832175925925926
+        },
+        {
+          "at_ms": 189431.59999999776,
+          "encoded_clock_ms": 189490,
+          "camera_clocks_ms": [],
+          "reference_frame": 10614,
+          "encoded_frame": 10618,
+          "source_rgb_mae": 8.398148148148149
+        },
+        {
+          "at_ms": 205513.09999999776,
+          "encoded_clock_ms": 205570,
+          "camera_clocks_ms": [],
+          "reference_frame": 11578,
+          "encoded_frame": 11582,
+          "source_rgb_mae": 10.61574074074074
+        },
+        {
+          "at_ms": 221640.69999999925,
+          "encoded_clock_ms": 221700,
+          "camera_clocks_ms": [],
+          "reference_frame": 12546,
+          "encoded_frame": 12550,
+          "source_rgb_mae": 6.049768518518518
+        },
+        {
+          "at_ms": 237777.8999999985,
+          "encoded_clock_ms": 237840,
+          "camera_clocks_ms": [],
+          "reference_frame": 13515,
+          "encoded_frame": 13519,
+          "source_rgb_mae": 7.0405092592592595
+        },
+        {
+          "at_ms": 253883.79999999702,
+          "encoded_clock_ms": 253940,
+          "camera_clocks_ms": [],
+          "reference_frame": 14481,
+          "encoded_frame": 14485,
+          "source_rgb_mae": 9.717592592592593
+        },
+        {
+          "at_ms": 273945.19999999925,
+          "encoded_clock_ms": 274010,
+          "camera_clocks_ms": [],
+          "reference_frame": 15685,
+          "encoded_frame": 15689,
+          "source_rgb_mae": 7.24537037037037
+        },
+        {
+          "at_ms": 289985,
+          "encoded_clock_ms": 290040,
+          "camera_clocks_ms": [],
+          "reference_frame": 16647,
+          "encoded_frame": 16651,
+          "source_rgb_mae": 7.9907407407407405
+        },
+        {
+          "at_ms": 306022,
+          "encoded_clock_ms": 306080,
+          "camera_clocks_ms": [],
+          "reference_frame": 17609,
+          "encoded_frame": 17613,
+          "source_rgb_mae": 9.734953703703704
+        },
+        {
+          "at_ms": 322058,
+          "encoded_clock_ms": 322120,
+          "camera_clocks_ms": [],
+          "reference_frame": 18572,
+          "encoded_frame": 18576,
+          "source_rgb_mae": 8.472222222222221
+        },
+        {
+          "at_ms": 338098.59999999776,
+          "encoded_clock_ms": 338160,
+          "camera_clocks_ms": [],
+          "reference_frame": 19534,
+          "encoded_frame": 19538,
+          "source_rgb_mae": 7.180555555555555
+        },
+        {
+          "at_ms": 354144.799999997,
+          "encoded_clock_ms": 354200,
+          "camera_clocks_ms": [],
+          "reference_frame": 20496,
+          "encoded_frame": 20500,
+          "source_rgb_mae": 8.996527777777779
+        },
+        {
+          "at_ms": 370173.5,
+          "encoded_clock_ms": 370230,
+          "camera_clocks_ms": [],
+          "reference_frame": 21458,
+          "encoded_frame": 21462,
+          "source_rgb_mae": 7.809027777777778
+        }
+      ],
+      "decoder": "",
+      "video": {
+        "packets": 10986,
+        "encoded_fps": 28.894026306030504,
+        "keyframes": 189,
+        "median_gap_ms": 33.00000000001546,
+        "p95_gap_ms": 46.00000000000648,
+        "max_gap_ms": 519.0000000000055
+      },
+      "bookmarks": {
+        "count": 15,
+        "max_event_frame_error_ms": 66.90000000223517
+      }
+    },
+    "audio": {
+      "result": "pass",
+      "video": "/home/dillon/review_project/tmp/local-recording-spike/source-adapters-20261129/canvg-silent/downloads/review-da74b367-da65-4092-844d-fd90787c574d.webm",
+      "decoder": "",
+      "tones": [
+        {
+          "at": 3,
+          "source220": 0,
+          "host440": 0,
+          "guest660": 0,
+          "guest770": 0,
+          "guest880": 0,
+          "guest990": 0,
+          "rms": 0
+        },
+        {
+          "at": 20,
+          "source220": 0,
+          "host440": 0,
+          "guest660": 0,
+          "guest770": 0,
+          "guest880": 0,
+          "guest990": 0,
+          "rms": 0
+        },
+        {
+          "at": 375.217,
+          "source220": 0,
+          "host440": 0,
+          "guest660": 0,
+          "guest770": 0,
+          "guest880": 0,
+          "guest990": 0,
+          "rms": 0
+        }
+      ]
+    }
+  },
+  "controlled": {
+    "earlier_focus_capture": {
+      "result": "pass",
+      "phases": [
+        {
+          "name": "foreground",
+          "paint_fps": 29.33897493214987
+        },
+        {
+          "name": "another tab selected",
+          "paint_fps": 28.50035568806335
+        },
+        {
+          "name": "restored",
+          "paint_fps": 27.742849729552987
+        }
+      ],
+      "duration_ms": 57597,
+      "export_bytes": 14491228,
+      "stop_to_file_ms": 347.5,
+      "bookmark_count": 7,
+      "max_bookmark_frame_error_ms": 42
+    },
+    "integrated_audio": {
+      "result": "pass",
+      "playback": [
+        {
+          "muted": false,
+          "paused": false,
+          "volume": 1,
+          "ready": 4
+        }
+      ],
+      "inputs": 2,
+      "tones": {
+        "source220": 0.024634772899848868,
+        "host440": 0.016765617264911135,
+        "guest660": 0.010795607095329812
+      }
+    },
+    "av_alignment": {
+      "date": "2026-11-29T22:13:52.147Z",
+      "result": "pass",
+      "file": "/home/dillon/review_project/tmp/local-recording-spike/source-adapters-20261129/final-display-pulse/downloads/review-9f2bf7fe-a55f-4951-9ce3-e5244e284516.webm",
+      "visual_onsets_s": [
+        1.787,
+        3.857,
+        5.805,
+        7.785,
+        9.797,
+        11.811,
+        13.79,
+        15.803,
+        17.784,
+        19.803,
+        21.809,
+        25.868,
+        27.884
+      ],
+      "audio_onsets_s": [
+        1.825,
+        3.835,
+        5.835,
+        7.825,
+        9.825,
+        11.845,
+        13.855,
+        15.855,
+        17.855,
+        19.855,
+        21.845,
+        23.955,
+        25.955,
+        27.955
+      ],
+      "offsets": [
+        {
+          "video_s": 1.787,
+          "audio_s": 1.825,
+          "video_minus_audio_ms": -38.000000000000036
+        },
+        {
+          "video_s": 3.857,
+          "audio_s": 3.835,
+          "video_minus_audio_ms": 22.00000000000024
+        },
+        {
+          "video_s": 5.805,
+          "audio_s": 5.835,
+          "video_minus_audio_ms": -30.00000000000025
+        },
+        {
+          "video_s": 7.785,
+          "audio_s": 7.825,
+          "video_minus_audio_ms": -40.000000000000036
+        },
+        {
+          "video_s": 9.797,
+          "audio_s": 9.825,
+          "video_minus_audio_ms": -27.999999999998693
+        },
+        {
+          "video_s": 11.811,
+          "audio_s": 11.845,
+          "video_minus_audio_ms": -34.000000000000696
+        },
+        {
+          "video_s": 13.79,
+          "audio_s": 13.855,
+          "video_minus_audio_ms": -65.00000000000128
+        },
+        {
+          "video_s": 15.803,
+          "audio_s": 15.855,
+          "video_minus_audio_ms": -51.9999999999996
+        },
+        {
+          "video_s": 17.784,
+          "audio_s": 17.855,
+          "video_minus_audio_ms": -71.0000000000015
+        },
+        {
+          "video_s": 19.803,
+          "audio_s": 19.855,
+          "video_minus_audio_ms": -51.9999999999996
+        },
+        {
+          "video_s": 21.809,
+          "audio_s": 21.845,
+          "video_minus_audio_ms": -35.99999999999781
+        },
+        {
+          "video_s": 25.868,
+          "audio_s": 25.955,
+          "video_minus_audio_ms": -86.99999999999974
+        },
+        {
+          "video_s": 27.884,
+          "audio_s": 27.955,
+          "video_minus_audio_ms": -70.99999999999795
+        }
+      ],
+      "scope": "Alignment of detected source pulses; 50 ms audio window, 10 ms step. Missing pulses are reported separately, not inferred as aligned.",
+      "unmatched_audio_onsets_s": [
+        23.955
+      ],
+      "unmatched_visual_onsets_s": [],
+      "max_abs_offset_ms": 86.99999999999974,
+      "mean_video_minus_audio_ms": -44.76923076923053
+    },
+    "final_focus_capture": {
+      "result": "pass",
+      "duration_ms": 29221.999999999996,
+      "samples": 24,
+      "all_samples_unfocused": true,
+      "frame_advance": 660,
+      "conference_playback": [
+        {
+          "muted": false,
+          "paused": false,
+          "volume": 1,
+          "ready": 4
+        }
+      ],
+      "tones": {
+        "source220": 0.00005727352125991763,
+        "host440": 0.016865973484572454,
+        "guest660": 0.009079927469520533
+      }
+    },
+    "native_consent": {
+      "result": "pass",
+      "checks": [
+        "native cancellation leaves no recording/capture"
+      ],
+      "cancellation": "Permission denied by user",
+      "capture": {
+        "settings": {
+          "aspectRatio": 1.7819148936170213,
+          "cursor": "motion",
+          "deviceId": "web-contents-media-stream://7:8",
+          "displaySurface": "browser",
+          "frameRate": 30,
+          "height": 376,
+          "logicalSurface": true,
+          "resizeMode": "crop-and-scale",
+          "width": 670
+        },
+        "audio": [
+          {
+            "autoGainControl": false,
+            "channelCount": 2,
+            "deviceId": "web-contents-media-stream://7:8",
+            "echoCancellation": false,
+            "latency": 0.021333,
+            "noiseSuppression": false,
+            "restrictOwnAudio": false,
+            "sampleRate": 48000,
+            "sampleSize": 16,
+            "voiceIsolation": false
+          }
+        ]
+      },
+      "stop_reason": "capture-ended"
+    },
+    "lifecycle": {
+      "result": "pass",
+      "cases": [
+        {
+          "name": "video-only native capture",
+          "states": [
+            "ended"
+          ]
+        },
+        {
+          "name": "wrong selected tab",
+          "error": "Invalid target.",
+          "tracks": [
+            {
+              "kind": "video",
+              "state": "ended",
+              "settings": {
+                "deviceId": "web-contents-media-stream://72:8"
+              }
+            }
+          ]
+        },
+        {
+          "name": "source mute/pause, resized region, explicit end sharing",
+          "phases": [
+            {
+              "name": "playing",
+              "at": 1.3485,
+              "audible": true,
+              "source220": 0.01285982484382773,
+              "rms": 0.017664861121602433
+            },
+            {
+              "name": "muted",
+              "at": 4.8535,
+              "audible": false,
+              "source220": 0,
+              "rms": 0
+            },
+            {
+              "name": "unmuted",
+              "at": 8.361300000000744,
+              "audible": true,
+              "source220": 0.023867651662434677,
+              "rms": 0.017671258948268275
+            },
+            {
+              "name": "paused",
+              "at": 11.868800000000745,
+              "audible": false,
+              "source220": 0,
+              "rms": 0
+            },
+            {
+              "name": "resumed",
+              "at": 15.372900000002236,
+              "audible": true,
+              "source220": 0.024978368086251174,
+              "rms": 0.01765456193004558
+            }
+          ],
+          "states": [
+            "ended",
+            "ended"
+          ]
+        }
+      ]
+    },
+    "firefox_capability": {
+      "date": "2026-11-29T20:45:28.962Z",
+      "browser": "160.0.1",
+      "mode": "unsupported",
+      "result": "pass",
+      "cases": [
+        {
+          "name": "unsupported region capture",
+          "error": "Same-tab Region Capture is unavailable"
+        }
+      ],
+      "capabilities": {
+        "region": false,
+        "crop": false,
+        "display": true
+      }
+    }
+  },
+  "dependencies": {
+    "new": {
+      "library": "canvg@4.0.3",
+      "sha256": "b199b5c3b44f08bb1b0d012b6d1a1ce22df2f9c6fb751f852d9099f3e42dacb8",
+      "bytes": 108516
+    },
+    "canvg_version": "4.0.3",
+    "new_packages_including_transitives": 7,
+    "scope": "Isolated spike package only; production dependencies unchanged"
+  },
+  "limits": [
+    "24 fps phase floor failed in the long restored phase; preserve raw failure.",
+    "Whole-browser heap grew; no bounded-memory or unlimited-duration qualification.",
+    "Generated long replay does not prove 30-minute rich animated doubles.",
+    "Region Capture only proven in Chrome on Linux; Edge/Safari/physical hardware not qualified.",
+    "Browser/OS suspension can still lose uncaptured media; recovery preserves committed bytes.",
+    "Actual YouTube capture permission, media behavior and synchronized official-embed viewer remain separate work."
+  ],
+  "automated_checks": {
+    "javascript_tests": 67,
+    "elixir_tests": 523,
+    "precommit": "pass"
+  }
+}

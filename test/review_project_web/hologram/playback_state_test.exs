@@ -269,6 +269,93 @@ defmodule ReviewProjectWeb.Hologram.PlaybackStateTest do
     refute Enum.any?(effects, &match?({:control, _, _}, &1))
   end
 
+  test "a stalled large YouTube seek rebuilds only the local player once per revision" do
+    state = joined(%{playing: true}, "guest")
+    {state, _} = PlaybackState.event(state, :enable, %{})
+    {state, _} = sample(state, 2000, %{state: 1, position: 0})
+    {state, effects} = sample(state, 3900, %{state: 3, position: 11.85})
+    refute Enum.any?(effects, &match?({:recover_youtube, _, _}, &1))
+
+    {state, effects} =
+      sample(%{state | youtube_seek_delay: 1.8}, 4000, %{state: 3, position: 11.85})
+
+    assert state.youtube_seek_delay == 0.0
+    assert {:recover_youtube, "M7lc1UVf-VE", %{playing: true, position: 13.85}} in effects
+
+    {state, effects} =
+      sample(state, 8000, %{state: -1, ready: false, youtube_error_code: 5, error: "failed"})
+
+    refute Enum.any?(effects, &match?({:recover_youtube, _, _}, &1))
+    assert PlaybackState.view(state).transport_ready
+
+    {state, _} =
+      PlaybackState.event(state, :room_snapshot, %{
+        room_generation: 1,
+        snapshot: snapshot(%{revision: 2, position: 35, playing: false})
+      })
+
+    {_, effects} =
+      sample(state, 8200, %{state: -1, ready: false, youtube_error_code: 5, error: "failed"})
+
+    assert {:recover_youtube, "M7lc1UVf-VE", %{playing: false, position: 35}} in effects
+  end
+
+  test "error 5 on a paused player retries at the paused position" do
+    {state, _} = PlaybackState.event(joined(), :enable, %{})
+
+    for {code, recover?} <- [{5, true}, {101, false}, {153, false}] do
+      {_, effects} = sample(state, 2000, %{state: -1, youtube_error_code: code, error: "failed"})
+
+      assert {:recover_youtube, "M7lc1UVf-VE", %{playing: false, position: 10}} in effects ==
+               recover?
+    end
+  end
+
+  test "YouTube catches up after a slow seek without chasing its own buffering delay" do
+    state = joined(%{playing: true}, "guest")
+    {state, _} = PlaybackState.event(state, :enable, %{})
+    {state, effects} = sample(state, 2000, %{state: 1, position: 10})
+    assert {:native, "seek", 11.85} in effects
+    {state, _} = sample(state, 2010, %{state: 3, position: 11.85})
+    {state, effects} = sample(state, 3870, %{state: 1, position: 11.86})
+    assert [{:native, "seek", projected}] = Enum.filter(effects, &match?({:native, _, _}, &1))
+    assert_in_delta projected, 15.59, 0.001
+
+    {state, _} = sample(state, 3880, %{state: 3, position: projected})
+    {state, effects} = sample(state, 5740, %{state: 1, position: projected})
+    refute Enum.any?(effects, &match?({:native, "seek", _}, &1))
+    {state, effects} = sample(state, 8000, %{state: 1, position: projected + 2.26})
+    refute Enum.any?(effects, &match?({:native, "seek", _}, &1))
+
+    for playing <- [true, false] do
+      updated = snapshot(%{revision: 2, position: 40, playing: playing, server_time_ms: 9850})
+
+      {state, _} =
+        PlaybackState.event(state, :room_snapshot, %{room_generation: 1, snapshot: updated})
+
+      {_, effects} = sample(state, 9000, %{state: 1, position: 18.85})
+      assert Enum.any?(effects, &match?({:native, "seek", pos} when pos == 40, &1))
+    end
+  end
+
+  test "YouTube seek compensation respects the clip end and resets for a replacement video" do
+    state = joined(%{playing: true}, "guest")
+    {state, _} = PlaybackState.event(state, :enable, %{})
+    {state, _} = sample(state, 2000, %{state: 1, position: 10})
+    {state, _} = sample(state, 2010, %{state: 3, position: 11.85})
+    {state, effects} = sample(state, 5000, %{state: 1, position: 11.85, duration: 16})
+    assert {:native, "seek", 16} in effects
+    assert state.youtube_seek_delay == 2.5
+
+    replacement = snapshot(%{revision: 2, video_id: "YE7VzlLtp-4", position: 0})
+
+    {state, effects} =
+      PlaybackState.event(state, :room_snapshot, %{room_generation: 1, snapshot: replacement})
+
+    assert {:load, replacement.video_id} in effects
+    assert state.youtube_seek_delay == 0
+  end
+
   test "uploaded playback corrects small drift with local speed changes instead of repeated seeks" do
     source = %{kind: "local_file", id: "one", name: "Clip", duration: 100.0}
     state = joined(%{playing: true, video_id: "local_file:one", video_source: source}, "guest")

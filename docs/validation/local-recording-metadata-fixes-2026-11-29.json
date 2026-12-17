@@ -1,0 +1,255 @@
+{
+  "date": "2026-11-29T19:51:50.229Z",
+  "result": "both-issues-addressed-in-spike",
+  "user_decision": "Keep saved bookmarks whose crash-lost media is unavailable; disable their seek target and preserve original timestamps.",
+  "library": {
+    "version": "1.66.5",
+    "local_patch": "review-opus-metadata-v1",
+    "bundle_sha256": "d16a53c43bfc08e2a82a3e3db53ba5c63290b442e8e1d645bf03e9b10395e4ec",
+    "esbuild_version": "0.27.2",
+    "changes": [
+      {
+        "path": "src/input-track.d.ts",
+        "original_sha256": "1b50226115abc3e4861affee9b082e04c75246241826de006e01be0dd9f5f46d",
+        "patched_sha256": "a01e32153b2d835d4274dfd43b62838a2c5cedc99197761cbd2e4ff48803c131"
+      },
+      {
+        "path": "src/output.d.ts",
+        "original_sha256": "b1c4bf60b8a7eb823583d66609fe5cadff315d13c972a03afce5a06da30bf21a",
+        "patched_sha256": "8b47a2b07191787ff2d7b5ca95cf38d5decad6e8e08a97273c1a72f9cfe639eb"
+      },
+      {
+        "path": "src/packet.d.ts",
+        "original_sha256": "9710215d42a566f2c53f41f9b73ad8154a207feb0f3bc4470a7f3b4f5ba3738b",
+        "patched_sha256": "72e7ad770b948c6a6770dfbf33a6ce7a65a0f163af3b7390ad6afdc9e9d5e3e3"
+      },
+      {
+        "path": "src/input-track.js",
+        "original_sha256": "c503951e9af987126d2b6d31c4ac68ae7643064f6bf52477e5b2cdd44099708e",
+        "patched_sha256": "09a741c6bdf392c968a58597433737f42132f11a324cfecc73bc080b5bdd77f5"
+      },
+      {
+        "path": "src/packet.js",
+        "original_sha256": "b2bc441ccff519210fbb5e1aa5395b2b39b6b04176f302bffae53885359e7ca4",
+        "patched_sha256": "1460a356e9e7a074099bfdd57972d51eea28ad95675adccfe1343a8a12968902"
+      },
+      {
+        "path": "src/output.js",
+        "original_sha256": "ba31b73b3ea81173d0948e6a1ba8cf8b9d0d71f5bab805a2947930f103d80e9f",
+        "patched_sha256": "706a7c750b5679be7da81b87189998c99b3ce8b66a9bc6da9c8d24aa9c65f7fc"
+      },
+      {
+        "path": "src/matroska/ebml.js",
+        "original_sha256": "21c3baf0a0f945f40a5f78b5300ef179bff0b5d84b9d0c5089ebda003d69047a",
+        "patched_sha256": "1222f7d729346d910c5f818d93a10c7945f4fe216b9005527bab03d215da4731"
+      },
+      {
+        "path": "src/matroska/matroska-demuxer.js",
+        "original_sha256": "d88c23dce7f607712752c484d29d6600822f8b3952fcf1199210019358e55486",
+        "patched_sha256": "23a9a9e767b4e4377e0c4b721d04b72b7181b572f23683d3a13126027b58c1bc"
+      },
+      {
+        "path": "src/matroska/matroska-muxer.js",
+        "original_sha256": "3a08dd49fbd8201c000b0aaf025bc6ffb45b9a4c422b23e44de35e82c3bff390",
+        "patched_sha256": "6099834d84a066651f95a504e6046286f49bde227f3b9ae93e024ba0b2c7a743"
+      }
+    ],
+    "installed_package_unchanged": true,
+    "upstream_status": "Local research patch; no upstream issue or PR was submitted."
+  },
+  "audio": {
+    "native_cases": [
+      {
+        "name": "firefox",
+        "packets": [
+          {
+            "type": "video",
+            "packets": 388,
+            "all_packet_hashes_timestamps_configs_and_side_data_match": true
+          },
+          {
+            "type": "audio",
+            "packets": 717,
+            "all_packet_hashes_timestamps_configs_and_side_data_match": true
+          }
+        ],
+        "original_pcm": {
+          "samples": 688008,
+          "sha256": "7b0fabc45225090fb3c3ffbe01faa1788b72d807358a5b8679745eada29e396e"
+        },
+        "remuxed_pcm": {
+          "samples": 688008,
+          "sha256": "7b0fabc45225090fb3c3ffbe01faa1788b72d807358a5b8679745eada29e396e"
+        },
+        "full_decode_clean": true,
+        "remux_ms": 72.617883
+      },
+      {
+        "name": "chrome-long",
+        "packets": [
+          {
+            "type": "audio",
+            "packets": 30031,
+            "all_packet_hashes_timestamps_configs_and_side_data_match": true
+          },
+          {
+            "type": "video",
+            "packets": 51768,
+            "all_packet_hashes_timestamps_configs_and_side_data_match": true
+          }
+        ],
+        "original_pcm": {
+          "samples": 86489280,
+          "sha256": "bf99de9f6341fa50c02e2223278518cefda4842f0f85a34e1db0a3bdd966d308"
+        },
+        "remuxed_pcm": {
+          "samples": 86489280,
+          "sha256": "bf99de9f6341fa50c02e2223278518cefda4842f0f85a34e1db0a3bdd966d308"
+        },
+        "full_decode_clean": true,
+        "remux_ms": 2815.265806
+      },
+      {
+        "name": "chrome-headed",
+        "packets": [
+          {
+            "type": "audio",
+            "packets": 6750,
+            "all_packet_hashes_timestamps_configs_and_side_data_match": true
+          },
+          {
+            "type": "video",
+            "packets": 12034,
+            "all_packet_hashes_timestamps_configs_and_side_data_match": true
+          }
+        ],
+        "original_pcm": {
+          "samples": 19440000,
+          "sha256": "2230174815d7253921a3dc2f8ecdb35cac780608b26d8ea5c937bc4e212269aa"
+        },
+        "remuxed_pcm": {
+          "samples": 19440000,
+          "sha256": "2230174815d7253921a3dc2f8ecdb35cac780608b26d8ea5c937bc4e212269aa"
+        },
+        "full_decode_clean": true,
+        "remux_ms": 701.9210889999995
+      }
+    ],
+    "generated_variants": 24,
+    "generated_complete_audio": [
+      {
+        "name": "libvpx-opus",
+        "samples": {
+          "original": 96000,
+          "remuxed": 96000
+        },
+        "decoded_pcm_identical": true
+      },
+      {
+        "name": "libvpx-vp9-opus",
+        "samples": {
+          "original": 96000,
+          "remuxed": 96000
+        },
+        "decoded_pcm_identical": true
+      },
+      {
+        "name": "libvpx-opus-delayed",
+        "samples": {
+          "original": 96000,
+          "remuxed": 96000
+        },
+        "decoded_pcm_identical": true
+      }
+    ],
+    "fresh_firefox_packet_and_trim_metadata": [
+      {
+        "type": "video",
+        "codec": "vp8",
+        "packets": 88,
+        "all_packet_hashes_match": true,
+        "all_pts_and_dts_match": true,
+        "side_data_differences": 0,
+        "decoder_config_hash_matches": true
+      },
+      {
+        "type": "audio",
+        "codec": "opus",
+        "packets": 163,
+        "all_packet_hashes_match": true,
+        "all_pts_and_dts_match": true,
+        "side_data_differences": 0,
+        "decoder_config_hash_matches": true
+      }
+    ]
+  },
+  "bookmarks": {
+    "chrome": {
+      "browser": "Chrome/158.0.8127.36",
+      "normal_events": 3,
+      "late_events": [
+        {
+          "id": "0fcb55b4-5798-4866-ab63-bfa4ba36465f",
+          "original_time_ms": 3227.5,
+          "normal_target_ms": 3111.1,
+          "presented_frame_clock_ms": 3140,
+          "recovered_target": null
+        },
+        {
+          "id": "ceac141b-5f4e-4304-ba87-cfc2512d2582",
+          "original_time_ms": 3227.60000000149,
+          "normal_target_ms": 3111.1,
+          "presented_frame_clock_ms": 3140,
+          "recovered_target": null
+        }
+      ],
+      "actual_final_frame_clock_ms": 3140,
+      "recovered_events": 3,
+      "unavailable_controls": 2,
+      "normal_capture_end_ms": 3227.699999999255,
+      "normal_media_end_ms": 3185
+    },
+    "firefox": {
+      "browser": "160.0.1",
+      "normal_events": 3,
+      "late_events": [
+        {
+          "id": "937a1a40-296e-4d39-80f4-6595fd316762",
+          "original_time_ms": 3253,
+          "normal_target_ms": 3185.1,
+          "presented_frame_clock_ms": 3180,
+          "recovered_target": null
+        },
+        {
+          "id": "5d751ea1-6a81-4f99-b6d6-ea8c33f6d734",
+          "original_time_ms": 3253,
+          "normal_target_ms": 3185.1,
+          "presented_frame_clock_ms": 3180,
+          "recovered_target": null
+        }
+      ],
+      "actual_final_frame_clock_ms": 3180,
+      "recovered_events": 3,
+      "unavailable_controls": 2,
+      "normal_capture_end_ms": 3253,
+      "normal_media_end_ms": 3259.5
+    },
+    "preserved_long_recording": {
+      "checks": 36,
+      "max_event_to_frame_ms": 55.30000000074506
+    }
+  },
+  "validation": {
+    "node_tests": 15,
+    "mix_precommit_elixir_tests": 523,
+    "capture_scope": "Preserved 30-minute and headed captures remuxed and fully decoded; fresh short browser captures for bookmark semantics. No additional 30-minute capture rerun.",
+    "limitations": [
+      "Patch is pinned and locally maintained until an upstream equivalent is adopted.",
+      "Padded laced blocks are refused.",
+      "No new Edge/Safari, physical-device or representative hardware acceptance.",
+      "No browser/OS suspension workaround.",
+      "No MP4 crash repair."
+    ]
+  },
+  "evidence_root": "tmp/local-recording-spike/metadata-fixes-20261129"
+}

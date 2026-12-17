@@ -1,0 +1,255 @@
+#+TITLE: Phase 0 Teardown — De-risking Spikes Retrospective
+#+DATE: 2026-06-28
+#+STARTUP: overview
+#+OPTIONS: toc:2 num:t
+
+* Purpose
+  Phase 0 of the collaborative watch-party platform (see =rough_plans.org=) was a
+  set of throwaway de-risking spikes meant to validate the riskiest integrations
+  *before* committing to the architecture. This document is the teardown: a
+  consolidated breakdown of what each spike set out to prove, what was actually
+  proven (with evidence), which architecture decisions are now locked, and what
+  carries forward into Phase 1.
+
+  Source-of-truth spike write-ups this consolidates:
+  - =org_mode_plans/hologram_interop_summary.org=
+  - =org_mode_plans/membrane_recording_branch_spike.org=
+  - =docs/adr/0001-proposed-recording-export-composition-strategy.md=
+  - Live evidence captured 2026-06-28 for the RTC-layer + integration spikes.
+
+* Phase 0 Objective (recap)
+  The three planned spikes from =rough_plans.org=:
+  1. *Hologram interop* — can Hologram drive stateful, event-heavy browser-native
+     APIs (WebRTC, canvas) cleanly?
+  2. *Membrane recording-branch* — can a source video + participant media +
+     overlay + mixed audio be recomposed into one synced MP4?
+  3. *Membrane RTC-layer decision* — build on raw =membrane_webrtc_plugin= or the
+     higher-level RTC engine (Fishjam umbrella)?
+
+  A fourth, *integration* spike was added during execution to close the seam the
+  first three left open: Hologram-owned WebRTC ↔ Membrane media engine, end to end.
+
+* Verdict — Go
+  All Phase 0 risks are either retired or downgraded to known, scoped follow-ups.
+  The chosen stack (Hologram client + Membrane server + Phoenix transport) is
+  validated end to end for the MVP slice. Proceed to Phase 1.
+
+  | Spike                         | Result        | Blocking risk remaining |
+  |-------------------------------+---------------+-------------------------|
+  | 1. Hologram interop           | Pass          | none                    |
+  | 2. Membrane recording branch  | Partial pass  | native compositor TBD   |
+  | 3. Membrane RTC-layer         | Pass          | none for MVP topology   |
+  | 4. Hologram ↔ Membrane seam   | Pass          | none                    |
+
+* Spike 1 — Hologram Interop  [PASS]
+** What it set out to prove
+   Hologram can establish a browser WebRTC peer connection through JS interop,
+   drive canvas drawing, hold long-lived native JS objects across events, and
+   subscribe to JS event emitters feeding state back into Hologram.
+** Proven
+   - Hologram coexists with the Phoenix app on a dev-only route
+     (=/dev/spikes/hologram-interop=, gated by =HOLOGRAM_START=1= / =mix holo=).
+   - Canvas drawing: hot rendering stays local in JS; Hologram receives
+     normalized stroke telemetry and can replay stored stroke state.
+   - WebRTC datachannel loopback + ping/pong worked through Hologram-driven JS.
+   - Event-heavy native callbacks (icecandidate, connection/ice state, datachannel,
+     message) flow back into Hologram state.
+** Key finding — the interop boundary
+   Recommended boundary (now a project convention):
+   - *JS facade/registry owns* imperative browser-native resources:
+     =RTCPeerConnection=, =MediaStream=, =CanvasRenderingContext2D=, pointer
+     listeners, lifecycle/cleanup.
+   - *Hologram owns* semantic/replayable state: normalized stroke data, opaque
+     resource IDs, UI/status telemetry.
+   Plain JS objects stored *directly* in Hologram state did not preserve mutable
+   identity reliably; the *registry + opaque ID* pattern did. Use opaque IDs for
+   browser-native resources.
+** Not covered (deferred to spike 4)
+   No webcam/mic, no Membrane, no STUN/TURN, no real signaling server — loopback only.
+
+* Spike 2 — Membrane Recording Branch  [PARTIAL PASS]
+** What it set out to prove
+   The hardest export assumption: source video + participant media + overlay +
+   mixed audio → one synchronized MP4, preserving the locked constraint that
+   exports are recomposed server-side from pristine material (never client pixels).
+** Proven (evidence pass)
+   - Membrane MP4 demux/remux for H.264/AAC *and* H.265/AAC samples.
+   - A deterministic final MP4 (=watch_party_recompose_spike.mp4=) containing:
+     watched/source video, playback pause/freeze/resume semantics, participant
+     picture-in-picture, drawing-like overlay during the paused interval, and one
+     mixed AAC audio track. Probe: MP4, 10.0s, H.264 High 1280x720 30fps 300 frames,
+     AAC LC stereo 44100Hz.
+** Caveat
+   Final video composition used the *FFmpeg CLI as a deterministic oracle*, because
+   no Membrane-native video compositor is pinned. =Membrane.MP4.Demuxer=,
+   =Muxer.ISOM=, =File.Sink= are validated as native building blocks; the
+   compositor choice (=membrane_smelter_plugin= is the lead candidate) is unresolved.
+** Decision recorded
+   ADR-0001 (Status: *Proposed*): default to *post-session server-side
+   recomposition* from source + event-sourced playback timeline + participant
+   recordings + persisted drawing events + mixed audio. Browser screen capture
+   rejected for final export. Revisit/accept after a compositor is validated.
+   
+* Spike 3 — Membrane RTC-layer Decision  [PASS]
+** What it set out to prove
+   Whether to build on raw =membrane_webrtc_plugin= or the higher-level RTC engine,
+   plus the native-dependency / signaling / ICE / DTLS-SRTP / fixed-UDP-port deploy
+   story.
+** Decision — build on the raw plugin
+   Raw =membrane_webrtc_plugin= (v0.26.5) is viable; the Fishjam/RTC-engine layer
+   is not needed for the MVP topology. A full browser→server→browser WebRTC echo
+   runs at =/spikes/webrtc-echo= (=ReviewProjectWeb.WebRTCSpikes.EchoLive= +
+   =ReviewProject.MediaSpikes.WebRTCEchoPipeline=).
+** What was learned along the way
+   - *Use the plugin's own components, not hand-rolled signaling.* The original
+     attempt reimplemented ~590 lines of JS SDP/ICE munging and failed. Replacing
+     it with the plugin's =Membrane.WebRTC.Live.Capture= / =Live.Player= (and their
+     =createCaptureHook= / =createPlayerHook= JS) made it work immediately.
+   - *Pipeline crashes propagate.* =Membrane.Pipeline.start_link= links to the
+     LiveView; a pipeline crash killed the LiveView and produced a browser
+     reconnect loop (symptom: dozens of accumulating PeerConnections).
+   - *Audio needed one element.* The Source emits depayloaded audio as
+     =%Membrane.RemoteStream{content_format: Opus}=, which the Sink input does not
+     accept (it wants raw =Membrane.Opus=). =Membrane.Opus.Parser= bridges them.
+     The pipeline now echoes audio + video by default.
+   - *Fixed UDP port ranges work.* Source ICE 50000–50020, Sink ICE 50021–50040,
+     plus an =ice_ip_filter= that excludes 100.64.0.0/10 (CGNAT/Tailscale) so the
+     local LAN host candidate is selected over unroutable ones.
+   - *DTLS interop is fine* at the pinned stack (=ex_webrtc ~> 0.17=,
+     =ex_ice ~> 0.16=, overridden in =mix.exs=); the earlier "DTLS stuck" concern
+     did not reproduce.
+** Evidence (headless Chrome + CDP, fake media)
+   Both PCs reach =connected=; ~20fps 640x480; capture sent ~760 video + 636 audio
+   packets; player received 636 audio + 254 video frames decoded; server-side ICE
+   candidates landed on :50002 (capture) and :50032 (player). Audio round-trip
+   exact (636 sent == 636 received).
+
+* Spike 4 — Hologram ↔ Membrane Integration Seam  [PASS]
+** Why it was added
+   Spikes 1 and 3 each proved one half but never ran together: spike 1 was
+   same-page loopback (no server/Membrane); spike 3 used LiveView signaling, not
+   Hologram. The real Phase-1 player is a *Hologram* page, so the untested seam was
+   "Hologram-owned browser PeerConnection ↔ Membrane Source/Sink".
+** What it proves
+   At =/dev/spikes/hologram-webrtc= (gated by =:hologram_spikes= / =mix holo=):
+   a Hologram-driven JS facade owns the browser PeerConnections, signaling rides
+   =Membrane.WebRTC.PhoenixSignaling= (a plain Phoenix socket, *no LiveView*), and
+   the Membrane echo pipeline is started *server-side by a Hologram command*. Audio
+   + video echo both directions. Then a Hologram-owned drawing canvas overlays the
+   *live* echoed video.
+** How the pieces fit
+   - Endpoint: =socket "/signaling", Membrane.WebRTC.PhoenixSignaling.Socket=.
+   - JS facade =membrane_webrtc_probe.mjs= holds PCs via the registry/opaque-id
+     pattern; imports the Phoenix =Socket= straight from
+     =deps/phoenix/priv/static/phoenix.mjs= (Hologram resolves =js_import from:= to
+     an absolute path at compile time, then esbuild --bundle follows the relative
+     import).
+   - Browser signaling contract: join channel =<id>=,
+     =channel.push(id, JSON.stringify({type,data}))=, =channel.on(id, payload=>…)=.
+     Capture channel =<base>_capture= (browser offers → Source), player channel
+     =<base>_player= (Sink offers → browser answers).
+   - Hologram commands run in a *transient HTTP request process*, so the pipeline
+     must be started *unlinked*. =ReviewProject.MediaSpikes.EchoSessions= (a small
+     ETS-backed GenServer in the app tree when =:hologram_spikes=) starts via
+     =Membrane.Pipeline.start/2= and tracks by =base_id= for teardown.
+   - The plugin's =Signaling= buffers early messages (peer_b nil → message_queue),
+     so client-connect vs pipeline-start ordering is safe.
+   - Telemetry: facade calls =globalThis.Hologram.dispatchAction(…)= → Hologram
+     action → =put_state= → DOM.
+** Drawing over live video (headline product interaction)
+   A =<canvas id="membrane-overlay">= sits over =#membrane-player=, reusing spike
+   1's =canvas_probe.mjs= unchanged. Strokes are normalized (0–1) and stored in
+   Hologram state; Enable / Replay / Clear.
+** Evidence (CDP, fake media)
+   Both PCs connected; audio + video both directions; 235+ frames decoded; Hologram
+   DOM live-updated to "capture connected / player connected", ready=true. Drawing:
+   one stroke → stroke_count 1 in Hologram state + 1209 rendered px; wiping the
+   canvas imperatively then *Replay from Hologram state* re-rendered 1175 px
+   (event-sourced replay proven); player kept decoding frames throughout.
+
+* Architecture Decisions Locked by Phase 0
+  1. *Client UI = Hologram*; imperative browser-native resources live behind a
+     small JS facade keyed by opaque IDs. Drawing state is normalized + Hologram-owned.
+  2. *Media engine = raw =membrane_webrtc_plugin=* (not Fishjam) for the MVP.
+  3. *Signaling transport is decoupled from UI.* =Membrane.WebRTC.Signaling= is the
+     primitive; the production Hologram player uses =PhoenixSignaling=, not
+     =Live.Player=. (=Live.Capture/Player= remain a fine quick harness; Hologram
+     pages use their own router and don't compose inside =live_session=.)
+  4. *Export = post-session recomposition* from source + event logs (ADR-0001,
+     Proposed) — independent of how live video is delivered.
+  5. *Event-sourced model is consistent across concerns*: normalized, video-anchored
+     stroke/playback events drive live sync, live drawing, and final recompose.
+
+* Consolidated Risk Register
+** Retired
+   - Hologram maturity for stateful browser interop (spike 1 + 4).
+   - Raw plugin viability: native deps, ICE, DTLS/SRTP, fixed UDP ports (spike 3).
+   - Audio echo format mismatch (Opus.Parser bridge).
+   - Hologram ↔ Membrane signaling seam (spike 4).
+   - DTLS interop at the pinned ex_webrtc/ex_ice stack.
+** Open (scoped follow-ups, non-blocking)
+   - *Membrane-native video compositor* unselected (Smelter vs FFmpeg oracle) — ADR-0001.
+   - *Participant media artifact strategy* for recompose (recorded tracks vs live branch).
+   - *Video-time stroke anchoring*: strokes currently timestamped with
+     =performance.now()=; Phase 2 needs ={video_timestamp, normalized_pos, style}=
+     plus broadcast/persistence of the event log.
+   - *Multi-participant topology* (mesh vs SFU sizing) — depends on the open
+     concurrency question; only 1:1 echo was exercised.
+   - *Session lifecycle/cleanup*: spike =EchoSessions= leaks a pipeline on raw tab
+     close (Stop button only); production must tie sessions to room/presence.
+   - *TURN* not exercised (STUN + LAN only); needed for real NAT traversal/deploy.
+   - *H.265 native decode/compose* unproven (remux only).
+
+* Verification Methodology (reusable)
+  All live spikes were verified headlessly with Chrome + Chrome DevTools Protocol
+  using =--use-fake-device-for-media-stream --use-fake-ui-for-media-stream=, an
+  injected =RTCPeerConnection= monitor (=.pi/skills/webrtc-browser-test-harness=),
+  and =getStats()=-based assertions on packets/frames/candidate ports — plus reading
+  Hologram-updated DOM stat nodes to confirm the server→client telemetry loop.
+  Synthetic strokes were dispatched via =Input.dispatchMouseEvent=. Keep this as the
+  Phase 1 browser-test harness.
+
+* Carry-forward into Phase 1
+  1. Rooms & session lifecycle: replace spike =EchoSessions= with room/presence-tied,
+     supervised pipeline sessions; signaling IDs derived from room + participant.
+  2. Promote the Hologram player facade (=membrane_webrtc_probe.mjs= pattern) +
+     =PhoenixSignaling= as the real conferencing client; retire =Live.Capture/Player=.
+  3. Decide conferencing topology once max-participants-per-room is answered.
+  4. Define the event-log schema (playback + drawing) before building persistence;
+     this schema is shared by live sync, live drawing, and the Phase 3 recompose.
+  5. Add TURN to the deploy story; make =ice_ip_filter= / port ranges per-host config.
+
+* Open Product Questions (still unanswered, drive infra)
+  - Max concurrent participants per room? (mesh vs SFU sizing)
+    - Answer: 4 max mesh, SFU 32 (for now, complete spitball for SFU sizing).
+  - Typical session length + how fast must export be ready? (real-time-ish vs background)
+    - Answer: Ideally, exports are ready shortly after sessions end, but true real time is unnecessary.  Unacceptable to have users wait for several minutes after session ends, however.
+  - Expected video lengths/resolutions? (storage + transcode cost)
+    - Answer: I expect sessions to be anywhere from ~10 minutes to a little over an hour.
+  - Auth / accounts / room access model?
+    - Answer: Actual unaccounted for question.
+
+* Spike Index (routes, files, gating)
+  | Spike | Route                          | Gate                  |
+  |-------+--------------------------------+-----------------------|
+  | 1     | /dev/spikes/hologram-interop   | HOLOGRAM_START=1      |
+  | 3     | /spikes/webrtc-echo            | (normal dev server)   |
+  | 4     | /dev/spikes/hologram-webrtc    | HOLOGRAM_START=1      |
+
+  Key code:
+  - =lib/review_project/media_spikes/webrtc_echo_pipeline.ex= (shared echo pipeline, audio+video)
+  - =lib/review_project/media_spikes/echo_sessions.ex= (spike session manager)
+  - =lib/review_project_web/live/webrtc_spikes/echo_live.ex= (LiveView echo harness)
+  - =lib/review_project_web/hologram/spikes/membrane_webrtc_page.ex= + =membrane_webrtc_probe.mjs= (seam + drawing)
+  - =lib/review_project_web/hologram/spikes/hologram_interop_page.ex= + =canvas_probe.mjs= / =webrtc_probe.mjs= (interop)
+  - =lib/review_project_web/endpoint.ex= (=/signaling= socket)
+  - =priv/media_spikes/recording_branch/= (recording artifacts + SUMMARY.md)
+  - =docs/adr/0001-proposed-recording-export-composition-strategy.md=
+
+  Run both live spikes from one server with: =mix holo= (sets HOLOGRAM_START=1).
+
+* Status of this teardown
+  - All Phase 0 spikes complete. Recommendation: *Go* to Phase 1.
+  - Throwaway spike code may stay as living reference until the Phase 1 equivalents
+    land; =assets/js/webrtc_spike_hooks.js= is superseded and can be deleted.
+  - ADR-0001 remains *Proposed* pending the compositor decision.

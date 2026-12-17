@@ -1,0 +1,14 @@
+{
+  "name": "review-local-recording-spike",
+  "private": true,
+  "type": "module",
+  "description": "Isolated browser-local recording and recovery research",
+  "scripts": {
+    "prepare:media": "node prepare-mediabunny.mjs",
+    "prepare:svg": "node prepare-canvg.mjs"
+  },
+  "dependencies": {
+    "canvg": "4.0.3",
+    "mediabunny": "1.66.5"
+  }
+}

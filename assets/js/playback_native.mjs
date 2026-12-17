@@ -51,10 +51,10 @@ export function createPlaybackNative(env = globalThis) {
     const ready = r.ready && !r.preparing && actualId(r) === r.videoId;
     let values = {};
     if (r.ready) {
-      const muted = r.provider === "slippi_replay" ? r.muted : r.player.isMuted();
+      const muted = r.provider === "slippi_replay" || r.pauseOnStart ? r.muted : r.player.isMuted();
       values = {
         position: finite(r.player.getCurrentTime(), 0),
-        duration: finite(r.player.getDuration(), 0),
+        duration: finite(r.player.getDuration(), 0) || r.recoveryDuration || 0,
         state: finite(r.player.getPlayerState(), -1),
         playback_rate: finite(r.player.getPlaybackRate?.(), 1),
         volume: r.provider === "slippi_replay" ? r.volume : finite(r.player.getVolume(), r.volume),
@@ -70,9 +70,10 @@ export function createPlaybackNative(env = globalThis) {
       ready,
       blocked: r.blocked,
       error: r.error,
+      youtube_error_code: r.youtubeErrorCode ?? null,
       preparing: r.preparing,
       position: 0,
-      duration: 0,
+      duration: r.recoveryDuration || 0,
       state: -1,
       volume: r.volume,
       muted: r.muted,
@@ -134,12 +135,22 @@ export function createPlaybackNative(env = globalThis) {
     }, 100);
     return generation;
   };
-  const load = (expected, videoId, source = null, frameAt = null) => {
+  const load = (expected, videoId, source = null, frameAt = null, resume = null) => {
     const r = resource;
     if (!r || r.generation !== expected || !current(r)) return;
     if(env.dispatchEvent)env.dispatchEvent(new env.CustomEvent("review:player-reset"));
     const priorSample = read();
     if(priorSample) {r.volume=priorSample.volume;r.muted=priorSample.muted;}
+    r.youtubeErrorCode = null;
+    r.recoveryDuration = resume ? priorSample?.duration : 0;
+    r.resume = resume;
+    r.pauseOnStart = resume?.playing === false;
+    if (resume) {
+      r.loadVersion = (r.loadVersion || 0) + 1;
+      r.player?.destroy();
+      r.frame?.remove();
+      Object.assign(r, {player: null, frame: null, ready: false, loading: false});
+    }
     r.replayAbort?.abort();
     (env.ReviewReplayResources || ReplayUpload).retainSource(source);
     r.provider = source?.kind || "youtube";
@@ -272,6 +283,7 @@ export function createPlaybackNative(env = globalThis) {
           playsinline: "1",
           controls: "1",
         });
+        if (resume) url.searchParams.set("start", String(Math.floor(resume.position)));
         frame.id = "youtube-player";
         frame.src = url.href;
         frame.title = "YouTube video player";
@@ -294,15 +306,24 @@ export function createPlaybackNative(env = globalThis) {
               clearTimeout(r.timeout);
               r.ready = true;
               r.player.setVolume(r.volume);
-              if (r.muted) r.player.mute();
-              r.player.cueVideoById({ videoId: r.videoId, startSeconds: 0 });
+              if (r.muted || r.pauseOnStart) r.player.mute();
+              // A cued thumbnail has no decoded frame. For a paused recovery
+              // start silently and wait for the player to actually pause.
+              if (r.resume && r.resume === resume) r.player.playVideo();
+              else r.player.cueVideoById({videoId: r.videoId, startSeconds: 0});
               sample(r);
             },
             onStateChange: () => {
               if (validLoad()) {
                 const state = r.player.getPlayerState();
-                if ([1, 5].includes(state) && actualId(r) === r.videoId)
-                  r.preparing = false;
+                if (actualId(r) === r.videoId) {
+                  if (r.pauseOnStart && state === 1) r.player.pauseVideo();
+                  else if (r.pauseOnStart && state === 2) {
+                    r.pauseOnStart = false;
+                    r.preparing = false;
+                    if (!r.muted) r.player.unMute();
+                  } else if (state === 1 || (state === 5 && !r.resume)) r.preparing = false;
+                }
                 if (state === 1) r.blocked = false;
                 sample(r);
               }
@@ -310,11 +331,13 @@ export function createPlaybackNative(env = globalThis) {
             onAutoplayBlocked: () => {
               if (validLoad()) {
                 r.blocked = true;
+                if (actualId(r) === r.videoId) r.preparing = false;
                 sample(r);
               }
             },
             onError: (event) => {
               if (validLoad()) {
+                r.youtubeErrorCode = event.data;
                 r.error = playerError(event.data);
                 sample(r);
               }
@@ -344,7 +367,7 @@ export function createPlaybackNative(env = globalThis) {
       r.player.seekTo(value, true);
     } else if (operation === "rate" && r.provider === "local_file") r.player.setPlaybackRate(value);
     else if (operation === "volume") r.player.setVolume(value);
-    else if (operation === "mute") value ? r.player.mute() : r.player.unMute();
+    else if (operation === "mute" && !r.pauseOnStart) value ? r.player.mute() : r.player.unMute();
   };
   const mount = () => {
     const next = env.document.getElementById("video-player-host");
@@ -397,10 +420,14 @@ export function createPlaybackNative(env = globalThis) {
       clearTimeout(resource.timeout);
       resource.player?.destroy();
       resource.frame?.remove();
-      Object.assign(resource, { player: null, frame: null, ready: false, loading: false, videoId: "", active: false });
+      Object.assign(resource, { player: null, frame: null, ready: false, loading: false, videoId: "", active: false, recoveryDuration: 0, resume: null, pauseOnStart: false, youtubeErrorCode: null });
     },
     now,
     read,
+    captureReplayFrame: () => {
+      if (!resource || !current(resource) || !read()?.ready || resource.provider !== "slippi_replay") return null;
+      return resource.player.captureFrame();
+    },
     stop: () => {
       destroy();
       return ++generation;

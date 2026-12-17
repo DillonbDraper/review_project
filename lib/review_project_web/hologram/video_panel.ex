@@ -90,14 +90,14 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
       </div>
       <div class="playback-controls" aria-label="Playback controls">
         <div class="playback-toolbar">
-          <button id="video-play-pause" type="button" class="primary-button" $click="toggle" disabled={!@can_control || !@video_id || @busy || !@ready || @unsupported}>
+          <button id="video-play-pause" type="button" class="primary-button" $click="toggle" disabled={!@can_control || !@video_id || @busy || !@transport_ready || @unsupported}>
             {%if @ended}Replay{%else}{%if @playing}Pause{%else}Play{/if}{/if}
           </button>
           <span id="video-time" class="playback-time" aria-live="off">{@elapsed} <span aria-hidden="true">/</span> {@total}</span>
           <span id="video-authority" class="playback-authority">{%if @can_control}You control playback{%else}Controlled by {@controller_name}{/if}</span>
         </div>
         <label class="sr-only" for="video-seek">Seek video</label>
-        <input id="video-seek" class="playback-seek" type="range" min="0" max={@duration} step="0.1" value={@position} $input={:preview_seek, generation: @player_generation} $change.debounce(200)={:seek, generation: @player_generation, authority_revision: @authority_revision, revision: @playback_revision} disabled={!@can_control || !@ready || @duration <= 0 || @busy} aria-valuetext={@elapsed} />
+        <input id="video-seek" class="playback-seek" type="range" min="0" max={@duration} step="0.1" value={@position} $input={:preview_seek, generation: @player_generation} $change.debounce(200)={:seek, generation: @player_generation, authority_revision: @authority_revision, revision: @playback_revision} disabled={!@can_control || !@transport_ready || @duration <= 0 || @busy} aria-valuetext={@elapsed} />
         <div class="playback-local-controls">
           {%if !@replay_source}
           <button id="video-mute" type="button" class="secondary-button" $click="mute" disabled={!@ready} aria-pressed={if(@muted, do: "true", else: "false")}>{%if @muted}Unmute video{%else}Mute video{/if}</button>
@@ -909,6 +909,11 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
 
   defp perform(component, state, {:native, operation, value}) do
     JS.call(:Player, :command, [state.generation, operation, value])
+    component
+  end
+
+  defp perform(component, state, {:recover_youtube, id, resume}) do
+    JS.call(:Player, :load, [state.generation, id, nil, nil, resume])
     component
   end
 

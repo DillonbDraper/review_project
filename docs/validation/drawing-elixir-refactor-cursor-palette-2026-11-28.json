@@ -1,0 +1,14 @@
+{
+  "date": "2026-11-28T22:31:08.246Z",
+  "browser": "Chrome/157.0.8103.38",
+  "checks": [
+    "eraser cursor is an outlined circle centered on the pointer with the eraser footprint",
+    "circular cursor follows content resizing and stays in CSS pixels at DPR 2",
+    "clicking inside the palette Shadow DOM keeps it open",
+    "outside toolbar click closes the palette and selecting Pencil restores its cursor",
+    "clicking elsewhere on the stage also closes the palette",
+    "navigation releases picker resources without browser errors"
+  ],
+  "result": "pass",
+  "errors": []
+}

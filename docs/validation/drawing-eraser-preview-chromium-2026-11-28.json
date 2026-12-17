@@ -1,0 +1,81 @@
+{
+  "date": "2026-11-29T00:03:00.114Z",
+  "browser": "Chrome/157.0.8103.38",
+  "videoFixture": "/tmp/uploaded-video-room.webm",
+  "consoleCapture": "in-page errors; CDP profiler log streaming disabled",
+  "checks": [
+    "solo replay: erasing a blank draft cannot cut into newer pencil ink after completion",
+    "solo replay: requested Phosphor icons with hover text, accessible names and compact buttons; right-aligned Save/Discard, Destroy/Undo/Discard and playback workflow",
+    "solo Eraser cuts only the swept section; Destroy removes the complete stroke; Undo and Save retain the correct geometry",
+    "new marker ink over an erased gap survives synchronization, Save and Discard; Undo preserves eraser ordering",
+    "pinned RGB picker mounts in Hologram, updates swatch and retains its Shadow DOM",
+    "navigation releases drawing and picker resources",
+    "five-participant replay: a delayed no-op eraser acknowledgment does not cut into newer synchronized ink",
+    "five-participant room: live normalized drawing reaches four read-only guests",
+    "shared replay: unsaved Play saves once and stays playing despite delayed replies and duplicate drawing updates",
+    "partial erasing, Destroy and Undo synchronize across five participants; Save stays enabled during stroke batches",
+    "Drawing Bot host seek reopens and edits in place; guests cannot seek; one chat entry remains",
+    "Slippi letterboxing, resize and device-pixel-ratio geometry remain aligned",
+    "five-participant local video: a delayed no-op eraser acknowledgment does not cut into newer synchronized ink",
+    "shared local video: unsaved Play saves once with no pause/rewind, timer gap or Retry under delayed updates",
+    "direct local video: automatic save before shared and native play, saved host revisit",
+    "uncertain commit acknowledgment retains paused overlay; Retry resumes pending play without duplicate bot entry",
+    "native video seek saves the draft before shared movement and leaves the new position paused",
+    "YouTube toolbar is greyed out with default cursors, disabled tools, and the requested dismissible info popover",
+    "YouTube excludes overlay and disables tools; replaced-source entries show Source unavailable"
+  ],
+  "result": "pass",
+  "autosaves": [
+    {
+      "label": "shared replay: unsaved Play saves once and stays playing despite delayed replies and duplicate drawing updates",
+      "elapsedMs": 1427.7999999970198,
+      "playDelayMs": 87.89999999850988,
+      "positionAdvance": 1.3397999999970196,
+      "replayFrameAdvance": 79,
+      "videoFrameAdvance": null,
+      "commands": [
+        {
+          "op": "play",
+          "value": null,
+          "at": 7314.80000000447
+        }
+      ],
+      "replies": [
+        {
+          "status": "ok",
+          "editing": false
+        }
+      ],
+      "error": "",
+      "state": 1,
+      "overlay": false,
+      "timelineGap": 0.039799999997019775
+    },
+    {
+      "label": "shared local video: unsaved Play saves once with no pause/rewind, timer gap or Retry under delayed updates",
+      "elapsedMs": 1449.1000000014901,
+      "playDelayMs": 95.30000000447035,
+      "positionAdvance": 1.3535,
+      "replayFrameAdvance": null,
+      "videoFrameAdvance": 21,
+      "commands": [
+        {
+          "op": "play",
+          "value": null,
+          "at": 13756.90000000596
+        }
+      ],
+      "replies": [
+        {
+          "status": "ok",
+          "editing": false
+        }
+      ],
+      "error": "",
+      "state": 1,
+      "overlay": false,
+      "timelineGap": 0.05349999999999988
+    }
+  ],
+  "errors": []
+}

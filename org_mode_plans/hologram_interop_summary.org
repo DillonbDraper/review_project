@@ -1,0 +1,337 @@
+#+TITLE: Hologram Interop Spike Summary
+#+DATE: 2026-06-26
+#+STARTUP: overview
+
+* Context
+This document summarizes the Phase 0 Hologram interop spike performed for the collaborative video watch-party platform.
+
+The spike tested whether Hologram can support browser-heavy client interop needed for future watch-party features, especially:
+
+- low-latency canvas drawing,
+- long-lived JavaScript/native browser objects,
+- WebRTC peer connection setup,
+- event-heavy browser callbacks flowing back into Hologram state.
+
+The dev-only route is:
+
+#+begin_src text
+/dev/spikes/hologram-interop
+#+end_src
+
+Run the app with Hologram enabled:
+
+#+begin_src bash
+direnv exec . mix holo
+#+end_src
+
+or equivalently:
+
+#+begin_src bash
+direnv exec . env HOLOGRAM_START=1 mix phx.server
+#+end_src
+
+* Implemented Spike Files
+- =lib/review_project_web/hologram/spikes/spike_layout.ex=
+- =lib/review_project_web/hologram/spikes/hologram_interop_page.ex=
+- =lib/review_project_web/hologram/spikes/canvas_probe.mjs=
+- =lib/review_project_web/hologram/spikes/reference_probe.mjs=
+- =lib/review_project_web/hologram/spikes/webrtc_probe.mjs=
+
+* Milestones
+** Milestone 1: Hologram page loads inside Phoenix
+Validated that a dev-only Hologram route can coexist with the Phoenix app.
+
+Findings:
+
+- Hologram routes are handled by =Hologram.Router=, not Phoenix router scopes or LiveView =live_session= blocks.
+- In dev/test, Hologram is disabled unless =HOLOGRAM_START=1= is set.
+- =mix holo= is Hologram's dev server wrapper; it sets =HOLOGRAM_START=1= and then runs Phoenix server startup.
+- Normal =mix phx.server= will not serve the Hologram route unless =HOLOGRAM_START=1= is set.
+
+Validation:
+
+- Route loaded successfully at =/dev/spikes/hologram-interop=.
+- Hologram assets compiled successfully.
+- Phoenix tests still passed.
+
+** Milestone 2: Canvas drawing works locally
+Validated local canvas drawing with JS interop and Hologram state updates.
+
+Findings:
+
+- JS handles hot pointer/canvas drawing locally for immediate feedback.
+- Hologram receives normalized point/stroke telemetry.
+- Strokes can be stored in Hologram state as durable semantic data.
+- Stored stroke state can be replayed back onto the canvas.
+- Clear/reset works.
+
+Observed browser validation:
+
+#+begin_src text
+ready: true
+samples: 26
+strokes: 1
+latest: 0.700, 0.247
+drawn pixels: 1306
+replayed pixels: 1251
+#+end_src
+
+Interpretation:
+
+- The recommended boundary is: JS owns hot imperative canvas operations; Hologram owns replayable normalized drawing data.
+
+** Milestone 3: Long-lived JS object references
+Tested two ways to keep JS objects alive across Hologram actions:
+
+1. Direct object reference stored in Hologram state.
+2. JS registry + opaque ID stored in Hologram state.
+
+*** Plain JS object direct ref result
+The direct reference path used a plain JS object from =reference_probe.mjs=.
+
+Observed result:
+
+#+begin_src text
+after one touch:
+  direct: 1 / 1
+  registry: 1 / 1
+
+after 50 dispatched Hologram actions:
+  direct: 1 / 1
+  registry: 51 / 51
+#+end_src
+
+Finding:
+
+- Plain JS object mutation did not persist reliably when the object itself was stored directly in Hologram state.
+- Hologram appears to treat plain objects as serializable/convertible state data rather than preserving stable mutable JS identity.
+- The registry + opaque ID pattern worked reliably because the actual object remained in a JS module-level =Map=.
+
+*** Recommended pattern from Milestone 3
+Prefer:
+
+#+begin_src text
+Hologram state: "registry-1"
+JS registry:    "registry-1" -> mutable JS/browser object
+#+end_src
+
+This gives clearer lifecycle and avoids relying on object-conversion semantics at the Hologram boundary.
+
+** Milestone 4: WebRTC datachannel loopback
+Implemented same-page two-peer WebRTC loopback without camera/microphone.
+
+Both direct and registry paths were tested:
+
+- Direct path: Hologram stores a =LoopbackProbe= class instance.
+- Registry path: JS stores the =LoopbackProbe= in a module-level =Map= and Hologram stores only an ID.
+
+Each loopback creates:
+
+- two =RTCPeerConnection= objects,
+- an =RTCDataChannel=,
+- in-memory offer/answer exchange,
+- in-memory ICE candidate exchange,
+- ping/pong over the datachannel.
+
+Observed direct result:
+
+#+begin_src text
+status: connection connected/connected
+ready: true
+channel: open
+pc: connected / connected
+ice: connected / connected
+ping: 1 / 1
+msg: pong:direct:1:...
+err: —
+#+end_src
+
+Observed registry result:
+
+#+begin_src text
+status: connection connected/connected
+id: webrtc-registry-1
+ready: true
+channel: open
+pc: connected / connected
+ice: connected / connected
+ping: 1 / 1
+msg: pong:webrtc-registry-1:1:...
+err: —
+#+end_src
+
+Finding:
+
+- Direct refs worked for the =LoopbackProbe= class/native-like object case.
+- This differs from Milestone 3 plain-object behavior.
+
+Working hypothesis:
+
+- Plain JS objects are likely converted into Hologram/Elixir-style state data.
+- Class instances / native browser objects are likely kept as opaque JS values that can be passed back into JS calls.
+
+** Milestone 5: JS event subscriptions and callbacks
+Extended the WebRTC loopback to track event-heavy native browser callbacks.
+
+The probe subscribes to:
+
+- =icecandidate=,
+- =connectionstatechange=,
+- =iceconnectionstatechange=,
+- remote =datachannel=,
+- local datachannel =open=,
+- datachannel =close=,
+- remote =message=,
+- local =message=.
+
+Each callback dispatches a Hologram action with telemetry using:
+
+#+begin_src javascript
+globalThis.Hologram?.dispatchAction(...)
+#+end_src
+
+Observed callback telemetry after creating both direct and registry loopbacks:
+
+#+begin_src text
+direct:
+  ready: true
+  events: 18
+  last: connectionstatechange
+  candidates: 6
+  state callbacks: 4 / 4
+  datachannel callbacks: 2
+  message callbacks: 0
+
+registry:
+  ready: true
+  events: 18
+  last: connectionstatechange
+  candidates: 6
+  state callbacks: 4 / 4
+  datachannel callbacks: 2
+  message callbacks: 0
+#+end_src
+
+After sending ping on both:
+
+#+begin_src text
+direct:
+  ping/pong: 1 / 1
+  events: 21
+  last: local message
+  message callbacks: 2
+
+registry:
+  ping/pong: 1 / 1
+  events: 21
+  last: local message
+  message callbacks: 2
+#+end_src
+
+Finding:
+
+- Hologram can receive event-heavy JS callback telemetry from WebRTC APIs.
+- Both direct and registry object strategies worked for this WebRTC class/native-like object case.
+
+* Overall Findings
+** Hologram/Phoenix integration
+Hologram can coexist with the Phoenix app for a dev-only spike route.
+
+Important operational note:
+
+- Use =mix holo= or set =HOLOGRAM_START=1= in dev.
+
+** Canvas drawing
+The canvas architecture looks viable if hot rendering stays local in JS and Hologram receives semantic event data.
+
+Recommended future architecture:
+
+- JS owns:
+  - canvas context,
+  - pointer listeners,
+  - immediate drawing,
+  - animation/frame-level imperative work.
+- Hologram/Phoenix own:
+  - normalized stroke data,
+  - tool/style state,
+  - replayable drawing events,
+  - eventual persistence/broadcast integration.
+
+** Direct refs vs registry IDs
+The results are nuanced.
+
+Plain JS object stored directly in Hologram state:
+
+- Did not preserve mutable identity reliably.
+- Counts stopped advancing under repeated Hologram-dispatched actions.
+
+Class/native-like JS object stored directly in Hologram state:
+
+- Worked for the WebRTC =LoopbackProbe= case.
+- Could create peer connections, send pings, receive pongs, and emit callback telemetry.
+
+Registry + opaque ID:
+
+- Worked in all tested cases.
+- Is still the safer production boundary.
+
+Recommended production stance:
+
+- Use registry + opaque IDs for WebRTC/browser-native resources.
+- Treat direct refs as useful for probes or convenience, but avoid making them the core architecture unless Hologram's opaque/native value semantics are explicitly confirmed and documented.
+
+** WebRTC interop
+The basic browser-side WebRTC interop requirement looks viable:
+
+- =RTCPeerConnection= setup through Hologram-driven JS interop worked.
+- Datachannel loopback worked.
+- Ping/pong worked.
+- Native browser event callbacks updated Hologram state.
+
+No webcam/mic, Membrane, STUN, TURN, or signaling server was tested in this spike.
+
+* Validation Commands Used
+#+begin_src bash
+direnv exec . mix compile
+direnv exec . env HOLOGRAM_START=1 mix compile
+direnv exec . mix precommit
+#+end_src
+
+Final validation passed:
+
+#+begin_src text
+111 passed
+#+end_src
+
+* Architectural Recommendation
+For future watch-party browser interop, prefer this boundary:
+
+#+begin_src text
+Hologram state:
+  - semantic state
+  - IDs
+  - UI/status telemetry
+  - replayable event data
+
+JavaScript registry/facade:
+  - RTCPeerConnection
+  - RTCDataChannel
+  - MediaStream / MediaStreamTrack
+  - CanvasRenderingContext2D
+  - hot pointer listeners
+  - cleanup/lifecycle for browser-native resources
+#+end_src
+
+This preserves Hologram as the product/UI/control layer while keeping imperative browser-native resources in a small, explicit JS interop layer.
+
+* Remaining Risks / Next Questions
+- Real webcam/mic integration was intentionally not tested.
+- Multi-tab or multi-participant WebRTC was not tested.
+- Server-side signaling and Membrane SFU integration were not tested.
+- Hologram behavior around direct opaque native values should be treated as promising but not yet a production contract.
+- Need future tests for reconnect/cleanup edge cases and long-running object lifetimes.
+
+* Complete
+- Completed: 2026-06-26
+- Summary: Hologram interop spike completed and archived. Use as evidence for future Hologram/WebRTC/canvas boundary decisions.
+- Validation: =direnv exec . mix precommit= passed with 111 tests.

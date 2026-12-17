@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-02",
+  "source_id": "YE7VzlLtp-4",
+  "environment": "Linux 6.18.64, i7-12700KF, private Xvfb display, official embedded player. Recorder off.",
+  "host": "Firefox 160.0.1",
+  "guest": "Chrome/158.0.8127.36",
+  "method": "The Firefox host used the shared controls. Read both native players concurrently at roughly 250 ms intervals. The target is the local projection of the shared timeline from the live seek slider. Recovery is measured from issuing the UI action to the beginning of an uninterrupted window with both players in the requested state, both within 0.5 s of the timeline, and spread within 0.5 s. Playing windows span at least 11 seconds, paused windows at least two. No player overrides.",
+  "mixed_room": [
+    {
+      "action": "play",
+      "recovery_ms": 1958,
+      "window_ms": 11090,
+      "window_samples": 45,
+      "p95_absolute_drift_s": 0.062,
+      "p95_spread_s": 0.084,
+      "additional_seeks_in_window": [
+        0,
+        0
+      ],
+      "final_positions_s": [
+        12.895,
+        12.812
+      ]
+    },
+    {
+      "action": "playing seek to 25",
+      "recovery_ms": 1022,
+      "window_ms": 11087,
+      "window_samples": 45,
+      "p95_absolute_drift_s": 0.11,
+      "p95_spread_s": 0.076,
+      "additional_seeks_in_window": [
+        0,
+        0
+      ],
+      "final_positions_s": [
+        36.848,
+        36.773
+      ]
+    },
+    {
+      "action": "pause",
+      "recovery_ms": 1175,
+      "window_ms": 2034,
+      "window_samples": 9,
+      "p95_absolute_drift_s": 0.046,
+      "p95_spread_s": 0.058,
+      "additional_seeks_in_window": [
+        0,
+        0
+      ],
+      "final_positions_s": [
+        36.954,
+        37.012
+      ]
+    },
+    {
+      "action": "paused seek to 12",
+      "recovery_ms": 776,
+      "window_ms": 2015,
+      "window_samples": 9,
+      "p95_absolute_drift_s": 0,
+      "p95_spread_s": 0,
+      "additional_seeks_in_window": [
+        0,
+        0
+      ],
+      "final_positions_s": [
+        12,
+        12
+      ]
+    },
+    {
+      "action": "resume",
+      "recovery_ms": 894,
+      "window_ms": 11083,
+      "window_samples": 45,
+      "p95_absolute_drift_s": 0.089,
+      "p95_spread_s": 0.096,
+      "additional_seeks_in_window": [
+        0,
+        0
+      ],
+      "final_positions_s": [
+        23.868,
+        23.774
+      ]
+    }
+  ],
+  "solo_reproducer": [
+    {
+      "seek_targets_s": [
+        1.033,
+        4.779
+      ],
+      "seek_to_playing_ms": [
+        1870,
+        1881
+      ],
+      "last_resume_ms_since_play": 4716,
+      "continuous_play_until_final_sample_ms": 10968,
+      "playing_polls": 28,
+      "total_polls": 40
+    },
+    {
+      "seek_targets_s": [
+        1.041,
+        4.785
+      ],
+      "seek_to_playing_ms": [
+        1868,
+        1881
+      ],
+      "last_resume_ms_since_play": 4731,
+      "continuous_play_until_final_sample_ms": 10957,
+      "playing_polls": 28,
+      "total_polls": 40
+    }
+  ],
+  "other_attempts": [
+    "First mixed run could not sample the guest after an asset reload. A second run used the initial slider HTML attribute and yielded no valid drift measurement. Subsequent runs used the live value.",
+    "Two mixed runs seeking to 45 s encountered YouTube player error 5 near 60 s: Chrome on the first, both players on the second. The completed transport verification used a 25 s seek to complete the sequence before this point."
+  ],
+  "plain_embed_control": [
+    {
+      "browser": "firefox",
+      "scripted_seek_s": 55,
+      "seek_count": 1,
+      "final_state": 3,
+      "final_position_s": 60.001,
+      "time_buffering_through_final_sample_ms": 11184
+    },
+    {
+      "browser": "chrome",
+      "scripted_seek_s": 55,
+      "seek_count": 1,
+      "final_state": 3,
+      "final_position_s": 59.896,
+      "time_buffering_through_final_sample_ms": 12916
+    }
+  ],
+  "scope": "One Linux host, one public clip, two participants, short playback windows; this does not qualify other platforms, recording cadence, or five-person rooms."
+}

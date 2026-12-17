@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import {readFile,writeFile} from 'node:fs/promises';
+import {gunzipSync} from 'node:zlib';
+import {SpikeBrowser,until} from './lib/spike_browser.mjs';
+const app=process.env.APP_URL||'http://localhost:4127';
+assert.ok(['localhost','127.0.0.1'].includes(new URL(app).hostname));
+const b=await SpikeBrowser.connect('firefox');
+const report={date:new Date().toISOString(),browser:b.version,checks:[],result:'fail'};
+const check=label=>{report.checks.push(label);console.log('PASS',label);};
+const evalAt=(tab,expression)=>b.evaluate(tab,expression);
+try{
+ const tab=await b.open(app,'ReviewProjectWeb.Hologram.WatchPage');
+ await until(()=>evalAt(tab,"document.getElementById('room-panel')?.dataset.ready==='true'"),'workspace');
+ await b.click(tab,'upload-replay');
+ await until(()=>evalAt(tab,"document.getElementById('replay-dialog').open"),'replay dialog');
+ await evalAt(tab,"(()=>{const original=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){if(this.type==='file'){this.id='drawing-firefox-file';document.body.append(this);HTMLInputElement.prototype.click=original;}else original.call(this);};})()");
+ await b.click(tab,'choose-replay');
+ await writeFile('/tmp/drawing-firefox.slp',gunzipSync(await readFile('test/fixtures/slippi/doubles.slp.gz')));
+ const node=await b.send('script.evaluate',{target:{context:tab.context},expression:"document.getElementById('drawing-firefox-file')",awaitPromise:false});
+ await b.send('input.setFiles',{context:tab.context,element:{sharedId:node.result.sharedId},files:['/tmp/drawing-firefox.slp']});
+ await until(()=>evalAt(tab,"globalThis.ReviewPlaybackNative?.read()?.ready&&document.getElementById('slippi-scene')"),'native replay');
+ await b.click(tab,'video-play-pause');
+ await until(()=>evalAt(tab,"ReviewPlaybackNative.read().state===1"),'playing');
+ await b.click(tab,'drawing-pencil');
+ await until(()=>evalAt(tab,"document.getElementById('drawing-canvas')?.dataset.input==='true'"),'accepted drawing pause');
+ const box=await evalAt(tab,"(()=>{const c=document.getElementById('drawing-canvas');c.scrollIntoView({block:'center',behavior:'instant'});const r=c.getBoundingClientRect();return {x:Math.round(r.x+r.width*.3),y:Math.round(r.y+r.height*.3),dx:Math.round(r.width*.25),dy:Math.round(r.height*.2)}})()");
+ await b.send('input.performActions',{context:tab.context,actions:[{type:'pointer',id:'drawing-mouse',parameters:{pointerType:'mouse'},actions:[{type:'pointerMove',x:box.x,y:box.y,duration:0},{type:'pointerDown',button:0},{type:'pointerMove',x:box.x+box.dx,y:box.y+box.dy,duration:180},{type:'pointerUp',button:0}]}]});
+ const pixels="(()=>{const c=document.getElementById('drawing-canvas');return c&&!c.hidden?c.getContext('2d').getImageData(0,0,c.width,c.height).data.filter((v,i)=>i%4===3&&v>0).length:0})()";
+ await until(async()=>await evalAt(tab,pixels)>10,'stroke pixels');
+ await b.click(tab,'drawing-save');
+ assert.equal(await evalAt(tab,'ReviewPlaybackNative.read().state'),2);
+ check('Firefox solo replay: selecting Pencil during play pauses, aligns the exact frame, draws and saves');
+ await evalAt(tab,"document.getElementById('drawing-rgb-host').showPopover()");
+ await until(()=>evalAt(tab,"!!document.getElementById('drawing-rgb-picker')?.shadowRoot"),'RGB picker');
+ await evalAt(tab,"(()=>{const p=document.getElementById('drawing-rgb-picker');p.color={r:10,g:20,b:30};p.dispatchEvent(new CustomEvent('color-changed',{detail:{value:p.color}}))})()");
+ await until(()=>evalAt(tab,"document.getElementById('drawing-color-toggle').getAttribute('style').includes('#0a141e')"),'color update');
+ check('Firefox pinned RGB picker mounts with Shadow DOM and updates Hologram color');
+ await b.click(tab,'video-play-pause');await until(()=>evalAt(tab,"!document.getElementById('drawing-canvas')&&ReviewPlaybackNative.read().state===1"),'hide overlay');
+ await b.click(tab,'video-play-pause');await until(()=>evalAt(tab,"ReviewPlaybackNative.read().state===2"),'pause');
+ assert.equal(await evalAt(tab,"!!document.getElementById('drawing-canvas')"),false);
+ check('Firefox play hides overlay and manual pause leaves it hidden');
+ report.errors=b.errors;assert.deepEqual(report.errors,[]);report.result='pass';
+}catch(error){report.error=error.stack;report.errors=b.errors;throw error;}
+finally{await writeFile('/tmp/drawing-firefox-report.json',JSON.stringify(report,null,2));await b.close();}
