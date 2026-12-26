@@ -15,6 +15,13 @@ defmodule ReviewProjectWeb.RoomControllerTest do
     assert get_session(second, :room_browser_identity) == identity
   end
 
+  test "recording recovery uses the signed-in user's ID as a string and nil for guests" do
+    user = owner_scope().user
+    conn = build_conn() |> log_in_user(user) |> get("/room-session")
+    assert json_response(conn, 200)["recording_account"] == Integer.to_string(user.id)
+    assert %{"recording_account" => nil} = json_response(get(build_conn(), "/room-session"), 200)
+  end
+
   test "login returns to the workspace or a local room, never an external URL", %{conn: conn} do
     destination = "/rooms/#{Ecto.UUID.generate()}"
     response = get(conn, "/room-sign-in", return_to: destination)

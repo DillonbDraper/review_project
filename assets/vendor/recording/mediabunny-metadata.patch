@@ -1,0 +1,192 @@
+--- a/src/input-track.d.ts
++++ b/src/input-track.d.ts
+@@ -482,6 +482,7 @@
+     computeFrameRateMetrics(options?: FrameRateMetricsOptions): Promise<FrameRateMetrics>;
+ }
+ export interface InputAudioTrackBacking extends InputTrackBacking {
++    getDecoderDelay?(): MaybePromise<number | null>;
+     getType(): 'audio';
+     getCodec(): MaybePromise<AudioCodec | null>;
+     getNumberOfChannels(): MaybePromise<number>;
+@@ -494,6 +495,8 @@
+  * @public
+  */
+ export declare class InputAudioTrack extends InputTrack {
++    /** Original container decoder delay in seconds, or null if unavailable. */
++    getDecoderDelay(): Promise<number | null>;
+     get type(): TrackType;
+     /** The codec of the track's packets. */
+     getCodec(): Promise<AudioCodec | null>;
+--- a/src/output.d.ts
++++ b/src/output.d.ts
+@@ -209,6 +209,8 @@
+  * @public
+  */
+ export type AudioTrackMetadata = BaseTrackMetadata & {
++    /** Explicit original decoder delay in seconds; otherwise inferred as before. */
++    decoderDelay?: number;
+     /**
+      * The decoder config for this audio track, provided ahead of time. This is provided automatically when media data
+      * added to the track, but by specifying it here, you give the muxer additional information that it can make use of.
+--- a/src/packet.d.ts
++++ b/src/packet.d.ts
+@@ -19,6 +19,8 @@
+  * @public
+  */
+ export type EncodedPacketSideData = {
++    /** Signed discard padding in seconds: positive at the end, negative at the start. */
++    discardPadding?: number;
+     /**
+      * An encoded alpha frame, encoded with the same codec as the packet. Typically used for transparent videos, where
+      * the alpha information is stored separately from the color information.
+--- a/src/input-track.js
++++ b/src/input-track.js
+@@ -824,6 +824,9 @@
+      * in seconds, decoding must start so that the audio at that timestamp comes out correctly and the codec state has
+      * properly converged. Returns `null` if the track's codec is unknown.
+      */
++    async getDecoderDelay() {
++        return this._backing.getDecoderDelay?.() ?? null;
++    }
+     async getPreRollDuration() {
+         const codec = await this._backing.getCodec();
+         if (codec === null) {
+--- a/src/packet.js
++++ b/src/packet.js
+@@ -71,6 +71,10 @@
+         if (sideData !== undefined && (typeof sideData !== 'object' || !sideData)) {
+             throw new TypeError('sideData, when provided, must be an object.');
+         }
++        if (sideData?.discardPadding !== undefined &&
++            (!Number.isFinite(sideData.discardPadding) || !Number.isSafeInteger(Math.round(sideData.discardPadding * 1e9)))) {
++            throw new TypeError('sideData.discardPadding must be a finite, representable duration in seconds.');
++        }
+         if (sideData?.alpha !== undefined && !(sideData.alpha instanceof Uint8Array)) {
+             throw new TypeError('sideData.alpha, when provided, must be a Uint8Array.');
+         }
+--- a/src/output.js
++++ b/src/output.js
+@@ -439,6 +439,10 @@
+                 throw new TypeError('metadata.primingPacket can only be provided alongside metadata.decoderConfig.');
+             }
+         }
++        if (metadata.decoderDelay !== undefined &&
++            (!Number.isFinite(metadata.decoderDelay) || metadata.decoderDelay < 0 || !Number.isSafeInteger(Math.round(metadata.decoderDelay * 1e9)))) {
++            throw new TypeError('metadata.decoderDelay must be a nonnegative, representable duration in seconds.');
++        }
+         const metadataCopy = { ...metadata };
+         metadataCopy.group ??= this.defaultTrackGroup;
+         return this._addTrack(new OutputAudioTrack(this.tracks.length + 1, this, source, metadataCopy));
+--- a/src/matroska/ebml.js
++++ b/src/matroska/ebml.js
+@@ -74,6 +74,7 @@
+     EBMLId[EBMLId["CodecID"] = 134] = "CodecID";
+     EBMLId[EBMLId["CodecPrivate"] = 25506] = "CodecPrivate";
+     EBMLId[EBMLId["CodecDelay"] = 22186] = "CodecDelay";
++    EBMLId[EBMLId["DiscardPadding"] = 30114] = "DiscardPadding";
+     EBMLId[EBMLId["SeekPreRoll"] = 22203] = "SeekPreRoll";
+     EBMLId[EBMLId["DefaultDuration"] = 2352003] = "DefaultDuration";
+     EBMLId[EBMLId["Video"] = 224] = "Video";
+--- a/src/matroska/matroska-demuxer.js
++++ b/src/matroska/matroska-demuxer.js
+@@ -334,7 +334,7 @@
+             if (track.defaultDurationNs !== null) {
+                 track.defaultDuration = (this.currentSegment.timestampFactor * track.defaultDurationNs) / 1e9;
+             }
+-            track.codecDelay = Math.round((this.currentSegment.timestampFactor * track.codecDelayNs) / 1e9);
++            track.codecDelay = (this.currentSegment.timestampFactor * track.codecDelayNs) / 1e9;
+         }
+         // Assign cue points to their respective tracks
+         for (const cuePoint of this.currentSegment.cuePoints) {
+@@ -611,6 +611,7 @@
+             if (frameSizes.length !== frameCount || frameSizes.some(x => x <= 0)) {
+                 throw new Error('Invalid block lacing: frame sizes don\'t match the block.');
+             }
++            if (originalBlock.discardPaddingNs) throw new Error('Padded laced blocks are outside this research patch');
+             const blockDuration = originalBlock.duration || Math.round(frameCount * (track.defaultDuration ?? 0));
+             // Now, let's replace the block with one block per frame
+             for (let i = 0; i < frameCount; i++) {
+@@ -1540,7 +1541,9 @@
+                 {
+                     if (!this.currentCluster)
+                         break;
++                    this.currentDiscardPaddingNs = 0;
+                     this.readContiguousElements(slice.slice(dataStartPos, size));
++                    if (this.currentBlock) this.currentBlock.discardPaddingNs = this.currentDiscardPaddingNs;
+                     this.currentBlock = null;
+                 }
+                 ;
+@@ -1616,6 +1619,10 @@
+                 }
+                 ;
+                 break;
++            case EBMLId.DiscardPadding:
++                this.currentDiscardPaddingNs = Number(readSignedBigInt(slice, size));
++                if (!Number.isSafeInteger(this.currentDiscardPaddingNs)) throw new Error('Unsafe DiscardPadding');
++                break;
+             case EBMLId.BlockDuration:
+                 {
+                     if (!this.currentBlock)
+@@ -2064,7 +2071,9 @@
+         return this.internalTrack.languageCode;
+     }
+     getTimeResolution() {
+-        return this.internalTrack.segment.timestampFactor;
++        let a = this.internalTrack.segment.timestampScale, b = this.internalTrack.codecDelayNs;
++        while (b) { const remainder = a % b; a = b; b = remainder; }
++        return 1e9 / a;
+     }
+     isRelativeToUnixEpoch() {
+         return false;
+@@ -2251,6 +2260,7 @@
+         const timestamp = (block.timestamp - codecDelay) / segment.timestampFactor;
+         const duration = block.duration / segment.timestampFactor;
+         const sideData = {};
++        if (block.discardPaddingNs) sideData.discardPadding = block.discardPaddingNs / 1e9;
+         if (block.mainAdditional && this.internalTrack.info?.type === 'video' && this.internalTrack.info.alphaMode) {
+             sideData.alpha = options.metadataOnly ? PLACEHOLDER_DATA : block.mainAdditional;
+             sideData.alphaByteLength = block.mainAdditional.byteLength;
+@@ -2526,6 +2536,7 @@
+     }
+ }
+ class MatroskaAudioTrackBacking extends MatroskaTrackBacking {
++    getDecoderDelay() { return this.internalTrack.codecDelayNs / 1e9; }
+     constructor(internalTrack) {
+         super(internalTrack);
+         this.decoderConfigPromise = null;
+--- a/src/matroska/matroska-muxer.js
++++ b/src/matroska/matroska-muxer.js
+@@ -779,7 +779,7 @@
+                 sampleRate: meta.decoderConfig.sampleRate,
+                 decoderConfig,
+                 requiresAdtsStripping,
+-                codecDelay: null,
++                codecDelay: track.metadata.decoderDelay ?? null,
+             },
+             chunkQueue: [],
+             lastWrittenMsTimestamp: null,
+@@ -878,6 +878,7 @@
+             // A negative start (like from encoder priming) is expressed this way.
+             trackData.info.codecDelay ??= Math.max(-packet.timestamp, 0);
+             const audioChunk = this.createInternalChunk(packetData, packet.timestamp + trackData.info.codecDelay, packet.duration, packet.type);
++            audioChunk.discardPaddingNs = Math.round((packet.sideData.discardPadding ?? 0) * 1e9);
+             trackData.chunkQueue.push(audioChunk);
+             await this.interleaveChunks();
+         }
+@@ -1100,7 +1101,7 @@
+         // A SimpleBlock has no duration; readers infer it from the track's next block. So subtitle cues need an
+         // explicit BlockDuration, and so does the last block of each track in the cluster, which has no next block
+         // to infer it from
+-        const needsBlockGroup = !!chunk.additions
++        const needsBlockGroup = !!chunk.discardPaddingNs || !!chunk.additions
+             || trackData.type === 'subtitle'
+             || (isLastOfTrack && msDuration > 0);
+         if (!needsBlockGroup) {
+@@ -1129,6 +1130,7 @@
+                                 ] },
+                         ] }
+                     : null,
++                chunk.discardPaddingNs ? { id: EBMLId.DiscardPadding, data: new EBMLSignedInt(chunk.discardPaddingNs) } : null,
+                 msDuration > 0 ? { id: EBMLId.BlockDuration, data: msDuration } : null,
+             ] };
+     }

@@ -1,5 +1,6 @@
 // Scoped browser resources and byte delivery only. FileShareState/FileSharePeer
 // decide selection, membership, signaling order, retries and restoration in Elixir.
+import SourcePicker from './source_picker.mjs';
 import {BLOCK, BlockCache, createReceiver, createSender} from './file_protocol.mjs';
 
 export function createFileShare(env = globalThis) {
@@ -73,15 +74,17 @@ export function createFileShare(env = globalThis) {
     if (source?.available && mode === 'source' && owns() && !sender) sender = createSender(selected.file, source.generation, count => { sentBytes += count; });
     wake();
   };
-  const choose = (expected, request) => {
+  const choose = (expected, request, picked) => {
     if (!current(expected)) return;
     const input = env.document.createElement('input'); input.type = 'file'; input.accept = 'video/mp4,video/webm';
-    input.onchange = () => {
-      if (!current(expected) || !input.files?.[0]) return;
-      const file = input.files[0], handle = `file:${++sequence}`;
+    const accept = file => {
+      if (!current(expected) || !file) return;
+      const handle = `file:${++sequence}`;
       files.set(handle, {file});
       emit('chosen', {request, handle, name: file.name.slice(0, 255), size: file.size});
     };
+    if (picked) return accept(SourcePicker.get(picked));
+    input.onchange = () => accept(input.files?.[0]);
     input.click();
   };
   const inspect = (expected, request, handle) => {

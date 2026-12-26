@@ -137,6 +137,8 @@ defmodule ReviewProject.Rooms.Store do
   end
 
   def admit(scope, id, browser_identity, invitation, display_name, now) do
+    display_name = (scope && scope.user.username) || display_name
+
     Repo.transaction(fn ->
       room = lock_room!(id)
       require_open!(room, now)

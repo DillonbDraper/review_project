@@ -6,7 +6,7 @@ defmodule ReviewProjectWeb.PageControllerTest do
   test "GET / serves the Hologram video workspace", %{conn: conn} do
     document = conn |> get("/") |> html_response(200) |> LazyHTML.from_document()
 
-    for selector <- ["#workspace", "#video-source-form", "#chat-form"] do
+    for selector <- ["#workspace", "#switch-video-form", "#chat-form"] do
       assert document |> LazyHTML.query(selector) |> Enum.count() == 1
     end
 

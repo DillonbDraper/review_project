@@ -56,6 +56,7 @@ defmodule ReviewProject.Rooms.Session do
           authority_revision: 0,
           epoch: Ecto.UUID.generate(),
           roster_revision: 0,
+          recording: nil,
           peer_generations: %{},
           timeline: Timeline.new(now),
           drawing: nil,
@@ -315,6 +316,21 @@ defmodule ReviewProject.Rooms.Session do
 
   defp operate(:snapshot, _id, _member, state),
     do: {:reply, {:ok, snapshot(state)}, state}
+
+  defp operate({:recording, command, params}, _id, member, state) do
+    with :ok <- current_connection(params, member, state),
+         true <- member.seat.slot == 0,
+         {:ok, id} <- Ecto.UUID.cast(params["id"]),
+         {:ok, recording} <- change_recording(state, command, id) do
+      state = %{state | recording: recording}
+      broadcast(state)
+      {:reply, {:ok, %{}}, state}
+    else
+      false -> {:reply, {:error, :not_owner}, state}
+      :error -> {:reply, {:error, :invalid_operation}, state}
+      {:error, reason} -> {:reply, {:error, reason}, state}
+    end
+  end
 
   defp operate(:history, _id, _member, state) do
     {:ok, messages} = Store.history(state.room.id)
@@ -753,6 +769,13 @@ defmodule ReviewProject.Rooms.Session do
     maintain_share(state)
   end
 
+  defp change_recording(%{recording: nil}, "recording_start", id) do
+    {:ok, %{id: id, started_at: System.system_time(:millisecond)}}
+  end
+
+  defp change_recording(%{recording: %{id: id}}, "recording_stop", id), do: {:ok, nil}
+  defp change_recording(_, _, _), do: {:error, :recording_conflict}
+
   defp authorize_control(state, id, command) do
     cond do
       state.controller_id != id -> {:error, :not_controller}
@@ -884,7 +907,8 @@ defmodule ReviewProject.Rooms.Session do
       signal_count: 0
     }
 
-  defp detach(state, %{ref: ref}) when is_reference(ref) do
+  defp detach(state, %{ref: ref, seat: seat}) when is_reference(ref) do
+    state = if seat.slot == 0, do: %{state | recording: nil}, else: state
     Process.demonitor(ref, [:flush])
     %{state | monitors: Map.delete(state.monitors, ref)}
   end
@@ -915,6 +939,7 @@ defmodule ReviewProject.Rooms.Session do
       roster_revision: state.roster_revision,
       authority_revision: state.authority_revision,
       controller_id: state.controller_id,
+      recording: state.recording,
       owner_present: Enum.any?(seats, &(&1.role == :owner and &1.connected)),
       seats: seats,
       seat_count: length(seats),

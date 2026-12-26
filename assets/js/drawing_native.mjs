@@ -98,6 +98,7 @@ export function createDrawingNative(env=globalThis) {
       if(model?.id!==next?.id)teardown();key=nextKey;model=next;
       if(resource){const ids=new Set((next?.elements||[]).map(e=>e.id));for(const id of ids)resource.optimistic.delete(id);resource.surface.invalidate(ids);}
     },
+    recordingOverlay:()=>resource ? {canvas:resource.surface.canvas,id:model?.id} : null,
     uuid:()=>env.crypto.randomUUID(),
     async prepare(tool){
       try{

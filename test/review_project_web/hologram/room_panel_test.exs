@@ -12,6 +12,15 @@ defmodule ReviewProjectWeb.Hologram.RoomPanelTest do
              "This room has expired after three hours without participants. Create a new room to continue."
   end
 
+  test "creation uses the account username without a display name field" do
+    {:ok, user} = Accounts.update_username(user_fixture(), %{username: "MovieFan"})
+    server = authenticated(user)
+    component = RoomPanel.init(%{room_id: ""}, %Component{}, server)
+    assert component.state.username == "MovieFan"
+    result = RoomPanel.command(:create, %{name: "Movie", generation: 1, operation_id: 1}, server)
+    assert result.next_action.params.display_name == "MovieFan"
+  end
+
   test "creation derives ownership from the verified session and returns a shareable invitation" do
     user = user_fixture()
     server = authenticated(user)
@@ -305,7 +314,14 @@ defmodule ReviewProjectWeb.Hologram.RoomPanelTest do
 
   test "leaving waits for the drawing save barrier before releasing the conference" do
     component = joined_component()
-    leaving = RoomPanel.action(:leave, %{}, component)
+    guarded = RoomPanel.action(:leave, %{}, component)
+    assert guarded.next_action.target == "recording-panel"
+    assert guarded.next_action.name == :leave
+    assert RoomPanel.action(:recording_leave, %{generation: -1}, component) == component
+
+    leaving =
+      RoomPanel.action(:recording_leave, %{generation: component.state.generation}, component)
+
     assert leaving.state.busy
     assert leaving.next_action.name == :drawing_leave
     assert leaving.next_action.target == "video-panel"
@@ -380,7 +396,14 @@ defmodule ReviewProjectWeb.Hologram.RoomPanelTest do
     assert context.name == :drawing_context
     assert context.target == "chat-panel"
     chat = ReviewProjectWeb.Hologram.ChatPanel.init(%{}, %Component{}, %Server{})
-    ReviewProjectWeb.Hologram.ChatPanel.action(context.name, context.params, chat).next_action
+
+    recording =
+      ReviewProjectWeb.Hologram.ChatPanel.action(context.name, context.params, chat).next_action
+
+    assert recording.target == "recording-panel"
+    panel = ReviewProjectWeb.Hologram.RecordingPanel.init(%{}, %Component{}, %Server{})
+
+    ReviewProjectWeb.Hologram.RecordingPanel.action(recording.name, recording.params, panel).next_action
   end
 
   defp snapshot do

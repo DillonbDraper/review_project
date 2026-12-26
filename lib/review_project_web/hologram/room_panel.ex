@@ -5,7 +5,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
 
   alias ReviewProject.Rooms
   alias ReviewProjectWeb.RoomErrors
-  alias ReviewProjectWeb.Hologram.{ConferenceBrowser, RoomUI, UserAuth}
+  alias ReviewProjectWeb.Hologram.{ConferenceBrowser, RecordingBrowser, RoomUI, UserAuth}
 
   middleware UserAuth, :mount_current_scope
 
@@ -33,6 +33,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
     |> put_state(
       room_id: props.room_id,
       signed_in: not is_nil(scope),
+      username: scope && scope.user.username,
       recovering: false,
       rooms: rooms,
       joined: false,
@@ -120,8 +121,10 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
           <form id="create-room-form" $submit="create">
             <label for="room-title" class="field-label">Room name</label>
             <input id="room-title" name="name" type="text" class="workspace-input" placeholder="Friday watch party" maxlength="120" required autofocus />
+            {%if !@username}
             <label for="host-name" class="field-label">Your display name</label>
             <input id="host-name" name="display_name" type="text" class="workspace-input" placeholder="What should we call you?" maxlength="120" required autocomplete="nickname" />
+            {/if}
             <p class="field-hint">Guests choose their own names. No account needed for them.</p>
             <p id="create-room-error" class="field-error" role="alert">{@error}</p>
             <button id="create-room-submit" type="submit" class="primary-button room-submit" disabled={@busy}>{%if @busy}Creating…{%else}Create room & get a link{/if}</button>
@@ -137,10 +140,14 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
       <dialog id="join-room-dialog" class="room-dialog" aria-labelledby="join-room-heading">
         <div class="room-dialog-heading"><span class="eyebrow">YOU’RE INVITED</span><button id="close-join-room" type="button" class="dialog-close" $click="close_join" aria-label="Close join room">Close</button></div>
         <h2 id="join-room-heading">Come on in.</h2>
+        {%if !@username}
         <p class="room-dialog-description">Choose a name so everyone knows it’s you. No account needed.</p>
+        {/if}
         <form id="join-room-form" $submit="join">
+          {%if !@username}
           <label for="guest-name" class="field-label">Your display name</label>
           <input id="guest-name" name="display_name" type="text" value={@display_name} class="workspace-input" placeholder="What should we call you?" maxlength="120" required autocomplete="nickname" autofocus />
+          {/if}
           <p class="field-hint">One seat per browser. Joining in another tab moves your seat there.</p>
           <p id="join-room-error" class="field-error" role="alert">{@error}</p>
           <button id="join-room-submit" type="submit" class="primary-button room-submit" disabled={@busy}>{%if @busy}Joining…{%else}Join room{/if}</button>
@@ -175,6 +182,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
   def action(:room_mounted, _params, component) do
     saved = browser_entry(component.state.room_id)
     JS.call(:Browser, :ready, [])
+    RecordingBrowser.mount(component.state.signed_in)
 
     component
     |> put_state(
@@ -186,7 +194,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
       generation: component.state.generation + 1,
       origin: saved["origin"] || "",
       invitation: saved["invitation"] || "",
-      display_name: saved["display_name"] || "",
+      display_name: component.state.username || saved["display_name"] || "",
       welcome: saved["welcome"] || false,
       uncertain: saved["uncertain_delivery"] || false,
       authenticated: false,
@@ -216,6 +224,10 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
     end
   end
 
+  def action(:open_join, _params, %{state: %{username: name}} = component) when is_binary(name) do
+    begin_join(component, name)
+  end
+
   def action(name, _params, component)
       when name in [:open_create, :open_join, :open_invitation] do
     id =
@@ -242,7 +254,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
     component
   end
 
-  def action(:create, %{event: %{"name" => raw, "display_name" => raw_name}}, component) do
+  def action(:create, %{event: %{"name" => raw} = event}, component) do
     name = String.trim(raw)
 
     cond do
@@ -253,7 +265,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
         put_state(component, error: "Choose a room name of 1–120 characters.")
 
       true ->
-        case RoomUI.display_name(raw_name) do
+        case RoomUI.display_name(component.state.username || event["display_name"]) do
           {:ok, display_name} ->
             generation = component.state.generation + 1
             operation_id = component.state.operation_id + 1
@@ -288,7 +300,11 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
     if current_operation?(component, params) do
       JS.call(:Browser, :save, [
         params.room_id,
-        %{display_name: params.display_name, invitation: params.invitation, welcome: true}
+        %{
+          display_name: if(component.state.username, do: "", else: params.display_name),
+          invitation: params.invitation,
+          welcome: true
+        }
       ])
 
       JS.call(:Browser, :navigate, ["/rooms/" <> params.room_id])
@@ -316,8 +332,10 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
       else: component
   end
 
-  def action(:join, %{event: %{"display_name" => name}}, component) do
-    if component.state.busy, do: component, else: begin_join(component, name)
+  def action(:join, %{event: event}, component) do
+    if component.state.busy,
+      do: component,
+      else: begin_join(component, component.state.username || event["display_name"])
   end
 
   def action(:session_result, %{generation: generation} = params, component) do
@@ -425,11 +443,19 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
     end
   end
 
-  def action(:leave, _, component),
-    do:
+  def action(:leave, _, component) do
+    put_action(component, name: :leave, target: "recording-panel")
+  end
+
+  def action(:recording_leave, %{generation: generation}, component) do
+    if component.state.joined and generation == component.state.generation do
       component
       |> put_state(busy: true)
       |> put_action(name: :drawing_leave, target: "video-panel")
+    else
+      component
+    end
+  end
 
   def action(:drawing_leave_cancelled, _, component), do: put_state(component, busy: false)
 
@@ -518,7 +544,8 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
     scope = get_stash(server, :current_scope)
 
     with true <- not is_nil(scope),
-         {:ok, display_name} <- RoomUI.display_name(params.display_name),
+         {:ok, display_name} <-
+           RoomUI.display_name(scope.user.username || Map.get(params, :display_name)),
          {:ok, %{room: room, invitation_token: token}} <-
            Rooms.create_room(scope, %{name: params.name}) do
       put_action(server, :created, %{
@@ -571,7 +598,11 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
     case RoomUI.display_name(raw) do
       {:ok, name} ->
         generation = component.state.generation + 1
-        JS.call(:Browser, :save, [component.state.room_id, %{display_name: name}])
+
+        unless component.state.username do
+          JS.call(:Browser, :save, [component.state.room_id, %{display_name: name}])
+        end
+
         JS.call(:Browser, :session, [generation])
 
         put_state(component,
@@ -765,13 +796,27 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
 
     continuation =
       if event in [:joined, :roster, :stopped] do
+        recording = Map.get(params, :snapshot, %{}) |> Map.get(:recording)
+
+        recording_action =
+          put_action(component,
+            name: :room,
+            target: "recording-panel",
+            params: %{
+              owner: event != :stopped and component.state.owner,
+              started: recording && recording.started_at,
+              generation: component.state.generation,
+              next_action: next_action
+            }
+          ).next_action
+
         playback_params =
           params
           |> Map.take([:snapshot, :self_id, :connection_generation, :mode])
           |> Map.merge(%{
             kind: event,
             room_generation: component.state.generation,
-            next_action: next_action
+            next_action: recording_action
           })
 
         put_action(component,

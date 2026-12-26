@@ -37,7 +37,10 @@ defmodule ReviewProjectWeb.Hologram.ChatPanel do
         <h2 id="chat-heading">Chat</h2>
       </div>
 
-      <div class="chat-session-note"><span class="status-dot" aria-hidden="true"></span><span id="chat-status" role="status">{@status}</span></div>
+      <div class={if(@connected, do: "sr-only", else: "chat-session-note")}>
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="chat-status" role="status">{@status}</span>
+      </div>
 
       <div id="chat-messages" class="chat-messages" role="log" aria-label="Chat messages" aria-live="polite" aria-relevant="additions" tabindex="0">
         {%if @messages == []}

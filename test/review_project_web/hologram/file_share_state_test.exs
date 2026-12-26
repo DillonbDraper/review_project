@@ -72,7 +72,9 @@ defmodule ReviewProjectWeb.Hologram.FileShareStateTest do
 
   defp preparing(state) do
     {state, _} = Share.event(state, :open, %{})
-    {state, [{:choose_file, request}]} = Share.event(state, :choose, %{})
+
+    {state, [{:choose_file, request, "selected"}]} =
+      Share.event(state, :choose, %{picked: "selected"})
 
     {state, _} =
       Share.event(state, :chosen, %{
@@ -238,7 +240,7 @@ defmodule ReviewProjectWeb.Hologram.FileShareStateTest do
   test "oversize files and followers cannot start inspection" do
     state = joined() |> preparing()
     {state, _} = Share.event(state, :cancel, %{})
-    {state, [{:choose_file, request}]} = Share.event(state, :choose, %{})
+    {state, [{:choose_file, request, nil}]} = Share.event(state, :choose, %{})
 
     {state, effects} =
       Share.event(state, :chosen, %{

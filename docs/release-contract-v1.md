@@ -17,12 +17,12 @@ provide historical context and do not override these decisions.
 | Participants | Five total per room, including the host. |
 | Session duration | No application-imposed time limit. |
 | Features | Synchronized YouTube/local-file/replay playback, solo local replay review, mesh voice/video conferencing, chat, and synchronized video/replay drawing. |
-| Recording | No recording of any kind in the free tier. Drawing stores vector annotations only. |
-| Access | Host signs in; guests join by invitation link without accounts and choose display names. |
+| Recording | Free host-only browser recording of YouTube videos, shared files and Slippi replays with local WebM download. Drawing annotations remain vectors. |
+| Access | Hosts sign in. Guests can join by invitation without an account. |
 | Browsers | Current desktop Chrome, Edge, Firefox, and Safari. Mobile support is deferred. |
 | Playback authority | Host normally selects the video and controls shared playback; a connected guest takes control during host absence. |
 | Handoff policy | After 10 seconds of host absence, the earliest-joined connected guest receives playback control. The returning host automatically reclaims control. |
-| Guest admission and identity | Anyone with the invitation can join and choose a display name. One browser identity occupies one seat across tabs; a disconnected guest seat is reserved for 30 seconds. |
+| Guest admission and identity | Anyone with the invitation can join. Hosts and signed-in guests use their username when available. Everyone else chooses a display name. One browser identity occupies one seat across tabs; a disconnected guest seat is reserved for 30 seconds. |
 | Future capabilities | Determined by the room owner's subscription, rather than individual guests' subscriptions. |
 
 ## Expected session experience
@@ -86,6 +86,11 @@ manual pagination or a displayed-message cap. Incoming messages preserve the
 reader's position when they have scrolled up. This presentation was selected by
 the project owner on 2026-10-29; chat retention and storage remain open decisions.
 
+While chat is connected, the message list uses the space previously occupied by
+the “Connected” banner. Joining instructions, reconnection notices and connection
+errors remain visible when applicable. The project owner selected this change
+on 2026-12-25.
+
 The chat composer uses one rounded, pale green field with comfortable internal
 padding, a borderless multiline input, and focus and error treatment on the outer
 field. The "Your message" label stays above it; the character count and an inset
@@ -122,19 +127,28 @@ off. This recovery preference was selected by the project owner on 2026-10-30.
 
 YouTube playback should use the supported embedded player. YouTube content that
 is unavailable or disallows embedding may fail with an appropriate explanation;
-the release does not promise playback of every YouTube URL. Downloading,
-scraping, or rehosting YouTube media is outside this contract.
+the release does not promise playback of every YouTube URL. Direct downloads
+of YouTube source files, scraping and rehosting remain outside this contract.
+[Session recording](#browser-local-session-recording) uses browser-authorized
+capture of the rendered player.
 
 The local enable-playback button has an adjacent info icon whose popover explains:
 "Some browsers may need explicit approval to allow syncing video playback".
 This presentation was selected by the project owner on 2026-11-22.
 
+On 2026-12-25 the project owner selected native controls for YouTube and shared
+MP4/WebM videos. Only Slippi replays use the app's playback bar. The source
+header identifies the room controller and shows a spinner after one second of
+continuous buffering. Normal playback, solo review and routine updates have no
+status line. Keep preparation, permission and error messages, local playback
+enablement and retry available when needed.
+
 Shared video controls were selected by the project owner on 2026-11-20:
 
 - Provide video selection, play/pause, a seek bar, elapsed/duration display, and
   volume/mute. Volume, mute, and captions are local to each participant.
-- The current playback controller may use the shared bar or native YouTube
-  play/pause/seek controls. Confidently inferred native actions update the room;
+- The current playback controller uses native video controls to play, pause
+  and seek. Confidently inferred native actions update the room;
   ambiguous changes stay local and reconcile. Follower actions do not control
   the room. Designated-controller grants are deferred.
 - Support individual prerecorded videos and Shorts. A link containing a video
@@ -174,13 +188,12 @@ and share sessions remain ephemeral. Implementation and verification are distinc
   during host absence. The file supplier and playback controller are separate:
   a guest can continue supplying while a returning host reclaims playback control.
   Retain epoch, seat connection, controller/authority and playback revision guards.
-- **Share video** follows **Switch video** beside the current-source textbox.
+- Use Select a Video Source for YouTube, MP4/WebM and Slippi files.
   Outside a joined room it explains sharing and offers room creation. Inspect the
   file locally; publish a successful selection paused at zero and close the modal
   only after acceptance. Failed inspection/publication retains the previous source.
-- Show preparation, connection, buffering and source-unavailable states. Estimated
-  source bitrate and aggregate outgoing transfer rate describe bandwidth, not a
-  quality setting. The source sends approximately one stream per receiver; four
+- Show preparation, connection, buffering and source-unavailable states.
+  The source sends approximately one stream per receiver; four
   guests watching a 2.56 Mbps source need roughly 10.2 Mbps upstream plus overhead
   and conferencing.
 - Video bytes travel from the supplier to admitted receivers over dedicated reliable,
@@ -336,60 +349,58 @@ YouTube drawing remains disabled. Implementation and verification are distinct.
 See [drawing operations and validation](screen-drawing.md) for implementation
 bounds and recorded verification, including unperformed browser checks.
 
+## Browser-local session recording
+
+On 2026-12-20 the owner included recording in the free release without a
+subscription check or feature flag. This supersedes earlier recording
+exclusions. Joining and ordinary playback remain available on devices that
+cannot record.
+
+- Only the authenticated, connected owner may start or finish recording.
+  Allow starting even with an empty or unavailable player. Record voices
+  with a placeholder until media is ready. Playback handoff never transfers
+  this permission. Align the button at the far right of the source bar.
+  Confirm the resource cost, local storage and risk of loss before starting.
+  Notify everyone, including late joiners, and keep the recording indicator
+  visible throughout capture.
+- Record prerecorded YouTube videos, shared local files and Slippi replays,
+  visible drawings and participant voices. Exclude camera images, workspace
+  controls and chat. Continue in one file across supported switches and
+  while a supplier is unavailable.
+- For YouTube, assume the host has permission. Use the browser picker and
+  capture only the player area. Player controls and overlays may appear.
+  Chromium uses the current tab and its audio when shared. Firefox uses
+  a verified player area in the selected window and records voices without
+  YouTube audio. Explain the limitation up front and suggest Chromium.
+- When the player area cannot be verified, the picker is canceled or sharing
+  stops, show a placeholder and continue recording voices. Let the host
+  resume video capture or finish. Keep the grant through source changes,
+  use it only for YouTube and release it when capture ends. Never broadcast
+  the display stream to participants.
+- Offer a standalone WebM on confirmed finish, host leave or room closure.
+  A host disconnect stops capture. Offer best-effort recovery in the same
+  account and browser, with no automatic restart. Preserve bookmarks even
+  when their media was lost, marking those targets unavailable.
+- Keep recording bytes on the host device. Allow one unresolved recording
+  per account per browser profile. Offer download retry and explicit cleanup.
+  Never silently replace a recording. No server-side media library.
+- Qualify Linux Chrome and Firefox first, followed by Windows and macOS.
+  The brief constrained Firefox transition dips and occasional Chrome hidden
+  tab gaps in the [Linux trials](../RECORDING_GAPS.md#linux-recording-reliability)
+  are acceptable for now. Retain the measurements and normal cadence targets.
+
 ## Explicitly deferred
 
 - Paid tiers, billing, and subscription purchase flows.
 - A permanently saved media library, object storage, persistent media volumes,
   transcoding, and providers other than YouTube, the approved direct local-file path,
   or the approved Slippi replay path.
-- Session recording, recording exports, and screen-capture features.
+- General screen capture and OS audio helpers.
 - Mobile browser support.
 - Host conferencing moderation controls, including removing or muting others.
 
-Chat belongs in every tier, including free. The exclusion of recording does not
-settle chat retention or storage policy; that remains an open decision.
-
-For future recording work, on 2026-11-29 the owner selected preserving saved
-bookmarks whose corresponding media was lost in a crash, with their recording
-targets marked unavailable. This is a future recording behavior decision, not
-authorization to include recording in the first release.
-
-On 2026-11-29, the owner identified YouTube and Slippi as intended sources for
-future recording alongside shared local videos. Research should explore both
-YouTube media included in an exported recording and recorded discussion replayed
-alongside the official YouTube embed. The capture approach, permitted platform
-use and final YouTube export form remain unresolved; this intent does not change
-the first-release recording exclusion.
-
-On 2026-11-29, the owner tentatively accepted the singles local-recording
-exploration as sufficient to advance research to YouTube, retaining the documented
-frame-gap, hardware and platform qualification limits. This is acceptance of a
-research milestone; production recording approval and the final YouTube export
-form remain open.
-
-On 2026-11-29, the owner expressed a strong preference for future standalone
-exports containing YouTube video and audio. Prioritize investigating that form;
-the synchronized official-embed viewer remains an alternative. Platform/content
-permissions and production approval remain open research dependencies.
-
-On 2026-11-30, the owner authorized exploring optional OS audio loopback or a
-desktop helper where Firefox cannot supply embedded-source audio through native
-browser APIs. This is research authorization; shipping a helper, selecting its
-supported operating systems and changing the first-release recording exclusion
-are not accepted requirements.
-
-On 2026-12-02, the owner confirmed that future recording must keep Firefox
-support; restricting recording to Chromium-based browsers was discussed and not
-adopted. This is a future recording requirement, not authorization to include
-recording in the first release.
-
-On 2026-12-02, the owner selected shared local files and Slippi replays for
-the first future recording release. Exports include the shared source, voices
-and drawing. Participant webcams remain available in the live call and are
-excluded from the export. Qualify a Linux pilot first, followed by Windows
-and macOS. Embedded-source recording, including
-YouTube export and the Firefox OS audio route it would require, is deferred to
-a later milestone. The free first release continues to exclude recording.
+Chat belongs in every tier, including free. Its retention and storage
+policy remain open decisions.
 
 If paid tiers are introduced, the room owner's subscription determines the room's
 capabilities. Giving a guest playback control does not make that guest the owner

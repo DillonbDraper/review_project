@@ -28,6 +28,12 @@ defmodule ReviewProjectWeb.Hologram.PlaybackIntent do
         sample.blocked or (previous != nil and sample.now - previous.now > 500) ->
         {%{intent | pending: nil}, nil}
 
+      # YouTube can report CUED → UNSTARTED → BUFFERING on the first native Play.
+      # Keep the cue and its timestamp so the 500 ms freshness check still applies.
+      sample.state == -1 and previous != nil and previous.ready and previous.state == 5 and
+        not sample.desired_playing and intent.pending == nil ->
+        {%{intent | previous: previous}, nil}
+
       sample.state == 3 ->
         {buffering(intent, previous, sample), nil}
 

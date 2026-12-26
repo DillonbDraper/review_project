@@ -1,0 +1,53 @@
+{
+  "version": "1.66.5",
+  "patch": "review-opus-metadata-v1",
+  "esbuild_version": "0.27.2",
+  "changes": [
+    {
+      "path": "src/input-track.d.ts",
+      "original_sha256": "1b50226115abc3e4861affee9b082e04c75246241826de006e01be0dd9f5f46d",
+      "patched_sha256": "a01e32153b2d835d4274dfd43b62838a2c5cedc99197761cbd2e4ff48803c131"
+    },
+    {
+      "path": "src/output.d.ts",
+      "original_sha256": "b1c4bf60b8a7eb823583d66609fe5cadff315d13c972a03afce5a06da30bf21a",
+      "patched_sha256": "8b47a2b07191787ff2d7b5ca95cf38d5decad6e8e08a97273c1a72f9cfe639eb"
+    },
+    {
+      "path": "src/packet.d.ts",
+      "original_sha256": "9710215d42a566f2c53f41f9b73ad8154a207feb0f3bc4470a7f3b4f5ba3738b",
+      "patched_sha256": "72e7ad770b948c6a6770dfbf33a6ce7a65a0f163af3b7390ad6afdc9e9d5e3e3"
+    },
+    {
+      "path": "src/input-track.js",
+      "original_sha256": "c503951e9af987126d2b6d31c4ac68ae7643064f6bf52477e5b2cdd44099708e",
+      "patched_sha256": "09a741c6bdf392c968a58597433737f42132f11a324cfecc73bc080b5bdd77f5"
+    },
+    {
+      "path": "src/packet.js",
+      "original_sha256": "b2bc441ccff519210fbb5e1aa5395b2b39b6b04176f302bffae53885359e7ca4",
+      "patched_sha256": "1460a356e9e7a074099bfdd57972d51eea28ad95675adccfe1343a8a12968902"
+    },
+    {
+      "path": "src/output.js",
+      "original_sha256": "ba31b73b3ea81173d0948e6a1ba8cf8b9d0d71f5bab805a2947930f103d80e9f",
+      "patched_sha256": "706a7c750b5679be7da81b87189998c99b3ce8b66a9bc6da9c8d24aa9c65f7fc"
+    },
+    {
+      "path": "src/matroska/ebml.js",
+      "original_sha256": "21c3baf0a0f945f40a5f78b5300ef179bff0b5d84b9d0c5089ebda003d69047a",
+      "patched_sha256": "1222f7d729346d910c5f818d93a10c7945f4fe216b9005527bab03d215da4731"
+    },
+    {
+      "path": "src/matroska/matroska-demuxer.js",
+      "original_sha256": "d88c23dce7f607712752c484d29d6600822f8b3952fcf1199210019358e55486",
+      "patched_sha256": "23a9a9e767b4e4377e0c4b721d04b72b7181b572f23683d3a13126027b58c1bc"
+    },
+    {
+      "path": "src/matroska/matroska-muxer.js",
+      "original_sha256": "3a08dd49fbd8201c000b0aaf025bc6ffb45b9a4c422b23e44de35e82c3bff390",
+      "patched_sha256": "6099834d84a066651f95a504e6046286f49bde227f3b9ae93e024ba0b2c7a743"
+    }
+  ],
+  "bundle_sha256": "d16a53c43bfc08e2a82a3e3db53ba5c63290b442e8e1d645bf03e9b10395e4ec"
+}

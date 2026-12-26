@@ -11,8 +11,9 @@ defmodule ReviewProjectWeb.Hologram.ReplaySelectionTest do
       })
 
     {state, [{:choose, params}]} =
-      ReplaySelectionState.event(state, :choose, %{playback: playback})
+      ReplaySelectionState.event(state, :choose, %{playback: playback, picked: "selected"})
 
+    assert params.picked == "selected"
     assert params.solo
 
     result = %{

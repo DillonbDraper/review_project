@@ -1,4 +1,5 @@
 // Native resources only: files, grants, parsed frames, workers and renderer handles.
+import SourcePicker from './source_picker.mjs';
 import {mount} from '../vendor/slippi-player/runtime.mjs';
 import manifest from '../vendor/slippi-player/manifest.json' with {type:'json'};
 
@@ -77,7 +78,9 @@ export function createReplayResources(env=globalThis, {mountReplay=mount}={}) {
       };
       input.addEventListener('cancel',()=>emit('cancelled',''));
       input.onchange=async()=>{
-        const file=input.files?.[0];if(!file||pending!==task)return;
+        const file=params.picked ? SourcePicker.get(params.picked) : input.files?.[0];
+        if (!file) return emit('cancelled', 'Choose the replay again.');
+        if (pending !== task) return;
         let deadline;
         try {
           if(!file.name.toLowerCase().endsWith('.slp'))throw Error('Choose a .slp replay file.');
@@ -117,7 +120,7 @@ export function createReplayResources(env=globalThis, {mountReplay=mount}={}) {
           }
         }finally{clearTimeout(deadline);}
       };
-      input.click();
+      if (params.picked) input.onchange(); else input.click();
     },
     async download(source,signal){
       const token=await grant(signal);

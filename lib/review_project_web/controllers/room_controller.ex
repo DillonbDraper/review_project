@@ -13,11 +13,14 @@ defmodule ReviewProjectWeb.RoomController do
         )
       end
 
+    scope = conn.assigns.current_scope
+
     conn
     |> put_resp_header("cache-control", "no-store")
     |> json(%{
       csrf_token: Plug.CSRFProtection.get_csrf_token(),
-      signed_in: not is_nil(conn.assigns.current_scope)
+      signed_in: not is_nil(scope),
+      recording_account: scope && Integer.to_string(scope.user.id)
     })
   end
 

@@ -27,20 +27,20 @@ defmodule ReviewProjectWeb.UserSessionControllerTest do
       assert redirected_to(conn) == ~p"/users/log-in"
 
       assert get_session(conn, :user_return_to) ==
-               ~p"/users/settings/confirm-email/confirmation-token"
+               ~p"/users/settings"
 
       failed =
         post(recycle(conn), ~p"/users/log-in", user: %{email: user.email, password: "wrong"})
 
       assert get_session(failed, :user_return_to) ==
-               ~p"/users/settings/confirm-email/confirmation-token"
+               ~p"/users/settings"
 
       logged_in =
         post(recycle(failed), ~p"/users/log-in",
           user: %{email: user.email, password: valid_user_password()}
         )
 
-      assert redirected_to(logged_in) == ~p"/users/settings/confirm-email/confirmation-token"
+      assert redirected_to(logged_in) == ~p"/users/settings"
       refute get_session(logged_in, :user_return_to)
     end
 

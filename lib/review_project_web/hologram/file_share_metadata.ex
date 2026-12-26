@@ -12,7 +12,8 @@ defmodule ReviewProjectWeb.Hologram.FileShareMetadata do
 
         common =
           length(tracks) == 2 + length(audio) and is_number(duration) and
-            duration > 0 and duration < 1.0e9 and video.bit_depth == 8 and video.chroma == "4:2:0"
+            duration > 0 and duration < 1.0e9 and video.bit_depth == 8 and
+            chroma_supported?(video)
 
         kind = format(file.name, general, video, audio)
 
@@ -26,6 +27,10 @@ defmodule ReviewProjectWeb.Hologram.FileShareMetadata do
   end
 
   def validate(_, _), do: {:error, unsupported()}
+
+  # MediaInfo can omit chroma for VP8, which only supports 4:2:0 (RFC 6386 §2).
+  defp chroma_supported?(%{format: "VP8", chroma: nil}), do: true
+  defp chroma_supported?(video), do: video.chroma == "4:2:0"
 
   defp format(name, general, video, audio) do
     cond do

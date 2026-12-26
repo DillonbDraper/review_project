@@ -12,7 +12,7 @@ defmodule ReviewProjectWeb.UserLive.SettingsTest do
         |> log_in_user(user_fixture())
         |> live(~p"/users/settings")
 
-      assert html =~ "Change Email"
+      assert html =~ "Save Username"
       assert html =~ "Save Password"
     end
 
@@ -32,7 +32,7 @@ defmodule ReviewProjectWeb.UserLive.SettingsTest do
         )
         |> live(~p"/users/settings")
 
-      assert has_element?(view, "#email_form")
+      assert has_element?(view, "#username_form")
       assert has_element?(view, "#password_form")
       assert has_element?(view, "details[data-profile-menu] #account-settings")
     end
@@ -46,14 +46,14 @@ defmodule ReviewProjectWeb.UserLive.SettingsTest do
         )
 
       for {id, attrs} <- [
-            {"email_form", %{email: unique_user_email()}},
+            {"username_form", %{username: "Player_1"}},
             {"password_form",
              %{password: valid_user_password(), password_confirmation: valid_user_password()}}
           ] do
         {:ok, view, _} = live(conn, ~p"/users/settings")
         view |> form("##{id}", user: attrs) |> render_submit()
         assert_redirect(view, ~p"/users/reauthenticate")
-        assert Accounts.get_user!(user.id).email == user.email
+        refute Accounts.get_user!(user.id).username
         refute Accounts.get_user!(user.id).hashed_password
       end
     end
@@ -65,62 +65,37 @@ defmodule ReviewProjectWeb.UserLive.SettingsTest do
         )
 
       {:ok, view, _} = live(conn, ~p"/users/settings")
-      view |> form("#email_form", user: %{email: unique_user_email()}) |> render_submit()
-      assert has_element?(view, "#email_form")
+      view |> form("#username_form", user: %{username: "Player_1"}) |> render_submit()
+      assert has_element?(view, "#username_form")
       refute_redirected(view)
     end
   end
 
-  describe "update email form" do
-    setup %{conn: conn} do
-      user = user_fixture()
-      %{conn: log_in_user(conn, user), user: user}
+  test "sets and renames a username without changing email", %{conn: conn} do
+    user = user_fixture()
+    {:ok, view, _} = live(log_in_user(conn, user), ~p"/users/settings")
+    refute has_element?(view, "#email_form")
+
+    for name <- ["First_1", "Second_2"] do
+      view
+      |> element("#username_form")
+      |> render_submit(user: %{username: name, email: unique_user_email()})
+
+      saved = Accounts.get_user!(user.id)
+      assert saved.username == name
+      assert saved.email == user.email
     end
+  end
 
-    test "updates the user email", %{conn: conn, user: user} do
-      new_email = unique_user_email()
-
-      {:ok, lv, _html} = live(conn, ~p"/users/settings")
-
-      result =
-        lv
-        |> form("#email_form", %{
-          "user" => %{"email" => new_email}
-        })
-        |> render_submit()
-
-      assert result =~ "A link to confirm your email"
-      assert Accounts.get_user_by_email(user.email)
-    end
-
-    test "renders errors with invalid data (phx-change)", %{conn: conn} do
-      {:ok, lv, _html} = live(conn, ~p"/users/settings")
-
-      result =
-        lv
-        |> element("#email_form")
-        |> render_change(%{
-          "action" => "update_email",
-          "user" => %{"email" => "with spaces"}
-        })
-
-      assert result =~ "Change Email"
-      assert result =~ "must have the @ sign and no spaces"
-    end
-
-    test "renders errors with invalid data (phx-submit)", %{conn: conn, user: user} do
-      {:ok, lv, _html} = live(conn, ~p"/users/settings")
-
-      result =
-        lv
-        |> form("#email_form", %{
-          "user" => %{"email" => user.email}
-        })
-        |> render_submit()
-
-      assert result =~ "Change Email"
-      assert result =~ "did not change"
-    end
+  test "rejects invalid and taken usernames", %{conn: conn} do
+    user = user_fixture()
+    {:ok, _} = Accounts.update_username(user_fixture(), %{username: "Taken"})
+    {:ok, view, _} = live(log_in_user(conn, user), ~p"/users/settings")
+    view |> form("#username_form", user: %{username: "two words"}) |> render_change()
+    assert has_element?(view, "#username_form", "use only letters")
+    view |> form("#username_form", user: %{username: "taken"}) |> render_submit()
+    assert has_element?(view, "#username_form", "has already been taken")
+    refute Accounts.get_user!(user.id).username
   end
 
   describe "update password form" do
@@ -191,73 +166,6 @@ defmodule ReviewProjectWeb.UserLive.SettingsTest do
       assert result =~ "Save Password"
       assert result =~ "should be at least 12 character(s)"
       assert result =~ "does not match password"
-    end
-  end
-
-  describe "confirm email" do
-    setup %{conn: conn} do
-      user = user_fixture()
-      email = unique_user_email()
-
-      token =
-        extract_user_token(fn url ->
-          Accounts.deliver_user_update_email_instructions(%{user | email: email}, user.email, url)
-        end)
-
-      %{conn: log_in_user(conn, user), token: token, email: email, user: user}
-    end
-
-    test "updates the user email once", %{conn: conn, user: user, token: token, email: email} do
-      {:error, redirect} = live(conn, ~p"/users/settings/confirm-email/#{token}")
-
-      assert {:live_redirect, %{to: path, flash: flash}} = redirect
-      assert path == ~p"/users/settings"
-      assert %{"info" => message} = flash
-      assert message == "Email changed successfully."
-      refute Accounts.get_user_by_email(user.email)
-      assert Accounts.get_user_by_email(email)
-
-      # use confirm token again
-      {:error, redirect} = live(conn, ~p"/users/settings/confirm-email/#{token}")
-      assert {:live_redirect, %{to: path, flash: flash}} = redirect
-      assert path == ~p"/users/settings"
-      assert %{"error" => message} = flash
-      assert message == "Email change link is invalid or it has expired."
-    end
-
-    test "old sessions preserve the email confirmation destination without applying it", %{
-      conn: conn,
-      user: user,
-      token: token
-    } do
-      conn =
-        log_in_user(conn, user,
-          token_authenticated_at: DateTime.add(DateTime.utc_now(:second), -21, :minute)
-        )
-
-      assert {:error, {:redirect, %{to: destination}}} =
-               live(conn, ~p"/users/settings/confirm-email/#{token}")
-
-      assert destination == ~p"/users/reauthenticate?#{[email_token: token]}"
-      assert Accounts.get_user!(user.id).email == user.email
-    end
-
-    test "does not update email with invalid token", %{conn: conn, user: user} do
-      {:error, redirect} = live(conn, ~p"/users/settings/confirm-email/oops")
-      assert {:live_redirect, %{to: path, flash: flash}} = redirect
-      assert path == ~p"/users/settings"
-      assert %{"error" => message} = flash
-      assert message == "Email change link is invalid or it has expired."
-      assert Accounts.get_user_by_email(user.email)
-    end
-
-    test "redirects if user is not logged in", %{token: token} do
-      conn = build_conn()
-      {:error, redirect} = live(conn, ~p"/users/settings/confirm-email/#{token}")
-      assert {:redirect, %{to: path, flash: flash}} = redirect
-      assert path == ~p"/users/log-in"
-      assert %{"error" => message} = flash
-      assert message == "You must log in to access this page."
     end
   end
 end

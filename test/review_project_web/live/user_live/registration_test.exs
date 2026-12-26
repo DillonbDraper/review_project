@@ -42,6 +42,25 @@ defmodule ReviewProjectWeb.UserLive.RegistrationTest do
   end
 
   describe "register user" do
+    test "rejects case variants of a saved username", %{conn: conn} do
+      name = "Player_#{System.unique_integer([:positive])}"
+
+      {:ok, user} =
+        ReviewProject.Accounts.register_user(%{email: unique_user_email(), username: name})
+
+      assert user.username == name
+
+      {:ok, lv, _} = live(conn, ~p"/users/register")
+
+      lv
+      |> form("#registration_form",
+        user: %{email: unique_user_email(), username: String.downcase(name)}
+      )
+      |> render_submit()
+
+      assert has_element?(lv, "#registration_form", "has already been taken")
+    end
+
     test "creates account but does not log in", %{conn: conn} do
       {:ok, lv, _html} = live(conn, ~p"/users/register")
 

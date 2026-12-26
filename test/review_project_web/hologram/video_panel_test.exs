@@ -13,18 +13,18 @@ defmodule ReviewProjectWeb.Hologram.VideoPanelTest do
       assert Enum.count(
                LazyHTML.query(
                  doc,
-                 "#upload-replay:not([disabled])[aria-controls='replay-dialog']"
+                 "#select-source:not([disabled])[aria-controls='switch-video-dialog']"
                )
              ) == 1
 
-      assert Enum.count(LazyHTML.query(doc, "#replay-dialog")) == 1
+      assert Enum.count(LazyHTML.query(doc, "#switch-video-dialog")) == 1
       assert VideoPanel.action(:open_replay, %{}, component).state.replay_open
     end
 
     unjoined = VideoPanel.init(%{room_id: "room"}, %Component{}, %Server{})
 
     for component <- [unjoined, room_video("guest")] do
-      assert Enum.count(LazyHTML.query(document(component), "#upload-replay[disabled]")) == 1
+      assert Enum.count(LazyHTML.query(document(component), "#select-source[disabled]")) == 1
       refute VideoPanel.action(:open_replay, %{}, component).state.replay_open
     end
   end
@@ -62,7 +62,29 @@ defmodule ReviewProjectWeb.Hologram.VideoPanelTest do
     assert failed.state.share_open
     assert failed.state.sharing.selection == nil
     assert failed.state.playback == opened.state.playback
-    assert Enum.count(LazyHTML.query(document(failed), "#choose-share")) == 1
+    assert Enum.count(LazyHTML.query(document(failed), "#choose-source")) == 1
+  end
+
+  test "closing the chooser or entering a URL releases the pending source selection" do
+    initial = VideoPanel.init(%{}, %Component{}, %Server{})
+    open = VideoPanel.action(:open_switch, %{}, initial)
+    chosen = VideoPanel.action(:picked, %{name: "game.SLP", handle: "replay"}, open)
+    assert chosen.state.replay_file
+    assert chosen.state.picked_handle == "replay"
+
+    blank = VideoPanel.action(:update_source, %{event: %{value: " "}}, chosen)
+    assert blank.state.picked_handle == "replay"
+    url = VideoPanel.action(:update_source, %{event: %{value: "M7lc1UVf-VE"}}, chosen)
+    closed = VideoPanel.action(:close_switch, %{}, chosen)
+
+    for panel <- [url, closed] do
+      assert panel.state.picked_file == ""
+      refute panel.state.replay_file
+      refute panel.state.picked_handle
+    end
+
+    refute closed.state.switch_open
+    assert VideoPanel.action(:picked, %{name: "old.SLP", handle: "old"}, closed) == closed
   end
 
   test "workspace share entry explains room staging before and after YouTube selection" do
@@ -74,9 +96,12 @@ defmodule ReviewProjectWeb.Hologram.VideoPanelTest do
       assert Enum.count(
                LazyHTML.query(
                  doc,
-                 "#share-video:not([disabled])[aria-controls='share-video-dialog']"
+                 "#select-source:not([disabled])[aria-controls='switch-video-dialog']"
                )
              ) == 1
+
+      open = VideoPanel.action(:open_switch, %{}, component)
+      doc = document(VideoPanel.action(:picked, %{name: "movie.mp4", handle: "picked"}, open))
 
       assert LazyHTML.text(LazyHTML.query(doc, "#share-room-required")) =~
                "Create or join a room"
@@ -97,7 +122,10 @@ defmodule ReviewProjectWeb.Hologram.VideoPanelTest do
     controller = room_video()
 
     assert Enum.count(
-             LazyHTML.query(document(controller), "#share-video:not([disabled]), #choose-share")
+             LazyHTML.query(
+               document(controller),
+               "#select-source:not([disabled]), #choose-source"
+             )
            ) == 2
 
     assert Enum.empty?(
@@ -111,7 +139,7 @@ defmodule ReviewProjectWeb.Hologram.VideoPanelTest do
     unjoined = VideoPanel.init(%{room_id: "room"}, %Component{}, %Server{})
 
     for component <- [unjoined, room_video("guest")] do
-      assert Enum.count(LazyHTML.query(document(component), "#share-video[disabled]")) == 1
+      assert Enum.count(LazyHTML.query(document(component), "#select-source[disabled]")) == 1
 
       assert Enum.count(LazyHTML.query(document(component), "#share-availability:not([hidden])")) ==
                1
@@ -171,16 +199,43 @@ defmodule ReviewProjectWeb.Hologram.VideoPanelTest do
     )
   end
 
+  test "routine playback and pending commands take no status row in solo or room review" do
+    solo = VideoPanel.init(%{}, %Component{}, %Server{}) |> select("M7lc1UVf-VE")
+
+    for component <- [solo, room_video()] do
+      assert LazyHTML.text(
+               LazyHTML.query(document(component), "#video-playback-status.field-hint")
+             ) =~
+               "Preparing"
+
+      state = component.state.playback
+      sample = %{state.sample | ready: true, state: 5, video_id: state.desired.video_id}
+      {ready, _} = PlaybackState.event(state, :sample, sample)
+      {enabled, _} = PlaybackState.event(ready, :enable, %{})
+      {playing, _} = PlaybackState.event(enabled, :toggle, %{})
+
+      for playback <- [enabled, playing] do
+        doc = document(Component.put_state(component, PlaybackState.view(playback)))
+
+        assert Enum.empty?(
+                 LazyHTML.query(doc, "#video-playback-status.field-hint, #video-buffering")
+               )
+
+        assert LazyHTML.text(LazyHTML.query(doc, "#video-playback-status")) == ""
+      end
+    end
+  end
+
   test "initial selection lives in the header without a numbered heading or source footer" do
     component = VideoPanel.init(%{}, %Component{}, %Server{})
     document = document(component)
 
-    assert Enum.count(LazyHTML.query(document, ".video-header #video-source-form")) == 1
+    assert Enum.count(LazyHTML.query(document, ".video-header #select-source")) == 1
 
     assert Enum.count(
              LazyHTML.query(
                document,
-               "#video-source ~ #load-video"
+               "#switch-video-source ~ #switch-video-submit"
              )
            ) == 1
 
@@ -218,28 +273,83 @@ defmodule ReviewProjectWeb.Hologram.VideoPanelTest do
     assert Enum.count(LazyHTML.query(document, "#video-player-host")) == 1
     assert Enum.empty?(LazyHTML.query(document, "#video-empty"))
 
-    assert LazyHTML.attribute(
-             LazyHTML.query(document, "#current-video-source[readonly]"),
-             "value"
-           ) == [
+    assert LazyHTML.text(LazyHTML.query(document, "#current-video-source .source-badge")) ==
+             "YouTube"
+
+    assert LazyHTML.text(LazyHTML.query(document, "#current-video-source .source-name")) ==
              "https://www.youtube.com/watch?v=M7lc1UVf-VE"
-           ]
 
     assert Enum.empty?(LazyHTML.query(document, ".video-header a"))
 
-    assert Enum.count(LazyHTML.query(document, "#video-play-pause")) == 1
-    assert Enum.count(LazyHTML.query(document, "#video-seek[aria-valuetext]")) == 1
-    assert Enum.count(LazyHTML.query(document, ".video-header #open-switch-video")) == 1
+    assert Enum.empty?(LazyHTML.query(document, ".playback-controls, #video-authority"))
+    assert Enum.count(LazyHTML.query(document, ".video-header #select-source")) == 1
 
     assert Enum.count(
              LazyHTML.query(
                document,
-               "#current-video-source + #open-switch-video + #share-video"
+               "#select-source + #current-video-source"
              )
            ) == 1
 
     assert Enum.empty?(LazyHTML.query(document, "#video-source-form"))
     refute component.state.loading?
+  end
+
+  test "room videos use native controls and keep authority and buffering in the header" do
+    for {kind, label} <- [{"youtube", "YouTube"}, {"local_file", "Shared video"}] do
+      component = room_video("guest")
+      playback = component.state.playback
+      source = %{kind: kind, id: "one", name: "clip.mp4"}
+      desired = Map.put(playback.desired, :video_source, source)
+      sample = %{playback.sample | ready: true, state: 3, buffering_since: 0, now: 1000}
+      view = PlaybackState.view(%{playback | desired: desired, sample: sample, enabled: true})
+      doc = document(Component.put_state(component, view))
+
+      assert LazyHTML.text(LazyHTML.query(doc, ".source-badge")) == label
+      assert LazyHTML.text(LazyHTML.query(doc, ".video-header #video-authority")) =~ "Host"
+      assert Enum.count(LazyHTML.query(doc, ".video-header #video-buffering")) == 1
+
+      assert Enum.empty?(
+               LazyHTML.query(
+                 doc,
+                 ".playback-controls, #video-play-pause, #video-time, #video-seek, #video-volume, #video-mute"
+               )
+             )
+    end
+  end
+
+  test "Slippi keeps the replay controls without audio or enable controls" do
+    component = VideoPanel.init(%{}, %Component{}, %Server{})
+    source = %{kind: "slippi_replay", id: "one", name: "match.slp", frames: 60, duration: 1}
+
+    {playback, _} =
+      PlaybackState.event(component.state.playback, :local_replay, %{source: source})
+
+    doc = document(Component.put_state(component, PlaybackState.view(playback)))
+
+    assert Enum.count(LazyHTML.query(doc, ".playback-controls #video-play-pause")) == 1
+    assert Enum.count(LazyHTML.query(doc, "#video-time, #video-seek[aria-valuetext]")) == 2
+    assert Enum.empty?(LazyHTML.query(doc, "#video-mute, #video-volume, #video-enable"))
+  end
+
+  test "native video keeps local enable and retry actions available when needed" do
+    component = room_video()
+    state = component.state.playback
+    sample = %{state.sample | ready: true, state: 5}
+
+    render = fn sample ->
+      document(Component.put_state(component, PlaybackState.view(%{state | sample: sample})))
+    end
+
+    assert Enum.empty?(LazyHTML.query(render.(sample), "#video-enable, #video-retry"))
+    blocked = render.(%{sample | blocked: true})
+
+    assert Enum.count(
+             LazyHTML.query(blocked, "#video-enable:not([disabled]), #video-enable-info")
+           ) == 2
+
+    failed = render.(%{sample | error: "Playback failed"})
+    assert Enum.count(LazyHTML.query(failed, "#video-retry:not([disabled])")) == 1
   end
 
   test "switching can be canceled and only closes after a valid replacement" do
@@ -292,8 +402,8 @@ defmodule ReviewProjectWeb.Hologram.VideoPanelTest do
 
   test "room playback is unavailable before admission and forged selection events do not resolve" do
     component = VideoPanel.init(%{room_id: "room"}, %Component{}, %Server{})
-    assert Enum.count(LazyHTML.query(document(component), "#load-video[disabled]")) == 1
-    assert Enum.count(LazyHTML.query(document(component), "#video-play-pause[disabled]")) == 1
+    assert Enum.count(LazyHTML.query(document(component), "#select-source[disabled]")) == 1
+    assert Enum.empty?(LazyHTML.query(document(component), ".playback-controls"))
     attempted = VideoPanel.action(:load_video, %{event: %{"source" => "M7lc1UVf-VE"}}, component)
     assert attempted.next_command == nil
     assert attempted.state.video_id == nil
@@ -344,7 +454,7 @@ defmodule ReviewProjectWeb.Hologram.VideoPanelTest do
 
   test "followers can view the selected link but cannot open the switch modal" do
     follower = room_video("guest")
-    assert Enum.count(LazyHTML.query(document(follower), "#open-switch-video[disabled]")) == 1
+    assert Enum.count(LazyHTML.query(document(follower), "#select-source[disabled]")) == 1
     refute VideoPanel.action(:open_switch, %{}, follower).state.switch_open
   end
 
@@ -391,12 +501,12 @@ defmodule ReviewProjectWeb.Hologram.VideoPanelTest do
     assert Enum.count(
              LazyHTML.query(
                doc,
-               "#drawing-unavailable-info:not([disabled])[popovertarget='drawing-unavailable-explanation']"
+               "#drawing-status + #drawing-unavailable-info:not([disabled])[popovertarget='drawing-unavailable-explanation']"
              )
            ) == 1
 
     assert LazyHTML.text(LazyHTML.query(doc, "#drawing-unavailable-explanation[popover='auto']")) =~
-             "Youtube forbids drawing over the Youtube iframe."
+             "Youtube forbids drawing over the Youtube iframe embed."
 
     assert Enum.empty?(LazyHTML.query(doc, "#drawing-colors"))
     assert Enum.empty?(LazyHTML.query(doc, "#drawing-clear, #drawing-done"))

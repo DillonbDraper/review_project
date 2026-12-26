@@ -38,17 +38,8 @@ defmodule ReviewProjectWeb.Hologram.FileShareState do
 
   def view(state) do
     metrics =
-      if state.source do
-        if state.source.available do
-          bitrate = Float.round(state.source.size * 8 / state.source.duration / 1_000_000, 2)
-
-          if supplier?(state),
-            do:
-              "Source bitrate ≈ #{bitrate} Mbps · Total outgoing #{Float.round(state.outgoing / 1_000_000, 2)} Mbps · Original quality",
-            else: "Source bitrate ≈ #{bitrate} Mbps · Original quality"
-        else
-          "Source unavailable · Shared playback paused"
-        end
+      if state.source && !state.source.available do
+        "Source unavailable · Shared playback paused"
       else
         ""
       end
@@ -152,10 +143,10 @@ defmodule ReviewProjectWeb.Hologram.FileShareState do
      }, effects}
   end
 
-  defp handle(state, :choose, _) do
+  defp handle(state, :choose, params) do
     if controller?(state) and state.selection == nil do
       request = state.selection_serial + 1
-      {%{state | selection_serial: request}, [{:choose_file, request}]}
+      {%{state | selection_serial: request}, [{:choose_file, request, Map.get(params, :picked)}]}
     else
       {state, []}
     end

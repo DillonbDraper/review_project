@@ -56,15 +56,8 @@ defmodule ReviewProjectWeb.UserSessionController do
     end
   end
 
-  def reauthenticate(conn, params) do
-    destination =
-      case params do
-        %{"email_token" => token} when is_binary(token) ->
-          ~p"/users/settings/confirm-email/#{token}"
-
-        _ ->
-          ~p"/users/settings"
-      end
+  def reauthenticate(conn, _params) do
+    destination = ~p"/users/settings"
 
     if Accounts.sudo_mode?(conn.assigns.current_scope.user) do
       redirect(conn, to: destination)

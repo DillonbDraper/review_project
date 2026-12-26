@@ -81,6 +81,29 @@ defmodule ReviewProjectWeb.Hologram.PlaybackStateTest do
     assert next.desired == state.desired
   end
 
+  defp first_youtube_play(state) do
+    {state, []} = sample(state, 1000, %{state: 5, position: 0, focused: false})
+    {state, []} = sample(state, 1100, %{state: -1, position: 0})
+    {state, []} = sample(state, 1120, %{state: 3, position: 0})
+    {state, effects} = sample(state, 1500, %{state: 1, position: 0.02})
+    {_, settled} = sample(state, 1700, %{state: 1, position: 0.22})
+    effects ++ settled
+  end
+
+  test "first native YouTube Play survives the unstarted event without a corrective pause" do
+    for enabled <- [false, true] do
+      state = %{joined(%{position: 0}) | enabled: enabled}
+
+      assert [{:control, %{op: "set_playback", playing: true, position: 0.22}, _}] =
+               first_youtube_play(state)
+    end
+  end
+
+  test "first native YouTube Play by a follower leaves the room paused" do
+    state = joined(%{position: 0}, "guest")
+    assert first_youtube_play(state) == [{:native, "pause", nil}]
+  end
+
   test "native pause is held through broadcast and acknowledgement without corrective play or seek" do
     state = joined(%{playing: true})
     {state, _} = sample(state, 2000, %{state: 1, position: 11.9})
@@ -185,6 +208,21 @@ defmodule ReviewProjectWeb.Hologram.PlaybackStateTest do
     assert PlaybackState.controller?(guest)
   end
 
+  test "paused video asks followers for local enablement until they take control" do
+    {guest, _} = sample(joined(%{}, "guest"), 1000)
+    assert PlaybackState.view(guest).show_enable
+    handoff = snapshot(%{authority_revision: 2, revision: 2, controller_id: "guest"})
+
+    {guest, _} =
+      PlaybackState.event(guest, :room_snapshot, %{room_generation: 1, snapshot: handoff})
+
+    refute PlaybackState.view(guest).show_enable
+    {guest, _} = sample(guest, 1050)
+    {guest, _} = sample(guest, 1100, %{state: 1})
+    {_, effects} = sample(guest, 1300, %{state: 1, position: 10.2})
+    assert [{:control, %{op: "set_playback", playing: true, authority_revision: 2}, _}] = effects
+  end
+
   test "end is committed only by the controller and replay is atomic" do
     state = joined(%{playing: true})
     {state, effects} = sample(state, 2000, %{state: 0, position: 100})
@@ -211,6 +249,40 @@ defmodule ReviewProjectWeb.Hologram.PlaybackStateTest do
     refute Enum.any?(effects, &match?({:control, _, _}, &1))
   end
 
+  test "a Slippi replay that the room already stopped finishes silently" do
+    source = %{kind: "slippi_replay", id: "one", name: "Game.slp", duration: 100}
+    attrs = %{playing: true, video_id: "slippi_replay:one", video_source: source}
+    state = joined(attrs)
+
+    {state, [{:control, _, request}]} =
+      sample(state, 2000, %{video_id: attrs.video_id, state: 0, position: 100})
+
+    {state, [{:snapshot, fresh}]} =
+      PlaybackState.event(state, :control_result, %{
+        generation: 1,
+        request: request,
+        status: "error",
+        result: %{reason: "stale_revision"}
+      })
+
+    assert state.error == ""
+    ended = snapshot(%{attrs | playing: false} |> Map.merge(%{revision: 2, position: 100}))
+
+    {state, _} =
+      PlaybackState.event(state, :snapshot_result, %{
+        generation: 1,
+        request: fresh,
+        status: "ok",
+        sent_at_ms: 2000,
+        received_at_ms: 2100,
+        result: ended
+      })
+
+    assert PlaybackState.view(state).ended
+    assert state.error == ""
+    assert state.pending == nil
+  end
+
   test "rejection requests a new snapshot instead of reusing an outstanding poll" do
     state = joined()
     {state, _} = PlaybackState.event(state, :toggle, %{})
@@ -227,6 +299,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackStateTest do
       })
 
     assert [{:snapshot, fresh}] = effects
+    assert state.error =~ "Playback changed"
     refute fresh == poll
     assert state.pending.resync
 
@@ -259,6 +332,37 @@ defmodule ReviewProjectWeb.Hologram.PlaybackStateTest do
       PlaybackState.event(stopped, :stopped, %{room_generation: 3, generation: 3, mode: "stop"})
 
     refute left.resume_enabled
+  end
+
+  test "first native Play can show buffering before the player reports playing" do
+    {state, _} = sample(joined(%{position: 0}), 1000, %{state: 5, position: 0})
+    refute PlaybackState.view(state).show_enable
+    {state, _} = sample(state, 1100, %{state: 3, position: 0})
+    refute PlaybackState.view(state).show_buffering
+    {state, _} = sample(state, 2100, %{state: 3, position: 0})
+    assert PlaybackState.view(state).show_buffering
+  end
+
+  test "only continuous buffering for a full second shows the indicator" do
+    {state, _} = PlaybackState.event(joined(%{playing: true}, "guest"), :enable, %{})
+    {state, _} = sample(state, 1000, %{state: 3})
+    {state, _} = sample(state, 1999, %{state: 3})
+    refute PlaybackState.view(state).show_buffering
+
+    {state, _} = sample(state, 2000, %{state: 3})
+    assert PlaybackState.view(state).show_buffering
+    assert PlaybackState.view(state).playback_status == nil
+
+    {state, _} = sample(state, 2100, %{state: 1, position: 11.95})
+    refute PlaybackState.view(state).show_buffering
+    assert PlaybackState.view(state).playback_status == nil
+
+    {state, _} = sample(state, 2200, %{state: 3})
+    refute PlaybackState.view(state).show_buffering
+
+    {state, _} = sample(state, 3200, %{state: 3, blocked: true})
+    refute PlaybackState.view(state).show_buffering
+    assert PlaybackState.view(state).playback_status =~ "blocked"
   end
 
   test "buffering does not issue routine seeks or mutate the shared timeline" do
@@ -300,6 +404,35 @@ defmodule ReviewProjectWeb.Hologram.PlaybackStateTest do
     assert {:recover_youtube, "M7lc1UVf-VE", %{playing: false, position: 35}} in effects
   end
 
+  test "a new seek interrupts a buffering YouTube rebuild without waiting for error 5" do
+    state = joined(%{playing: true}, "guest")
+    {state, _} = PlaybackState.event(state, :enable, %{})
+    {state, _} = sample(state, 2000, %{state: 1, position: 0})
+    {state, effects} = sample(state, 4000, %{state: 3, position: 11.85})
+    assert {:recover_youtube, "M7lc1UVf-VE", %{playing: true, position: 13.85}} in effects
+
+    buffering = %{ready: false, preparing: true, state: 3, position: 13.0}
+    {state, _} = sample(state, 6900, buffering)
+    assert PlaybackState.view(state).player_error == ""
+    {state, effects} = sample(state, 7000, buffering)
+    assert PlaybackState.view(state).player_error =~ "retry playback"
+    refute Enum.any?(effects, &match?({:recover_youtube, _, _}, &1))
+
+    {state, _} =
+      PlaybackState.event(state, :room_snapshot, %{
+        room_generation: 1,
+        snapshot: snapshot(%{revision: 2, position: 5, playing: false})
+      })
+
+    {state, effects} = sample(state, 7100, buffering)
+    assert {:recover_youtube, "M7lc1UVf-VE", %{playing: false, position: 5}} in effects
+    assert PlaybackState.view(state).player_error == ""
+    {state, effects} = sample(state, 7200, buffering)
+    refute Enum.any?(effects, &match?({:recover_youtube, _, _}, &1))
+    {state, _} = sample(state, 11_000, %{preparing: false, position: 5})
+    assert PlaybackState.view(state).player_error == ""
+  end
+
   test "error 5 on a paused player retries at the paused position" do
     {state, _} = PlaybackState.event(joined(), :enable, %{})
 
@@ -319,7 +452,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackStateTest do
     {state, _} = sample(state, 2010, %{state: 3, position: 11.85})
     {state, effects} = sample(state, 3870, %{state: 1, position: 11.86})
     assert [{:native, "seek", projected}] = Enum.filter(effects, &match?({:native, _, _}, &1))
-    assert_in_delta projected, 15.59, 0.001
+    assert_in_delta projected, 15.58, 0.001
 
     {state, _} = sample(state, 3880, %{state: 3, position: projected})
     {state, effects} = sample(state, 5740, %{state: 1, position: projected})
@@ -336,6 +469,17 @@ defmodule ReviewProjectWeb.Hologram.PlaybackStateTest do
       {_, effects} = sample(state, 9000, %{state: 1, position: 18.85})
       assert Enum.any?(effects, &match?({:native, "seek", pos} when pos == 40, &1))
     end
+  end
+
+  test "YouTube seek compensation excludes media time already played on resume" do
+    state = joined(%{playing: true}, "guest")
+    {state, _} = PlaybackState.event(state, :enable, %{})
+    {state, _} = sample(state, 2000, %{state: 1, position: 10})
+    {state, _} = sample(state, 2010, %{state: 3, position: 11.85})
+    {advanced, _} = sample(state, 2500, %{state: 1, position: 12.25})
+    assert_in_delta advanced.youtube_seek_delay, 0.1, 0.001
+    {ahead, _} = sample(state, 2500, %{state: 1, position: 12.5})
+    assert ahead.youtube_seek_delay == 0.0
   end
 
   test "YouTube seek compensation respects the clip end and resets for a replacement video" do

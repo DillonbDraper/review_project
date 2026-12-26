@@ -20,7 +20,7 @@ Now you can visit [`localhost:4000`](http://localhost:4000) from your browser.
 Use **Share video** after **Switch video** to select an original MP4 or WebM file
 (up to 1 GiB). The current playback controller selects; its browser supplies the
 file directly to guests over dedicated WebRTC data channels. Cameras and
-microphones are optional. No recording bytes are uploaded to or stored by the app.
+microphones are optional. The server never receives the original video file.
 
 Keep the source tab open and provide enough upstream bandwidth for each guest.
 Source departure pauses shared playback. Same-page reconnection can restore the
@@ -33,6 +33,54 @@ Build the service worker, metadata worker and pinned MediaInfo WASM with
 See [operations and validation](docs/direct-file-sharing.md) for formats, browser
 checks, resource bounds and the reproducible room harness. Historical upload
 configuration and `/room-media/*` delivery have been retired.
+
+## Recording a room
+
+The connected host can choose **Begin Recording** at the right end of the
+video source bar at any time. Until media is ready, the recording includes
+participant voices and a placeholder.
+Everyone sees a recording timer.
+The download is a 1280×720 WebM (VP8 and Opus, targeting 30 fps) with the
+shared picture, file audio, voices and drawings. Cameras and chat stay out
+of the video. Switching between supported sources keeps the same recording.
+
+For YouTube, only record content you have permission to capture. Choose
+**Share YouTube Video** when prompted. The browser shares with the recorder
+on your computer. Other participants still play their own embeds. Player
+controls and overlays can appear in the download.
+
+- In Chromium, choose **this tab** and enable tab audio. The recording
+  includes the tab’s sound, including voices and the player at its current
+  volume. If you leave tab audio off, you’ll still hear participant voices
+  in the download.
+- In Firefox, select **this window**. Keep the player and its four small
+  colored markers fully visible. Firefox records voices without YouTube
+  audio. Use Chromium if you need the soundtrack.
+- While waiting for permission or if sharing stops, the recorder keeps
+  voices and shows a placeholder in the video. Choose **Resume Video
+  Capture** or **Finish Recording**. The browser can keep sharing across
+  source changes. Only the YouTube player area is used from that stream.
+  Finishing or disconnecting releases the share.
+
+Choose **Finish Recording** or click the timer. Confirm the download, check
+that the file saved, then choose **I’ve Saved My Recording** to clear the
+browser copy. Leaving the room also prompts the host to finish. No recording
+media is sent to the server. The feature is free and requires no configuration.
+
+Use a current desktop browser with WebCodecs, IndexedDB, the origin private
+file system and Web Locks. Allow about 1.2 GB per hour at the target bitrate
+and extra space for export and download. We recommend starting with 5 GB free.
+The host browser writes chunks during capture and temporarily needs room for
+a second copy to produce a seekable file. After checking the file’s size and
+playback metadata, it drops the chunks. One pending recording per account
+and browser profile remains until the host confirms saving or discards it.
+
+A disconnect stops capture. Return to the workspace with the same account,
+browser profile and site to recover the saved portion or retry the download.
+Recovery is best effort. The last few seconds can be missing, and clearing
+site data, private browsing or browser eviction can lose the entire copy.
+See [recording validation](RECORDING_GAPS.md#integrated-room-checks) for
+Linux testing and limitations.
 
 ## Tidewave MCP (development only)
 

@@ -47,6 +47,16 @@
       "file": "LICENSE",
       "upstreamPath": "LICENSE",
       "sha256": "b5b1f1da112d18ea2147decfd48ddc1bf2b5aeb6c265381579340e95b15a2bb2"
+    },
+    {
+      "file": "video-camera.svg",
+      "upstreamPath": "assets/regular/video-camera.svg",
+      "sha256": "3c9eaa197d77d45496d35be0a750095b643cf7a3685e3b067049b587368acce2"
+    },
+    {
+      "file": "video-camera-slash.svg",
+      "upstreamPath": "assets/regular/video-camera-slash.svg",
+      "sha256": "f319e2f86632e72ebcf6825632455c9ebdcb1defefcb53da75b5f2c225d22714"
     }
   ]
 }

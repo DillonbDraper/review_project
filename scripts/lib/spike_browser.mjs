@@ -140,7 +140,7 @@ export class SpikeBrowser {
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const el = document.getElementById(${JSON.stringify(id)}), r = el.getBoundingClientRect();
       const x = Math.round(r.x + r.width / 2), y = Math.round(r.y + r.height / 2);
-      return {x, y, hit: document.elementFromPoint(x, y)?.closest("button,a")?.id, disabled: el.disabled};
+      return {x, y, hit: document.elementFromPoint(x, y)?.closest("button,a,#youtube-player,#video-player-host")?.id, disabled: el.disabled};
     })()`);
     if (box.hit !== id || box.disabled) throw new Error(`Cannot click ${id}: ${JSON.stringify(box)}`);
     const {x, y} = box;

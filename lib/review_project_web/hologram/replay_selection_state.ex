@@ -13,7 +13,7 @@ defmodule ReviewProjectWeb.Hologram.ReplaySelectionState do
       else: {state, []}
   end
 
-  def event(state, :choose, %{playback: playback}) do
+  def event(state, :choose, %{playback: playback} = choice) do
     if state.open and not state.busy and PlaybackState.controller?(playback) do
       request = state.request + 1
       solo = PlaybackState.solo?(playback)
@@ -22,6 +22,7 @@ defmodule ReviewProjectWeb.Hologram.ReplaySelectionState do
       params =
         Map.merge(Map.take(playback.desired || %{}, [:epoch, :revision, :authority_revision]), %{
           room_id: playback.room_id,
+          picked: Map.get(choice, :picked),
           solo: solo,
           request: request,
           generation: playback.generation,

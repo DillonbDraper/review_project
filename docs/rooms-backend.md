@@ -175,14 +175,14 @@ owner's absence grace begins again for the new coordinator incarnation.
 
 ## Shared video controls
 
-The production `VideoPanel` provides source selection, Play/Pause/Replay,
-elapsed/duration, seek preview with a 200 ms debounced commit, and local volume
-and mute below the unobscured official YouTube player. It also works locally
-before room admission. Individual prerecorded videos and Shorts are supported;
+The production `VideoPanel` uses the embedded YouTube player and browser video
+controls for playback, seeking, elapsed time and local audio. Slippi replays
+retain the app's playback bar and seek preview with a 200 ms debounced commit.
+The source header shows room playback authority and prolonged buffering.
+YouTube also works locally before room admission. Individual prerecorded videos and Shorts are supported;
 video links with playlist context select that video only. Playlist-only input
 and explicit live links are rejected without replacing the current player.
 Live metadata reported by the SDK disables playback with an explanation.
-Uploads and other providers remain deferred by the release contract.
 
 `PlaybackState` owns the client timeline, authority checks, correction policy,
 pending commands, local preferences, and recovery in Elixir. `PlaybackIntent`

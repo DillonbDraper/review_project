@@ -15,6 +15,25 @@ defmodule ReviewProjectWeb.Hologram.ChatPanelTest do
     assert count(activate(component), "#send-message[disabled]") == 0
   end
 
+  test "the status banner gives way to messages while connected and returns on disconnect", %{
+    component: component
+  } do
+    assert count(component, ".chat-session-note #chat-status") == 1
+
+    connected = activate(component)
+    assert count(connected, ".chat-session-note") == 0
+    assert count(connected, ".sr-only #chat-status[role=status]") == 1
+
+    offline = ChatPanel.action(:disconnected, %{status: "Reconnecting"}, connected)
+
+    assert document(offline)
+           |> LazyHTML.query(".chat-session-note #chat-status")
+           |> LazyHTML.text() ==
+             "Reconnecting"
+
+    assert count(activate(offline), ".chat-session-note") == 0
+  end
+
   test "acknowledgement and broadcast produce one message and clear only the sent draft", %{
     component: component
   } do

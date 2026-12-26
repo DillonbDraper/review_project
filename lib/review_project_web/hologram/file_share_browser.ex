@@ -65,8 +65,8 @@ defmodule ReviewProjectWeb.Hologram.FileShareBrowser do
     []
   end
 
-  defp execute(state, {:choose_file, request}) do
-    JS.call(:Native, :choose, [state.generation, request])
+  defp execute(state, {:choose_file, request, picked}) do
+    JS.call(:Native, :choose, [state.generation, request, picked])
     []
   end
 

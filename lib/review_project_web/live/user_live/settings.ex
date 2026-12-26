@@ -10,20 +10,26 @@ defmodule ReviewProjectWeb.UserLive.Settings do
       <div class="text-center">
         <.header>
           Account Settings
-          <:subtitle>Manage your account email address and password settings</:subtitle>
+          <:subtitle>Manage your account username and password settings</:subtitle>
         </.header>
       </div>
 
-      <.form for={@email_form} id="email_form" phx-submit="update_email" phx-change="validate_email">
+      <.form
+        for={@username_form}
+        id="username_form"
+        phx-submit="update_username"
+        phx-change="validate_username"
+      >
         <.input
-          field={@email_form[:email]}
-          type="email"
-          label="Email"
-          autocomplete="username"
+          field={@username_form[:username]}
+          type="text"
+          label="Username"
+          autocomplete="nickname"
+          maxlength="30"
           spellcheck="false"
           required
         />
-        <.button variant="primary" phx-disable-with="Changing...">Change Email</.button>
+        <.button variant="primary" phx-disable-with="Changing...">Save Username</.button>
       </.form>
 
       <div class="divider" />
@@ -68,23 +74,15 @@ defmodule ReviewProjectWeb.UserLive.Settings do
   end
 
   @impl true
-  def mount(%{"token" => token}, _session, socket) do
-    if Accounts.sudo_mode?(socket.assigns.current_scope.user) do
-      confirm_email(socket, token)
-    else
-      {:ok, redirect(socket, to: ~p"/users/reauthenticate?#{[email_token: token]}")}
-    end
-  end
-
   def mount(_params, _session, socket) do
     user = socket.assigns.current_scope.user
-    email_changeset = Accounts.change_user_email(user, %{}, validate_unique: false)
+    username_changeset = Accounts.change_username(user, %{})
     password_changeset = Accounts.change_user_password(user, %{}, hash_password: false)
 
     socket =
       socket
       |> assign(:current_email, user.email)
-      |> assign(:email_form, to_form(email_changeset))
+      |> assign(:username_form, to_form(username_changeset))
       |> assign(:password_form, to_form(password_changeset))
       |> assign(:trigger_submit, false)
 
@@ -92,39 +90,30 @@ defmodule ReviewProjectWeb.UserLive.Settings do
   end
 
   @impl true
-  def handle_event("validate_email", params, socket) do
-    %{"user" => user_params} = params
-
-    email_form =
-      socket.assigns.current_scope.user
-      |> Accounts.change_user_email(user_params, validate_unique: false)
-      |> Map.put(:action, :validate)
-      |> to_form()
-
-    {:noreply, assign(socket, email_form: email_form)}
+  def handle_event("validate_username", %{"user" => params}, socket) do
+    changeset = Accounts.change_username(socket.assigns.current_scope.user, params)
+    {:noreply, assign(socket, username_form: to_form(changeset, action: :validate))}
   end
 
-  def handle_event("update_email", params, socket) do
-    %{"user" => user_params} = params
+  def handle_event("update_username", %{"user" => params}, socket) do
     user = socket.assigns.current_scope.user
 
-    case Accounts.change_user_email(user, user_params) do
-      %{valid?: true} = changeset ->
-        if Accounts.sudo_mode?(user) do
-          Accounts.deliver_user_update_email_instructions(
-            Ecto.Changeset.apply_action!(changeset, :insert),
-            user.email,
-            &url(~p"/users/settings/confirm-email/#{&1}")
-          )
+    if Accounts.sudo_mode?(user) do
+      case Accounts.update_username(user, params) do
+        {:ok, updated} ->
+          socket =
+            socket
+            |> assign(:current_scope, %{socket.assigns.current_scope | user: updated})
+            |> assign(:username_form, to_form(Accounts.change_username(updated, %{})))
+            |> put_flash(:info, "Username saved.")
 
-          info = "A link to confirm your email change has been sent to the new address."
-          {:noreply, socket |> put_flash(:info, info)}
-        else
-          {:noreply, redirect(socket, to: ~p"/users/reauthenticate")}
-        end
+          {:noreply, socket}
 
-      changeset ->
-        {:noreply, assign(socket, :email_form, to_form(changeset, action: :insert))}
+        {:error, changeset} ->
+          {:noreply, assign(socket, username_form: to_form(changeset))}
+      end
+    else
+      {:noreply, redirect(socket, to: ~p"/users/reauthenticate")}
     end
   end
 
@@ -155,18 +144,5 @@ defmodule ReviewProjectWeb.UserLive.Settings do
       changeset ->
         {:noreply, assign(socket, password_form: to_form(changeset, action: :insert))}
     end
-  end
-
-  defp confirm_email(socket, token) do
-    socket =
-      case Accounts.update_user_email(socket.assigns.current_scope.user, token) do
-        {:ok, _user} ->
-          put_flash(socket, :info, "Email changed successfully.")
-
-        {:error, _} ->
-          put_flash(socket, :error, "Email change link is invalid or it has expired.")
-      end
-
-    {:ok, push_navigate(socket, to: ~p"/users/settings")}
   end
 end

@@ -38,6 +38,24 @@ defmodule ReviewProjectWeb.Hologram.FileShareMetadataTest do
     end
   end
 
+  test "only VP8 can imply missing chroma, and conflicting metadata still fails" do
+    vp8 = %{format: "VP8", profile: nil, chroma: nil}
+
+    for audio <- [[], [%{type: "Audio", format: "Opus"}]] do
+      assert {:ok, %{video_codec: "vp8"}} =
+               FileShareMetadata.validate(file("clip.webm"), tracks("WebM", vp8, audio))
+    end
+
+    for video <- [
+          %{vp8 | chroma: "4:4:4"},
+          Map.put(vp8, :bit_depth, 10),
+          %{vp8 | format: "VP9"},
+          %{vp8 | format: "AV1", profile: "Main"}
+        ] do
+      assert {:error, _} = FileShareMetadata.validate(file("clip.webm"), tracks("WebM", video))
+    end
+  end
+
   test "HEVC, AV1 MP4, 10-bit, wrong profiles, audio and hidden tracks are rejected" do
     for video <- [
           %{format: "HEVC"},

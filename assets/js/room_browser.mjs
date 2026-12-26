@@ -1,4 +1,5 @@
 // Native resources only. Hologram owns room/chat state and all recovery policy.
+import {afterWorkspaceMount} from "./workspace_mount.mjs";
 import {Socket} from "../../deps/phoenix/priv/static/phoenix.mjs";
 import ConferenceNative from "./conference_native.mjs";
 import FileShare from "./file_share_native.mjs";
@@ -6,7 +7,7 @@ import PlaybackNative from "./playback_native.mjs";
 import ReplayUpload from "./replay_native.mjs";
 
 function browser() {
-  let host, transport;
+  let host, transport, account;
   const memory = new Map();
   const dispatch = (action, target, params = {}) => globalThis.Hologram?.dispatchAction(action, target, params);
   const read = id => {
@@ -19,6 +20,7 @@ function browser() {
     try { sessionStorage.setItem(`review-room:${id}`, JSON.stringify(next)); } catch {}
   };
   const disconnect = () => {
+    globalThis.ReviewRecording?.disconnect();
     ReplayUpload.bind(null);
     FileShare.suspend();
     ConferenceNative.invalidate();
@@ -37,9 +39,7 @@ function browser() {
     host = next;
     if (host) {
       const mounted = host;
-      requestAnimationFrame(() => {
-        if (host === mounted) dispatch("room_mounted", "room-controls");
-      });
+      afterWorkspaceMount(globalThis, () => host === mounted, () => dispatch("room_mounted", "room-controls"));
     }
   };
   new MutationObserver(mount).observe(document.documentElement, {childList: true, subtree: true});
@@ -91,6 +91,9 @@ function browser() {
           if (!response.ok) throw new Error("Session request failed");
           return response.json();
         });
+        if (host !== mounted) return;
+        account = result.recording_account;
+        delete result.recording_account;
         reply({status: "ok", result});
       } catch { reply({status: "unavailable"}); }
     },
@@ -102,6 +105,11 @@ function browser() {
       ReplayUpload.bind(channel);
       const report = (type, result = {}) => {
         if (transport === resource) {
+          const recorder = globalThis.ReviewRecording;
+          if (type === "joined") recorder?.bind(channel, account, result.snapshot.epoch, result.connection_generation);
+          if (type === "chat_message") recorder?.run?.capture?.bookmark("chat", result.id);
+          if (["lost", "room_restart", "room_ended", "refused"].includes(type))
+            recorder?.disconnect(type === "room_ended" && result.reason !== "session_expired");
           // Release devices before Hologram processes the transport event.
           // Recovery decisions and component-to-component routing live in Elixir.
           if (type === "lost" || type === "room_ended" || type === "room_restart") { ReplayUpload.bind(null); ConferenceNative.invalidate(); PlaybackNative.suspend(); }

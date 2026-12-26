@@ -231,6 +231,40 @@ defmodule ReviewProject.Rooms.SessionFileTest do
     assert {:ok, %{video_source: nil}} = Session.maintain(c.session)
   end
 
+  test "recording belongs to the live owner connection and survives guest changes", c do
+    params = Map.put(offer_params(c), "id", Ecto.UUID.generate())
+    start = {:recording, "recording_start", params}
+    assert snapshot(c).video_source == nil
+    guest = Map.put(params, "connection_generation", c.receiver.connection_generation)
+    assert {:error, :not_owner} = request(c, c.guest, {:recording, "recording_start", guest})
+    assert {:ok, _} = request(c, c.owner, start)
+    {:ok, _} = request(c, c.owner, {:file_offer, offer_params(c)})
+    assert snapshot(c).recording.id == params["id"]
+    assert {:error, :recording_conflict} = request(c, c.owner, start)
+    assert {:error, :not_owner} = request(c, c.guest, {:recording, "recording_stop", guest})
+
+    assert {:ok, %{recording: %{id: same_id}, video_source: %{kind: "youtube"}}} =
+             control(c, c.owner, %{"op" => "video", "video_id" => "dQw4w9WgXcQ"})
+
+    assert same_id == params["id"]
+    assert {:ok, _} = request(c, c.guest, :leave)
+
+    assert {:ok, %{snapshot: %{recording: %{id: id}}}} =
+             Session.join(c.session, nil, c.identity, c.invitation_token, "Guest", c.guest)
+
+    assert id == params["id"]
+    assert {:ok, _} = request(c, c.owner, {:recording, "recording_stop", params})
+    assert snapshot(c).recording == nil
+    assert {:ok, _} = request(c, c.owner, start)
+    new_owner = transport()
+
+    assert {:ok, %{snapshot: %{recording: nil}}} =
+             Session.join(c.session, c.scope, nil, nil, "Owner", new_owner)
+
+    assert {:error, :stale_connection} = request(c, new_owner, start)
+    assert {:error, :not_joined} = request(c, c.owner, start)
+  end
+
   defp transport,
     do:
       start_supervised!(

@@ -1,4 +1,5 @@
 // Native player handles browser events only. All playback policy is Elixir.
+import {afterWorkspaceMount} from "./workspace_mount.mjs";
 import FileShare from "./file_share_native.mjs";
 import { loadAPI, playerError } from "./youtube_api.mjs";
 import ReplayUpload, { createReplayPlayer } from "./replay_native.mjs";
@@ -377,9 +378,7 @@ export function createPlaybackNative(env = globalThis) {
     host = next;
     if (host) {
       const mounted = host;
-      env.requestAnimationFrame(() => {
-        if (host === mounted) dispatch("player_mounted", {});
-      });
+      afterWorkspaceMount(env, () => host === mounted, () => dispatch("player_mounted", {}));
     }
   };
   if (env.document) {
@@ -424,6 +423,8 @@ export function createPlaybackNative(env = globalThis) {
     },
     now,
     read,
+    recordingVideo: () => resource && current(resource) && resource.provider === "local_file"
+      ? resource.frame : null,
     captureReplayFrame: () => {
       if (!resource || !current(resource) || !read()?.ready || resource.provider !== "slippi_replay") return null;
       return resource.player.captureFrame();

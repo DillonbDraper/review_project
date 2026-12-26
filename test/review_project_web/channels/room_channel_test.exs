@@ -15,6 +15,18 @@ defmodule ReviewProjectWeb.RoomChannelTest do
     Map.put(fixture, :session, session)
   end
 
+  test "hosts and signed-in guests use their account usernames", ctx do
+    {:ok, host} = Accounts.update_username(ctx.scope.user, %{username: "Host_1"})
+    guest = ReviewProject.AccountsFixtures.user_fixture()
+    {:ok, guest} = Accounts.update_username(guest, %{username: "Guest_1"})
+
+    for user <- [host, guest] do
+      scope = Accounts.Scope.for_user(user)
+      {:ok, %{self_id: id, snapshot: snapshot}, _} = join_room(ctx, scope)
+      assert Enum.any?(snapshot.seats, &(&1.id == id and &1.display_name == user.username))
+    end
+  end
+
   test "host and anonymous invitation guests join the durable room", ctx do
     assert {:ok, %{snapshot: %{room_name: "Watch party"}}, _host} = join_room(ctx, ctx.scope)
     assert {:ok, %{self_id: id, snapshot: snapshot}, guest} = join_room(ctx)
@@ -23,6 +35,48 @@ defmodule ReviewProjectWeb.RoomChannelTest do
     refute Map.has_key?(snapshot, :owner_id)
     ref = push(guest, "snapshot", %{})
     assert_reply ref, :ok, %{connected_count: 2}
+  end
+
+  test "guests cannot record and the owner can record YouTube", ctx do
+    {:ok, host_join, host} = join_room(ctx, ctx.scope)
+    {:ok, guest_join, guest} = join_room(ctx)
+
+    params = %{
+      epoch: host_join.snapshot.epoch,
+      connection_generation: guest_join.connection_generation,
+      id: Ecto.UUID.generate()
+    }
+
+    for command <- ["recording_start", "recording_stop"] do
+      ref = push(guest, command, params)
+      assert_reply ref, :error, %{reason: "not_owner"}
+    end
+
+    envelope = Map.take(guest_join.snapshot, [:epoch, :revision, :authority_revision])
+    ref = push(host, "control", Map.merge(envelope, %{op: "video", video_id: "M7lc1UVf-VE"}))
+    assert_reply ref, :ok, selected
+    assert selected.recording == nil
+
+    ref =
+      push(host, "recording_start", %{
+        params
+        | connection_generation: host_join.connection_generation
+      })
+
+    assert_reply ref, :ok, %{}
+    id = params.id
+    ref = push(guest, "snapshot", %{})
+    assert_reply ref, :ok, %{recording: %{id: ^id}}
+    ref = push(guest, "recording_stop", params)
+    assert_reply ref, :error, %{reason: "not_owner"}
+
+    ref =
+      push(host, "recording_stop", %{
+        params
+        | connection_generation: host_join.connection_generation
+      })
+
+    assert_reply ref, :ok, %{}
   end
 
   test "forged ownership and bad invitations cannot bypass admission", ctx do

@@ -103,6 +103,21 @@ function bridge() {
   };
   return {
     reset, close,
+    // Read only the current conference handles. Capture never owns these tracks.
+    recordingVoices({localOnly = false} = {}) {
+      const tracks = new Set();
+      const remote = new Set();
+      for (const object of objects.values()) {
+        if (instance(object, "MediaStreamTrack") && object.kind === "audio") tracks.add(object);
+        if (instance(object, "RTCPeerConnection") && object.connectionState !== "closed") {
+          for (const {track} of object.getReceivers()) if (track?.kind === "audio") {
+            remote.add(track);
+            tracks.add(track);
+          }
+        }
+      }
+      return [...tracks].filter(track => track.readyState === "live" && !(localOnly && remote.has(track)));
+    },
     // Resource epochs belong to the document, outside restored component state.
     invalidate(minimum = 0) {
       reset(Math.max(generation, minimum) + 1);

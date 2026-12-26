@@ -82,6 +82,14 @@ defmodule ReviewProjectWeb.RoomChannel do
           {"activity", params} when is_map(params) ->
             Rooms.request(socket.assigns.current_scope, socket.assigns.room_id, :activity)
 
+          {command, params}
+          when command in ["recording_start", "recording_stop"] and is_map(params) ->
+            Rooms.request(
+              socket.assigns.current_scope,
+              socket.assigns.room_id,
+              {:recording, command, params}
+            )
+
           {"leave", _} ->
             Rooms.request(socket.assigns.current_scope, socket.assigns.room_id, :leave)
 

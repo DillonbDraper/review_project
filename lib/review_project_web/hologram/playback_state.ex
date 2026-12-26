@@ -30,6 +30,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
       native: PlaybackIntent.new(),
       youtube_seek_delay: 0.0,
       youtube_recovery_revision: nil,
+      youtube_recovery_at: nil,
       last_seek: -10000,
       last_transport: -10000,
       next_check: 0,
@@ -44,6 +45,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
       frame_index: nil,
       duration: 0,
       state: -1,
+      buffering_since: nil,
       playback_rate: 1.0,
       ready: false,
       blocked: false,
@@ -70,6 +72,9 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
   def view(state) do
     duration = state.sample.duration
     playing = state.desired != nil and state.desired.playing
+    kind = get_in(state.desired || %{}, [:video_source, :kind])
+    show_enable = kind != "slippi_replay" and show_enable?(state)
+    playback_status = status(state, show_enable)
 
     timeline_at =
       if state.desired != nil and state.calibrated,
@@ -93,13 +98,14 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
 
     %{
       source: state.source,
-      file_source: state.desired && Map.get(state.desired, :video_source),
-      replay_source: get_in(state.desired || %{}, [:video_source, :kind]) == "slippi_replay",
+      file_source: kind == "local_file",
+      replay_source: kind == "slippi_replay",
+      show_enable: show_enable,
       source_label: source_label(state),
       video_id: state.desired && state.desired.video_id,
       loading?: state.loading,
       playback_error: state.error,
-      player_error: state.sample.error,
+      player_error: player_error(state),
       ready: state.sample.ready,
       transport_ready:
         state.sample.ready or
@@ -121,13 +127,37 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
       blocked: state.sample.blocked,
       controller_name:
         if(controller, do: controller.display_name, else: "the playback controller"),
-      playback_status: status(state),
+      playback_status: playback_status,
+      show_buffering:
+        playback_status == nil and state.sample.buffering_since != nil and
+          state.sample.now - state.sample.buffering_since >= 1000,
       timeline_at: timeline_at,
       rtt: state.best_rtt || 0,
       player_generation: state.generation,
       playback_revision: if(state.desired, do: state.desired.revision, else: 0),
       authority_revision: if(state.desired, do: state.desired.authority_revision, else: 0)
     }
+  end
+
+  # The iframe can signal onReady long before it has a playable frame.
+  # Offer a local retry while leaving the player free to finish buffering.
+  defp player_error(state) do
+    if get_in(state.desired || %{}, [:video_source, :available]) == false do
+      ""
+    else
+      device_error(state)
+    end
+  end
+
+  defp device_error(state) do
+    sample = state.sample
+
+    if sample.preparing and sample.error == "" and not sample.blocked and
+         state.youtube_recovery_at != nil and sample.now - state.youtube_recovery_at >= 3000 do
+      "YouTube is still buffering at this position. Wait or retry playback on this device."
+    else
+      sample.error
+    end
   end
 
   defp source_label(%{desired: %{video_source: %{kind: "local_file", name: name}}}), do: name
@@ -145,7 +175,17 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
     Integer.to_string(minutes) <> ":" <> String.pad_leading(Integer.to_string(rest), 2, "0")
   end
 
-  defp status(state) do
+  # The controller's native Play gesture enables playback locally. Followers
+  # may need to grant permission before the room starts playing.
+  defp show_enable?(state) do
+    state.connected and state.desired != nil and state.desired.video_id != nil and
+      get_in(state.desired, [:video_source, :available]) != false and
+      state.sample.ready and not state.sample.live and state.sample.error == "" and
+      (state.sample.blocked or
+         (not state.enabled and (not controller?(state) or state.desired.playing)))
+  end
+
+  defp status(state, show_enable) do
     cond do
       not state.connected ->
         "Join the room to follow its playback."
@@ -157,7 +197,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
         )
 
       get_in(state.desired, [:video_source, :available]) == false ->
-        "The file source is unavailable. Playback is paused until it returns; the controller then presses Play."
+        nil
 
       state.sample.error != "" ->
         "Playback is unavailable on this device. Retry or choose another video."
@@ -165,20 +205,17 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
       state.sample.blocked ->
         "Your browser blocked playback. Enable playback on this device."
 
+      not state.sample.ready and player_error(state) != "" ->
+        "The room timeline continues independently."
+
       not state.sample.ready ->
         "Preparing the selected video…"
 
-      not state.enabled ->
+      show_enable ->
         "Enable playback on this device to follow the video."
 
-      state.sample.state == 3 ->
-        "Buffering on this device. The room continues; you will catch up."
-
-      state.pending != nil ->
-        "Updating playback…"
-
       true ->
-        if(solo?(state), do: "Your video workspace.", else: "Following the room timeline.")
+        nil
     end
   end
 
@@ -267,10 +304,17 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
 
   defp handle(state, :sample, sample) do
     delay = youtube_seek_delay(state, sample)
+    sample = Map.merge(state.sample, Map.drop(sample, [:generation]))
+
+    buffering_since =
+      if sample.state == 3 and sample.ready and not sample.blocked and
+           sample.error == "" and sample.video_id == state.loaded_video do
+        state.sample.buffering_since || sample.now
+      end
 
     state = %{
       state
-      | sample: Map.merge(state.sample, Map.drop(sample, [:generation])),
+      | sample: %{sample | buffering_since: buffering_since},
         youtube_seek_delay: delay
     }
 
@@ -525,11 +569,18 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
         {state, _} = accept(state, params.result)
         continue(%{state | pending: nil, error: ""})
       else
+        # The room can reach the replay duration and advance its revision
+        # before the player's final stop arrives. Refresh silently in that race.
+        error =
+          if replay_end_race?(state, params.result),
+            do: "",
+            else: "Playback changed before that action completed. Refreshing the room state."
+
         state = %{
           state
           | pending: %{state.pending | resync: true},
             snapshot_request: nil,
-            error: "Playback changed before that action completed. Refreshing the room state."
+            error: error
         }
 
         snapshot(state)
@@ -540,6 +591,18 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
   end
 
   defp handle(state, _, _), do: {state, []}
+
+  defp replay_end_race?(
+         %{
+           desired: %{video_source: %{kind: "slippi_replay"}, video_id: id},
+           sample: %{state: 0, video_id: id, duration: duration},
+           pending: %{command: %{op: "set_playback", playing: false, position: duration}}
+         },
+         %{reason: "stale_revision"}
+       ),
+       do: true
+
+  defp replay_end_race?(_, _), do: false
 
   defp local_sample(state),
     do: Map.merge(empty_sample(), Map.take(state.sample, [:volume, :muted]))
@@ -559,7 +622,10 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
 
     if get_in(desired, [:video_source, :kind]) in [nil, "youtube"] and
          elapsed >= 0 and elapsed <= 5000 and abs(sample.position - position) <= 0.75 do
-      min(elapsed / 1000, 2.5)
+      # The iframe may already have advanced between resuming and the first
+      # PLAYING sample. Only project time actually lost to buffering.
+      advanced = max(0, sample.position - position)
+      max(0.0, min(elapsed / 1000 - advanced, 2.5))
     else
       state.youtube_seek_delay
     end
@@ -828,7 +894,14 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
            | loaded_video: id,
              youtube_seek_delay: 0.0,
              youtube_recovery_revision: nil,
-             sample: %{state.sample | ready: false, duration: 0, position: 0},
+             youtube_recovery_at: nil,
+             sample: %{
+               state.sample
+               | ready: false,
+                 duration: 0,
+                 position: 0,
+                 buffering_since: nil
+             },
              native: PlaybackIntent.reset()
          }, [{:load, id}]}
 
@@ -848,6 +921,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
            state
            | native: PlaybackIntent.reset(),
              youtube_seek_delay: 0.0,
+             youtube_recovery_at: now,
              youtube_recovery_revision: state.desired.revision
          }, [{:recover_youtube, id, %{position: position, playing: state.desired.playing}}]}
 
@@ -882,13 +956,20 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
         state.sample.now - expected.issued_at >= 2000 and
         abs(expected.position - expected.origin.position) > 2.5
 
+    # A later room seek can supersede a rebuild that is still waiting for
+    # media. Waiting for error 5 here left all seats stranded for ~19 s.
+    superseded =
+      state.youtube_recovery_revision != nil and state.sample.preparing and state.force_seek and
+        state.sample.video_id in ["", state.desired.video_id]
+
     state.youtube_recovery_revision != state.desired.revision and state.enabled and
       state.calibrated and not state.sample.blocked and
       not state.sample.live and state.pending == nil and state.queued == nil and
-      state.sample.video_id == state.desired.video_id and
       get_in(state.desired, [:video_source, :kind]) in [nil, "youtube"] and
-      ((state.sample.error == "" and stalled_seek) or
-         Map.get(state.sample, :youtube_error_code) == 5)
+      ((superseded and state.sample.error == "") or
+         (state.sample.video_id == state.desired.video_id and
+            ((state.sample.error == "" and stalled_seek) or
+               Map.get(state.sample, :youtube_error_code) == 5)))
   end
 
   defp correct(state) do

@@ -18,6 +18,7 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
   }
 
   prop :room_id, :string, default: ""
+  js_import from: "../../../assets/js/source_picker.mjs", as: :Picker
   js_import from: "../../../assets/js/playback_native.mjs", as: :Player
   js_import from: "../../../assets/js/room_browser.mjs", as: :Browser
   js_import from: "../../../assets/js/playback_info.js", as: :PlaybackInfo
@@ -37,6 +38,9 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
           playback: state,
           drawing: DrawingState.new(),
           switch_open: false,
+          picked_file: "",
+          picked_handle: nil,
+          replay_file: false,
           replay_selection: ReplaySelectionState.new(),
           replay_open: false,
           replay_busy: false,
@@ -51,29 +55,29 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
   def template do
     ~HOLO"""
     <window $resize="position_popovers" $scroll="position_popovers" />
-    <section id="video-panel" class="workspace-card" aria-label="Video player" data-connected={@connected} data-controller={@can_control} data-playing={@playing} data-timeline-at={@timeline_at} data-rtt={@rtt}>
+    <section id="video-panel" class="workspace-card" aria-label="Video player" data-connected={@connected} data-controller={@can_control} data-playing={@playing} data-position={@position} data-timeline-at={@timeline_at} data-rtt={@rtt}>
       <header class="video-header">
-        {%if @video_id}
-          <div class="video-source-controls">
-            <input id="current-video-source" class="workspace-input" type="text" value={@source_label} readonly aria-label="Current source: YouTube, shared video or Slippi replay" />
-            <button id="open-switch-video" type="button" class="secondary-button" $click="open_switch" disabled={!@can_control || @loading? || @busy} aria-haspopup="dialog" aria-controls="switch-video-dialog">Switch video</button>
-            <button id="share-video" type="button" class="secondary-button" $click="open_share" disabled={!@solo && (!@can_control || !@connected)} aria-haspopup="dialog" aria-controls="share-video-dialog" aria-describedby="share-availability">Share video</button>
-            <button id="upload-replay" type="button" class="secondary-button" $click="open_replay" disabled={!@connected || !@can_control || @busy} aria-haspopup="dialog" aria-controls="replay-dialog" aria-describedby="replay-availability">{%if @solo}Open replay{%else}Upload replay{/if}</button>
-          </div>
-        {%else}
-          <form id="video-source-form" $submit="load_video">
-            <label for="video-source" class="sr-only">YouTube link</label>
-            <div class="video-source-controls">
-              <input id="video-source" name="source" type="text" value={@source} $input="update_source" placeholder="Paste Youtube link here to get started" maxlength="2048" required disabled={!@can_control || @loading? || @busy} aria-describedby="video-error" aria-invalid={if(@playback_error != "", do: "true", else: "false")} class="workspace-input" />
-              <button id="share-video" type="button" class="secondary-button" $click="open_share" disabled={!@solo && (!@can_control || !@connected)} aria-haspopup="dialog" aria-controls="share-video-dialog" aria-describedby="share-availability">Share video</button>
-              <button id="upload-replay" type="button" class="secondary-button" $click="open_replay" disabled={!@connected || !@can_control || @busy} aria-haspopup="dialog" aria-controls="replay-dialog" aria-describedby="replay-availability">{%if @solo}Open replay{%else}Upload replay{/if}</button>
-              <button id="load-video" type="submit" class="primary-button" disabled={!@can_control || @loading? || @busy}>{%if @loading? || @busy}Loading…{%else}Load video{/if}</button>
+        <div class="video-source-controls">
+          <button id="select-source" type="button" class="secondary-button" $click="open_switch" disabled={!@can_control || @loading? || @busy} aria-label="Select a video source" title="Select a video source" aria-haspopup="dialog" aria-controls="switch-video-dialog"><span class="phosphor-icon phosphor-video" aria-hidden="true"></span></button>
+          {%if @video_id}
+            <div id="current-video-source">
+              <span class="source-badge">{%if @replay_source}Slippi{%else}{%if @file_source}Shared video{%else}YouTube{/if}{/if}</span>
+              <span class="source-name" title={@source_label}>{@source_label}</span>
+              <span class="size-3.5 shrink-0" aria-hidden="true">
+                {%if @show_buffering}
+                  <span id="video-buffering" class="block size-full rounded-full border-2 border-[#dce7df] border-t-[#315d43] motion-safe:animate-spin"></span>
+                {/if}
+              </span>
+              {%if !@solo}
+                <span id="video-authority" class="playback-authority">{%if @can_control}You control playback{%else}Controlled by {@controller_name}{/if}</span>
+              {/if}
             </div>
-          </form>
-        {/if}
+          {/if}
+          <ReviewProjectWeb.Hologram.RecordingPanel cid="recording-panel" />
+        </div>
         <p id="share-availability" class="field-hint" hidden={@solo || (@connected && @can_control)}>{%if !@connected}Join or reconnect to the room to share a video.{%else}Only the current playback controller can share videos.{/if}</p>
         <p id="replay-availability" class="field-hint" hidden={@solo || (@connected && @can_control)}>{%if !@connected}Rejoin the room to upload a replay.{%else}Only the current playback controller can upload a replay.{/if}</p>
-        <p id="share-transfer-status" class="field-hint" role="status">{@share_metrics}</p>
+        <p hidden={@share_metrics == ""} id="share-transfer-status" class="field-hint" role="status">{@share_metrics}</p>
         <p id="video-error" role="status" class="field-error" hidden={@switch_open}>{@playback_error}</p>
       </header>
       <div id="video-stage" class="video-stage">
@@ -88,37 +92,32 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
           </div>
         {/if}
       </div>
-      <div class="playback-controls" aria-label="Playback controls">
-        <div class="playback-toolbar">
-          <button id="video-play-pause" type="button" class="primary-button" $click="toggle" disabled={!@can_control || !@video_id || @busy || !@transport_ready || @unsupported}>
-            {%if @ended}Replay{%else}{%if @playing}Pause{%else}Play{/if}{/if}
-          </button>
-          <span id="video-time" class="playback-time" aria-live="off">{@elapsed} <span aria-hidden="true">/</span> {@total}</span>
-          <span id="video-authority" class="playback-authority">{%if @can_control}You control playback{%else}Controlled by {@controller_name}{/if}</span>
+      {%if @replay_source}
+        <div class="playback-controls" role="group" aria-label="Replay controls">
+          <div class="playback-toolbar">
+            <button id="video-play-pause" type="button" class="primary-button" $click="toggle" disabled={!@can_control || !@video_id || @busy || !@transport_ready || @unsupported}>
+              {%if @ended}Replay{%else}{%if @playing}Pause{%else}Play{/if}{/if}
+            </button>
+            <span id="video-time" class="playback-time" aria-live="off">{@elapsed} <span aria-hidden="true">/</span> {@total}</span>
+          </div>
+          <label class="sr-only" for="video-seek">Seek video</label>
+          <input id="video-seek" class="playback-seek" type="range" min="0" max={@duration} step="0.1" value={@position} $input={:preview_seek, generation: @player_generation} $change.debounce(200)={:seek, generation: @player_generation, authority_revision: @authority_revision, revision: @playback_revision} disabled={!@can_control || !@transport_ready || @duration <= 0 || @busy} aria-valuetext={@elapsed} />
         </div>
-        <label class="sr-only" for="video-seek">Seek video</label>
-        <input id="video-seek" class="playback-seek" type="range" min="0" max={@duration} step="0.1" value={@position} $input={:preview_seek, generation: @player_generation} $change.debounce(200)={:seek, generation: @player_generation, authority_revision: @authority_revision, revision: @playback_revision} disabled={!@can_control || !@transport_ready || @duration <= 0 || @busy} aria-valuetext={@elapsed} />
-        <div class="playback-local-controls">
-          {%if !@replay_source}
-          <button id="video-mute" type="button" class="secondary-button" $click="mute" disabled={!@ready} aria-pressed={if(@muted, do: "true", else: "false")}>{%if @muted}Unmute video{%else}Mute video{/if}</button>
-          <label for="video-volume">Volume <span class="sr-only">on this device</span></label>
-          <input id="video-volume" type="range" min="0" max="100" step="1" value={@volume} $input="volume" disabled={!@ready} aria-label="Video volume on this device" />
-          {/if}
-          {%if @replay_source}<span class="field-hint">Approximate Slippi replay · No game audio</span>{/if}
-          {%if !@replay_source && @video_id && (!@enabled || @blocked)}
-            <div class="playback-enable-controls">
-              <button id="video-enable" type="button" class="secondary-button" $click="enable" disabled={!@ready || !@connected || @unsupported}>Enable playback on this device</button>
-              <button id="video-enable-info" type="button" class="playback-info-button" popovertarget="video-enable-explanation" aria-label="Why enable playback on this device?" $click="playback_info_clicked">
-                <span class="hero-information-circle size-5" aria-hidden="true"></span>
-              </button>
-              <div id="video-enable-explanation" class="playback-info-popover" popover="auto">Some browsers may need explicit approval to allow syncing video playback</div>
-            </div>
-          {/if}
-          {%if @player_error != ""}
-            <button id="video-retry" type="button" class="secondary-button" $click="retry" disabled={!@connected}>Retry playback</button>
-          {/if}
-        </div>
-        <p id="video-playback-status" class="field-hint" role="status">{@playback_status}</p>
+      {/if}
+      <div class="playback-feedback">
+        {%if @show_enable}
+          <div class="playback-enable-controls">
+            <button id="video-enable" type="button" class="secondary-button" $click="enable" disabled={!@ready || !@connected || @unsupported}>Enable playback on this device</button>
+            <button id="video-enable-info" type="button" class="playback-info-button" popovertarget="video-enable-explanation" aria-label="Why enable playback on this device?" $click="playback_info_clicked">
+              <span class="hero-information-circle size-5" aria-hidden="true"></span>
+            </button>
+            <div id="video-enable-explanation" class="playback-info-popover" popover="auto">Some browsers may need explicit approval to allow syncing video playback</div>
+          </div>
+        {/if}
+        {%if @player_error != ""}
+          <button id="video-retry" type="button" class="secondary-button" $click="retry" disabled={!@connected}>Retry playback</button>
+        {/if}
+        <p id="video-playback-status" class={if(@playback_status, do: "field-hint", else: "sr-only")} role="status">{%if @show_buffering}Buffering on this device…{%else}{@playback_status}{/if}</p>
         <p id="video-player-error" class="field-error" role="status">{@player_error}</p>
       </div>
       <div id="drawing-toolbar" class="drawing-toolbar" aria-label="Drawing controls" data-unavailable={@drawing_youtube}>
@@ -135,42 +134,35 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
           <div id="drawing-rgb-host" class="drawing-rgb-host" popover="auto"></div>
         </div>
         {/if}
-        {%if @drawing_youtube}
-          <button id="drawing-unavailable-info" type="button" class="playback-info-button drawing-unavailable-info" popovertarget="drawing-unavailable-explanation" title="Why is drawing disabled for YouTube?" aria-label="Why is drawing disabled for YouTube?" $click="drawing_info_clicked"><span class="hero-information-circle size-5" aria-hidden="true"></span></button>
-          <div id="drawing-unavailable-explanation" class="playback-info-popover" popover="auto">Youtube forbids drawing over the Youtube iframe.  We apologize for the inconvenience!</div>
-        {/if}
         <div id="drawing-actions" class="drawing-actions" role="group" aria-label="Save or discard drawing">
           <button id="drawing-save" type="button" class="primary-button drawing-icon-button" title="Save" aria-label="Save" $click="drawing_save" disabled={!@drawing_owner || !@drawing_editing || @drawing_busy || @drawing_error != ""}><ReviewProjectWeb.Hologram.Icon id="drawing-save-icon" name="floppy-disk" /></button>
           <button id="drawing-discard" type="button" class="secondary-button drawing-icon-button" title="Discard" aria-label="Discard" $click="drawing_discard" disabled={!@drawing_owner || !@drawing_active || @drawing_busy}><ReviewProjectWeb.Hologram.Icon id="drawing-discard-icon" name="trash" /></button>
         </div>
-        <p id="drawing-status" class="field-hint" role="status">{@drawing_status}</p>
+        <div class="flex basis-full items-center gap-1">
+          <p id="drawing-status" class="field-hint" role="status">{@drawing_status}</p>
+          {%if @drawing_youtube}
+            <button id="drawing-unavailable-info" type="button" class="playback-info-button drawing-unavailable-info" popovertarget="drawing-unavailable-explanation" title="Why is drawing disabled for YouTube?" aria-label="Why is drawing disabled for YouTube?" $click="drawing_info_clicked"><span class="hero-information-circle size-5" aria-hidden="true"></span></button>
+            <div id="drawing-unavailable-explanation" class="playback-info-popover" popover="auto">Youtube forbids drawing over the Youtube iframe embed.  We apologize for the inconvenience!</div>
+          {/if}
+        </div>
         {%if @drawing_error != ""}
           <p id="drawing-error" class="field-error" role="alert">{@drawing_error}</p>
           <button id="drawing-retry" type="button" class="secondary-button" title="Retry" $click="drawing_retry">Retry</button>
         {/if}
       </div>
-      <ReviewProjectWeb.Hologram.ShareDialog id="share-dialog" solo={@solo} can_control={@can_control} share_message={@share_message} />
-      <dialog id="replay-dialog" class="room-dialog" aria-labelledby="replay-heading" $key_down.escape.prevent_default="close_replay">
-        <div class="room-dialog-heading"><span class="eyebrow">SLIPPI REPLAY</span><button id="close-replay" type="button" class="dialog-close" $click="close_replay">Close</button></div>
-        <h2 id="replay-heading">Review a Melee replay</h2>
-        <p class="room-dialog-description">{%if @solo}Open a .slp file locally, without uploading or signing in. Sharing later requires choosing the file again in a room.{%else}Upload one .slp file for everyone in this room. Participants follow automatically once ready.{/if} The approximate visualization has no game audio. Use play, pause and seek below.</p>
-        <p class="field-hint">Complete games on the six competitive stages are supported. Your current source stays until the replay is accepted. Room replays are temporary: removed on replacement, room closure, five minutes empty, or an hour without playback or deliberate interaction.</p>
-        <p id="replay-status" class="field-hint" role="status">{@replay_message}</p>
-        <button id="choose-replay" type="button" class="primary-button room-submit" $click="choose_replay" disabled={@replay_busy || !@connected || !@can_control}>{%if @replay_busy}Preparing replay…{%else}Choose .slp file{/if}</button>
-        {%if @replay_busy}<button id="cancel-replay" type="button" class="secondary-button" $click="close_replay">Cancel preparation</button>{/if}
-      </dialog>
       <dialog id="switch-video-dialog" class="room-dialog" aria-labelledby="switch-video-heading" $key_down.escape.prevent_default="close_switch">
-        <div class="room-dialog-heading">
-          <span class="eyebrow">UP NEXT</span>
-          <button id="close-switch-video" type="button" class="dialog-close" $click="close_switch" aria-label="Close switch video">Close</button>
-        </div>
-        <h2 id="switch-video-heading">Switch video</h2>
-        <p class="room-dialog-description">Choose what to watch next. Your current video stays until the new link is accepted.</p>
-        <form id="switch-video-form" $submit="load_video">
-          <label for="switch-video-source" class="field-label">YouTube link</label>
-          <input id="switch-video-source" name="source" type="text" value={@source} $input="update_source" placeholder="Paste a YouTube link" maxlength="2048" required autofocus disabled={!@can_control || @loading? || @busy} aria-describedby="switch-video-error" aria-invalid={if(@playback_error != "", do: "true", else: "false")} class="workspace-input" />
+        <button type="button" class="dialog-close float-right" $click="close_switch">Close</button>
+        <h2 id="switch-video-heading">Select a Video Source</h2>
+        <form id="switch-video-form" $submit="load_video" class="mt-5">
+          <label for="source-filename" class="field-hint">Video or replay file (MP4, WebM or .slp)</label>
+          <div class="flex gap-2"><input id="source-filename" class="workspace-input min-w-0 flex-1" readonly value={@picked_file} /><button type="button" id="choose-source" $click="choose_source" class="secondary-button shrink-0">Choose file</button></div>
+          {%if @replay_file}<p class="field-hint">{%if @solo}Opens locally.{%else}Uploads temporarily to this room.{/if}</p>{/if}
+          <label for="switch-video-source" class="sr-only">YouTube link</label>
+          <input id="switch-video-source" name="source" type="text" value={@source} $input="update_source" placeholder="Paste a YouTube link" maxlength="2048" autofocus disabled={!@can_control || @loading? || @busy} aria-describedby="switch-video-error" aria-invalid={if(@playback_error != "", do: "true", else: "false")} class="workspace-input" />
           <p id="switch-video-error" role="status" class="field-error">{@playback_error}</p>
-          <button id="switch-video-submit" type="submit" class="primary-button room-submit" disabled={!@can_control || @loading? || @busy}>{%if @loading? || @busy}Loading…{%else}Load video{/if}</button>
+          <p role="status">{@share_message} {@replay_message}</p>
+          {%if @solo && @picked_file != "" && !@replay_file}<p id="share-room-required">Create or join a room to share this video.</p><button id="share-create-room" type="button" class="primary-button" $click="create_share_room">Create room</button>{%else}
+          <button id="switch-video-submit" type="submit" class="primary-button room-submit" disabled={!@can_control || @loading? || @busy || @replay_busy || (@picked_file == "" && String.trim(@source) == "")}>Load</button>{/if}
         </form>
       </dialog>
     </section>
@@ -272,7 +264,7 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
   def action(:create_share_room, _, component) do
     if PlaybackState.solo?(component.state.playback) do
       component
-      |> then(&action(:close_share, %{}, &1))
+      |> then(&action(:close_switch, %{}, &1))
       |> put_action(name: :open_create, target: "room-controls")
     else
       component
@@ -542,19 +534,62 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
     component
   end
 
-  def action(:update_source, %{event: %{value: value}}, component),
-    do: transition(component, :source, %{value: value})
+  def action(:choose_source, _, component) do
+    if component.state.switch_open and component.state.can_control,
+      do: JS.call(:Picker, :choose, [])
 
-  def action(:load_video, %{event: %{"source" => source}}, component),
-    do: transition(component, :select, %{source: source})
+    component
+  end
+
+  def action(:picked, _, %{state: %{switch_open: false}} = component), do: component
+
+  def action(:picked, %{name: name, handle: handle}, component) do
+    component
+    |> transition(:source, %{value: ""})
+    |> put_state(
+      picked_handle: handle,
+      picked_file: name,
+      replay_file: String.ends_with?(String.downcase(name), ".slp")
+    )
+  end
+
+  def action(:update_source, %{event: %{value: value}}, component) do
+    component =
+      if String.trim(value) != "",
+        do: clear_picker(component),
+        else: component
+
+    transition(component, :source, %{value: value})
+  end
+
+  def action(:load_video, %{event: %{"source" => source}}, component) do
+    cond do
+      !component.state.can_control || component.state.busy ->
+        component
+
+      component.state.picked_file == "" ->
+        transition(component, :select, %{source: source})
+
+      component.state.replay_file ->
+        component
+        |> replay_transition(:open, %{})
+        |> drawing_barrier(:choose_replay, %{picked: component.state.picked_handle})
+
+      true ->
+        component
+        |> share_transition(:open, %{solo: false})
+        |> drawing_barrier(:choose_share, %{picked: component.state.picked_handle})
+    end
+  end
 
   def action(:open_switch, _params, component) do
-    if component.state.can_control and component.state.video_id != nil and
+    if component.state.can_control and
          not component.state.loading? and not component.state.busy do
       JS.call(:Browser, :dialog, ["switch-video-dialog", true])
 
       component
       |> transition(:source, %{value: ""})
+      |> clear_picker()
       |> put_state(:switch_open, true)
     else
       component
@@ -563,7 +598,7 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
 
   def action(:close_switch, _params, component) do
     JS.call(:Browser, :dialog, ["switch-video-dialog", false])
-    put_state(component, :switch_open, false)
+    component |> clear_picker() |> put_state(:switch_open, false)
   end
 
   def action(:source_resolved, params, component), do: transition(component, :resolved, params)
@@ -629,6 +664,11 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
     end
   end
 
+  defp clear_picker(component) do
+    JS.call(:Picker, :clear, [])
+    put_state(component, picked_file: "", picked_handle: nil, replay_file: false)
+  end
+
   defp share_room_event(component, params) do
     sharing = component.state.sharing
 
@@ -655,8 +695,8 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
     {state, effects} = FileShareState.event(previous, event, params)
     component = put_state(component, Map.put(FileShareState.view(state), :sharing, state))
 
-    if previous.open != state.open,
-      do: JS.call(:Browser, :dialog, ["share-video-dialog", state.open])
+    component =
+      if previous.open and !state.open, do: action(:close_switch, %{}, component), else: component
 
     Enum.reduce(effects, component, fn effect, component ->
       Enum.reduce(FileShareBrowser.perform(component.state.sharing, effect), component, fn
@@ -676,7 +716,8 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
     component =
       put_state(component, Map.put(ReplaySelectionState.view(state), :replay_selection, state))
 
-    if previous.open != state.open, do: JS.call(:Browser, :dialog, ["replay-dialog", state.open])
+    component =
+      if previous.open and !state.open, do: action(:close_switch, %{}, component), else: component
 
     Enum.reduce(effects, component, fn effect, component ->
       Enum.reduce(ReplaySelectionBrowser.perform(effect), component, fn {event, params},
@@ -838,11 +879,15 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
       {:continue, %{event: :leave}}, c ->
         put_action(c, name: :leave_saved, target: "room-controls")
 
-      {:continue, %{event: :choose_replay}}, c ->
-        replay_transition(c, :choose, %{})
+      {:continue, %{event: :choose_replay, params: params}}, c ->
+        if Map.get(params, :picked) == c.state.picked_handle,
+          do: replay_transition(c, :choose, params),
+          else: c
 
-      {:continue, %{event: :choose_share}}, c ->
-        share_transition(c, :choose, %{})
+      {:continue, %{event: :choose_share, params: params}}, c ->
+        if Map.get(params, :picked) == c.state.picked_handle,
+          do: share_transition(c, :choose, params),
+          else: c
 
       {:continue, %{event: :native_move, params: params}}, c ->
         transition_now(c, :drawing_move, params)

@@ -1,6 +1,6 @@
 # Phosphor drawing icons
 
-The eight unmodified SVGs use Phosphor's Regular weight. Their upstream repository,
+The ten unmodified SVGs use Phosphor's Regular weight. Their upstream repository,
 exact revision, original paths and SHA-256 hashes are recorded in `provenance.json`.
 The upstream MIT license is included in `LICENSE`.
 

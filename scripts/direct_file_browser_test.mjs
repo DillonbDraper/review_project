@@ -6,6 +6,7 @@ import {readFile, writeFile, stat} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {SpikeBrowser, until} from './lib/spike_browser.mjs';
+import {pickSourceFile, selectSourceFile} from './lib/source_picker.mjs';
 const app=process.env.APP_URL || 'http://localhost:4100';
 assert.ok(['localhost','127.0.0.1'].includes(new URL(app).hostname),'Local app only');
 const count=Number(process.env.PARTICIPANTS || 2), contexts=[];
@@ -13,7 +14,7 @@ assert.ok(count>=2 && count<=5);
 const report={date:new Date().toISOString(),participants:count,checks:[],result:'fail'};
 const browser=await SpikeBrowser.connect('chrome');
 let firefox;
-const sample=tab=>tab.browser.evaluate(tab,`(() => {const v=document.querySelector('#video-player-host video'),p=document.getElementById('video-panel'),s=ReviewPlaybackNative.read(),now=performance.now();return {now:performance.timeOrigin+now,position:v?.currentTime,rate:v?.playbackRate,ready:s?.ready,state:s?.state,frames:v?.getVideoPlaybackQuality().totalVideoFrames,src:v?.currentSrc,error:s?.error||v?.error?.code,target:Number(document.getElementById('video-seek')?.value)+(p?.hasAttribute('data-playing')?Math.max(0,now-Number(p.dataset.timelineAt))/1000:0),...ReviewFileShare.diagnostics}})()`);
+const sample=tab=>tab.browser.evaluate(tab,`(() => {const v=document.querySelector('#video-player-host video'),p=document.getElementById('video-panel'),s=ReviewPlaybackNative.read(),now=performance.now();return {now:performance.timeOrigin+now,position:v?.currentTime,rate:v?.playbackRate,ready:s?.ready,state:s?.state,frames:v?.getVideoPlaybackQuality().totalVideoFrames,src:v?.currentSrc,error:s?.error||v?.error?.code,target:Number(p.dataset.position)+(p?.hasAttribute('data-playing')?Math.max(0,now-Number(p.dataset.timelineAt))/1000:0),...ReviewFileShare.diagnostics}})()`);
 const synthetic=`(() => {
  if(globalThis.__fileSockets)return;
  const Peer=RTCPeerConnection;globalThis.__filePeers=[];
@@ -31,13 +32,6 @@ const open=async url=>{
  const context=(await browser.send('Target.createBrowserContext')).browserContextId;contexts.push(context);
  const tab=await browser.open(url,'ReviewProjectWeb.Hologram.WatchPage',context);return tab;
 };
-async function choose(tab,file){
- await tab.browser.send('Page.setInterceptFileChooserDialog',{enabled:true},tab.session);
- let listener,timer;
- const opened=new Promise((resolve,reject)=>{listener=({data})=>{const e=JSON.parse(data);if(e.sessionId===tab.session&&e.method==='Page.fileChooserOpened')resolve(e.params.backendNodeId)};tab.browser.socket.addEventListener('message',listener);timer=setTimeout(()=>reject(Error('File chooser timeout')),10000)});
- try{const [,backendNodeId]=await Promise.all([tab.browser.click(tab,'choose-share'),opened]);await tab.browser.send('DOM.setFileInputFiles',{backendNodeId,files:[file]},tab.session);}
- finally{clearTimeout(timer);tab.browser.socket.removeEventListener('message',listener);await tab.browser.send('Page.setInterceptFileChooserDialog',{enabled:false},tab.session);}
-}
 try{
  report.browser=browser.version;
  const host=await open(app);
@@ -46,10 +40,12 @@ try{
  await browser.send('Page.navigate',{url:app+'/users/log-in/'+fixture.login_token},host.session);
  await until(()=>browser.evaluate(host,"!!document.querySelector('#confirmation_form button,#login_form button') && liveSocket.isConnected()"),'login');
  await browser.evaluate(host,"document.querySelector('#confirmation_form button,#login_form button').id='file-test-login'");await browser.click(host,'file-test-login');
- await until(()=>browser.evaluate(host,"!!document.getElementById('open-create-room')"),'workspace');
- await browser.click(host,'share-video');await until(()=>browser.evaluate(host,"document.getElementById('share-video-dialog')?.open"),'workspace share guidance');
- assert.ok(await browser.evaluate(host,"!!document.getElementById('share-room-required') && !document.getElementById('choose-share')"));
- await browser.click(host,'close-share');
+ await until(()=>browser.evaluate(host,"document.getElementById('room-panel')?.dataset.ready==='true'"),'workspace');
+ const file=resolve(process.env.MEDIA_FILE || 'sample-30s-720p.mp4'), info=await stat(file);
+ await pickSourceFile(host,file);
+ assert.ok(await browser.evaluate(host,"!!document.getElementById('share-room-required') && !document.getElementById('switch-video-submit')"));
+ await browser.evaluate(host,"document.querySelector('#switch-video-dialog .dialog-close').click()");
+ await until(()=>browser.evaluate(host,"!document.getElementById('switch-video-dialog').open"),'close workspace guidance');
  await browser.evaluate(host,synthetic);
  await browser.click(host,'open-create-room');await browser.setInput(host,'room-title','Direct file verification');await browser.setInput(host,'host-name','File host');await browser.click(host,'create-room-submit');
  await until(()=>browser.evaluate(host,"document.getElementById('invitation-dialog')?.open"),'room invitation');
@@ -75,16 +71,14 @@ try{
   await until(async()=> (await Promise.all(tabs.map(tab=>tab.browser.evaluate(tab,`(async()=>{const pcs=__filePeers.filter(pc=>pc.getTransceivers().length);return pcs.length===${count-1}&&(await Promise.all(pcs.map(async pc=>[...(await pc.getStats()).values()].some(x=>x.type==='inbound-rtp'&&x.bytesReceived>0)))).every(Boolean)})()`)))).every(Boolean),'active conference RTP');
   report.checks.push('five-way conference RTP active');
  }
- const file=resolve(process.env.MEDIA_FILE || 'sample-30s-720p.mp4'), info=await stat(file);
  report.file={bytes:info.size};
- await browser.click(host,'share-video');await until(()=>browser.evaluate(host,"document.getElementById('share-video-dialog')?.open"),'share dialog');
- const started=performance.now();await choose(host,file);
- await until(()=>browser.evaluate(host,"!document.getElementById('share-video-dialog')?.open && !!document.querySelector('#video-player-host video')"),'accepted file selection',20000);
+ const started=performance.now();await selectSourceFile(host,file);
+ await until(()=>browser.evaluate(host,"!document.getElementById('switch-video-dialog')?.open && !!document.querySelector('#video-player-host video[controls]')"),'accepted file selection',20000);
  report.preparationMs=performance.now()-started;
- assert.ok(await browser.evaluate(host,"!!document.querySelector('#current-video-source + #open-switch-video + #share-video')"));
+ assert.ok(await browser.evaluate(host,"!!document.querySelector('#current-video-source #video-authority') && !document.querySelector('.playback-controls')"));
  await until(async()=> (await Promise.all(tabs.map(sample))).every(s=>s.ready&&s.src&&!s.error),'native player metadata',30000);
  for(const tab of tabs.slice(1))if(await tab.browser.evaluate(tab,"!!document.getElementById('video-enable')"))await tab.browser.click(tab,'video-enable');
- const playAt=performance.now();await browser.click(host,'video-play-pause');
+ const playAt=performance.now();await browser.click(host,'video-player-host');
  await until(async()=> (await Promise.all(tabs.map(sample))).every(s=>s.state===1&&s.frames>0),'decoded playback',15000);
  report.firstFrameMs=performance.now()-started;report.playToFrameMs=performance.now()-playAt;
  report.firstFrame=await Promise.all(tabs.map(sample));
@@ -140,9 +134,9 @@ try{
  await until(async()=> (await Promise.all(tabs.map(async tab => ({...await sample(tab), paused:await tab.browser.evaluate(tab,"!document.getElementById('video-panel').hasAttribute('data-playing')")})))).every(s=>s.ready&&s.available&&s.paused),'same page source restoration',30000);
  assert.ok(await guest.browser.evaluate(guest,"!document.getElementById('video-panel').hasAttribute('data-playing')"));
  report.checks.push('source reconnect retains File, restores delivery and stays paused');
- await browser.click(host,'video-play-pause');await until(async()=> (await Promise.all(tabs.map(sample))).every(s=>s.state===1),'explicit controller resume');
+ await browser.click(host,'video-player-host');await until(async()=> (await Promise.all(tabs.map(sample))).every(s=>s.state===1),'explicit controller resume');
  if(process.env.LATE_JOIN==='1'){
-  await browser.setInput(host,'video-seek','1');
+  await browser.evaluate(host,"(()=>{const v=document.querySelector('#video-player-host video');v.focus();v.currentTime=1})()");
   await until(async()=> (await Promise.all(tabs.map(sample))).every(s=>s.state===1&&s.position<5),'reset before late join');
   const leaving=tabs.at(-1);await leaving.browser.click(leaving,'leave-room');
   await until(()=>leaving.browser.evaluate(leaving,"location.pathname==='/'"),'leave releases a seat');
@@ -158,8 +152,7 @@ try{
   report.checks.push('late guest receives file with devices off and catches the current timeline');
  }
  const oldSource=(await sample(host)).sourceId;
- await browser.click(host,'share-video');await until(()=>browser.evaluate(host,"document.getElementById('share-video-dialog')?.open"),'replacement dialog');
- await choose(host,file);
+ await selectSourceFile(host,file);
  await until(async()=>{const rows=await Promise.all(tabs.map(sample));return rows.every(s=>s.sourceId!==oldSource&&s.ready&&s.available&&s.state===2&&s.position<.5)},'replacement starts paused at zero',20000);
  report.checks.push('replacement releases old source and starts paused at zero');
  await browser.send('Page.reload',{},host.session);

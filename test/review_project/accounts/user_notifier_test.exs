@@ -12,7 +12,6 @@ defmodule ReviewProject.Accounts.UserNotifierTest do
     url = "https://example.org/account/token"
 
     for {deliver, recipient, subject} <- [
-          {&UserNotifier.deliver_update_email_instructions/2, user, "Update email instructions"},
           {&UserNotifier.deliver_login_instructions/2, user, "Confirmation instructions"},
           {&UserNotifier.deliver_login_instructions/2, %{user | confirmed_at: DateTime.utc_now()},
            "Log in instructions"}
