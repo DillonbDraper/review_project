@@ -38,6 +38,36 @@ defmodule ReviewProjectWeb.Hologram.FileShareMetadataTest do
     end
   end
 
+  test "MP4 accepts OBS iso4, unfamiliar brands and missing brand metadata" do
+    audio = [%{type: "Audio", format: "AAC", features: "LC", profile: nil}]
+    %{tracks: [general | streams]} = tracks("MPEG-4", %{}, audio)
+
+    for brand <- ["iso4", "iso6", "test", nil] do
+      container = Map.merge(general, %{codec_id: brand, profile: "Base Media"})
+
+      assert {:ok, %{mime: "video/mp4", video_codec: "h264", audio_codec: "aac"}} =
+               FileShareMetadata.validate(file("recording.mp4"), %{tracks: [container | streams]})
+    end
+  end
+
+  test "renaming another container to .mp4 does not make it a supported MP4" do
+    %{tracks: [general | streams]} = tracks("MPEG-4", %{})
+
+    for container <- [
+          %{general | format: "Matroska"},
+          Map.merge(general, %{codec_id: "qt  ", profile: "QuickTime"}),
+          Map.merge(general, %{
+            codec_id: "3gp6",
+            profile: "3GPP Media Release 6 Streaming Servers"
+          })
+        ] do
+      assert {:error, _} =
+               FileShareMetadata.validate(file("renamed.mp4"), %{tracks: [container | streams]})
+    end
+
+    assert {:error, _} = FileShareMetadata.validate(file("clip.mov"), tracks("MPEG-4", %{}))
+  end
+
   test "only VP8 can imply missing chroma, and conflicting metadata still fails" do
     vp8 = %{format: "VP8", profile: nil, chroma: nil}
 

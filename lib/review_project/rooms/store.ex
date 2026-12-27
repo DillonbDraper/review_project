@@ -157,8 +157,9 @@ defmodule ReviewProject.Rooms.Store do
     Repo.transact(fn ->
       with {:ok, room} <- lock_room(id),
            :ok <- require_open(room, now),
-           {:ok, seat} <- resolve_seat(scope, room, browser_identity, invitation, now),
-           {:ok, seat} <- connect_seat(seat, display_name, now),
+           {:ok, seat, invitation_id} <-
+             resolve_seat(scope, room, browser_identity, invitation, now),
+           {:ok, seat} <- connect_seat(seat, invitation_id, display_name, now),
            {:ok, room} <- Repo.update(Ecto.Changeset.change(room, expires_at: nil)) do
         {:ok, %{room: room, seat: seat}}
       end
@@ -177,7 +178,7 @@ defmodule ReviewProject.Rooms.Store do
            existing = Enum.find(seats, &(&1.browser_identity_hash == digest)),
            {:ok, invitation_id} <- require_invitation(room.id, invitation, existing, now),
            {:ok, seat} <- guest_seat(existing, room, seats, digest) do
-        {:ok, %{seat | invitation_id: invitation_id}}
+        {:ok, seat, invitation_id}
       end
     end
   end
@@ -185,7 +186,7 @@ defmodule ReviewProject.Rooms.Store do
   defp owner_seat(seats) do
     case Enum.find(seats, &(&1.slot == 0)) do
       nil -> {:error, :owner_seat_missing}
-      seat -> {:ok, seat}
+      seat -> {:ok, seat, nil}
     end
   end
 
@@ -215,10 +216,11 @@ defmodule ReviewProject.Rooms.Store do
     end
   end
 
-  defp connect_seat(seat, display_name, now) do
+  defp connect_seat(seat, invitation_id, display_name, now) do
     seat
     |> Seat.changeset(%{display_name: display_name})
     |> Ecto.Changeset.change(
+      invitation_id: invitation_id,
       connection_generation: seat.connection_generation + 1,
       disconnected_at: nil,
       reserved_until: nil,

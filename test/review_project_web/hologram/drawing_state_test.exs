@@ -174,6 +174,93 @@ defmodule ReviewProjectWeb.Hologram.DrawingStateTest do
     end
   end
 
+  describe "leaving with unsaved changes" do
+    @leave %{event: :leave, params: %{}}
+
+    defp fail_request(state, pb) do
+      {failed, [{:pause}]} =
+        DrawingState.result(state, %{request: state.pending.request, status: "timeout"}, pb)
+
+      failed
+    end
+
+    defp accept(state, drawing, pb) do
+      DrawingState.result(
+        state,
+        %{
+          request: state.pending.request,
+          status: "ok",
+          result: %{epoch: state.epoch, revision: state.revision + 1, drawing: drawing}
+        },
+        pb
+      )
+    end
+
+    test "a previous failed save can be retried with the same IDs before leaving" do
+      pb = playback()
+      commit = %{op: "commit", commit_id: "commit", mutation_id: "mutation"}
+      {saving, [_]} = DrawingState.enqueue(state(pb), commit, pb)
+      failed = fail_request(saving, pb)
+      refute DrawingState.view(failed, pb).drawing_leave_prompt
+      {prompt, []} = DrawingState.barrier(failed, @leave, pb)
+      assert DrawingState.view(prompt, pb).drawing_leave_prompt
+
+      {retry, [{:request, payload, _}]} = DrawingState.leave_choice(prompt, :retry, pb)
+      assert payload.commit_id == "commit"
+      assert payload.mutation_id == "mutation"
+      refute DrawingState.view(retry, pb).drawing_leave_prompt
+      assert {^retry, []} = DrawingState.leave_choice(retry, :discard, pb)
+      assert {_, [{:continue, @leave}]} = accept(retry, nil, pb)
+    end
+
+    test "a failure during leave offers discard, waits for confirmation and handles failure again" do
+      pb = playback()
+      {saving, [_]} = DrawingState.barrier(state(pb), @leave, pb)
+      prompt = fail_request(saving, pb)
+      assert DrawingState.view(prompt, pb).drawing_leave_prompt
+
+      {discard, [{:request, %{op: "discard"}, _}]} =
+        DrawingState.leave_choice(prompt, :discard, pb)
+
+      assert discard.active == active()
+      failed = fail_request(discard, pb)
+      assert DrawingState.view(failed, pb).drawing_leave_prompt
+      {retry, [{:request, %{op: "discard"}, _}]} = DrawingState.leave_choice(failed, :retry, pb)
+      assert {_, [{:continue, @leave}]} = accept(retry, nil, pb)
+    end
+
+    test "staying cancels departure and preserves the draft for an ordinary retry" do
+      pb = playback()
+      {saving, [_]} = DrawingState.barrier(state(pb), @leave, pb)
+      prompt = fail_request(saving, pb)
+      {stay, [:cancel_leave]} = DrawingState.leave_choice(prompt, :stay, pb)
+      assert stay.active == prompt.active
+      assert stay.failed == prompt.failed
+      refute DrawingState.view(stay, pb).drawing_leave_prompt
+      {retry, [_]} = DrawingState.retry(stay, pb)
+      assert {_, []} = accept(retry, nil, pb)
+    end
+
+    test "retry drains the remaining strokes before one final commit" do
+      pb = playback()
+      update = %{op: "update", mutation: %{op: "undo"}}
+      {pending, [_]} = DrawingState.enqueue(state(pb), update, pb)
+      {queued, []} = DrawingState.enqueue(pending, update, pb)
+      {waiting, []} = DrawingState.barrier(queued, @leave, pb)
+      failed = fail_request(waiting, pb)
+      {retry, [{:request, %{op: "update"}, _}]} = DrawingState.leave_choice(failed, :retry, pb)
+      {second, [{:request, %{op: "update"}, _}]} = accept(retry, active(), pb)
+      {saving, [{:request, %{op: "commit"}, _}]} = accept(second, active(), pb)
+      assert {_, [{:continue, @leave}]} = accept(saving, nil, pb)
+    end
+
+    test "a preparation error with no draft cannot block leaving" do
+      pb = playback()
+      failed = %{state(pb) | active: nil, error: "Exit fullscreen and retry drawing."}
+      assert {_, [{:continue, @leave}]} = DrawingState.barrier(failed, @leave, pb)
+    end
+  end
+
   test "discard cancels failed continuation while source replacement clears solo drawings" do
     pb = playback(true)
 

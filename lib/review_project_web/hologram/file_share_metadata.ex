@@ -34,8 +34,7 @@ defmodule ReviewProjectWeb.Hologram.FileShareMetadata do
 
   defp format(name, general, video, audio) do
     cond do
-      String.ends_with?(String.downcase(name), ".mp4") and general.format == "MPEG-4" and
-        general.codec_id in ["isom", "iso2", "mp41", "mp42", "avc1", "M4V "] and
+      String.ends_with?(String.downcase(name), ".mp4") and mp4_container?(general) and
         video.format == "AVC" and is_binary(video.profile) and
         Regex.match?(~r/\A(Constrained Baseline|Baseline|Main|High)(@|\z)/, video.profile) and
           audio?(audio, "AAC") ->
@@ -50,6 +49,15 @@ defmodule ReviewProjectWeb.Hologram.FileShareMetadata do
         nil
     end
   end
+
+  # MediaInfo also reports QuickTime and 3GPP as MPEG-4. Use the container
+  # profile to distinguish them so new MP4 brands need no allowlist update.
+  defp mp4_container?(%{format: "MPEG-4"} = general) do
+    profile = Map.get(general, :profile) || ""
+    profile != "QuickTime" and not String.starts_with?(profile, "3GPP")
+  end
+
+  defp mp4_container?(_general), do: false
 
   defp audio?([], _format), do: true
 

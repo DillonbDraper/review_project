@@ -153,6 +153,15 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
           <button id="drawing-retry" type="button" class="secondary-button" title="Retry" $click="drawing_retry">Retry</button>
         {/if}
       </div>
+      <dialog id="drawing-leave-dialog" class="room-dialog" aria-labelledby="drawing-leave-heading" aria-describedby="drawing-leave-description" $key_down.escape.prevent_default={:drawing_leave_choice, choice: :stay}>
+        <h2 id="drawing-leave-heading">You have an unsaved drawing</h2>
+        <p id="drawing-leave-description" class="room-dialog-description">We couldn’t confirm your drawing changes. Retry before leaving, or discard only your unsaved changes. Staying keeps your draft.</p>
+        <div class="grid gap-2">
+          <button id="drawing-leave-retry" type="button" class="primary-button" $click={:drawing_leave_choice, choice: :retry}>Retry and leave</button>
+          <button id="drawing-leave-discard" type="button" class="secondary-button text-red-800" $click={:drawing_leave_choice, choice: :discard}>Discard and leave</button>
+          <button id="drawing-leave-stay" type="button" class="secondary-button" autofocus $click={:drawing_leave_choice, choice: :stay}>Stay in room</button>
+        </div>
+      </dialog>
       <dialog id="switch-video-dialog" class="room-dialog" aria-labelledby="switch-video-heading" $key_down.escape.prevent_default="close_switch">
         <button type="button" class="dialog-close float-right" $click="close_switch">Close</button>
         <h2 id="switch-video-heading">Select a Video Source</h2>
@@ -400,17 +409,16 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
       })
 
   def action(:drawing_discard, _, component) do
-    leaving =
-      component.state.drawing.continuation != nil and
-        component.state.drawing.continuation.event == :leave
-
     DrawingBrowser.suspend()
     {state, effects} = DrawingState.discard(component.state.drawing, component.state.playback)
-    component = drawing_apply(component, state, effects)
+    drawing_apply(component, state, effects)
+  end
 
-    if leaving,
-      do: put_action(component, name: :drawing_leave_cancelled, target: "room-controls"),
-      else: component
+  def action(:drawing_leave_choice, %{choice: choice}, component) do
+    {state, effects} =
+      DrawingState.leave_choice(component.state.drawing, choice, component.state.playback)
+
+    drawing_apply(component, state, effects)
   end
 
   def action(:drawing_retry, _, component) do
@@ -874,6 +882,9 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
       {:local_pause, position}, c ->
         transition_now(c, :drawing_pause, %{position: position})
 
+      :cancel_leave, c ->
+        put_action(c, name: :drawing_leave_cancelled, target: "room-controls")
+
       {:continue, %{event: :leave}}, c ->
         put_action(c, name: :leave_saved, target: "room-controls")
 
@@ -898,6 +909,9 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
   defp drawing_render(component) do
     state = DrawingState.context(component.state.drawing, component.state.playback)
     view = DrawingState.view(state, component.state.playback)
+
+    if view.drawing_leave_prompt != component.state.drawing_leave_prompt,
+      do: JS.call(:Browser, :dialog, ["drawing-leave-dialog", view.drawing_leave_prompt])
 
     component =
       if state.active != nil and not view.drawing_visible and

@@ -140,6 +140,30 @@ defmodule ReviewProject.Rooms.StoreTest do
     refute Repo.get(Seat, guest.id)
   end
 
+  test "kick revokes the replacement invitation used to reconnect an existing seat" do
+    %{scope: scope, room: room, invitation_token: original} = room_fixture()
+    identity = browser_identity()
+    peer = browser_identity()
+    {:ok, %{seat: first}} = Store.admit(nil, room.id, identity, original, "Guest", now())
+    {:ok, replacement} = Store.rotate_invitation(scope, room.id, now())
+    {:ok, %{seat: current}} = Store.admit(nil, room.id, identity, replacement, "Guest", now())
+    assert current.id == first.id
+    assert Repo.get!(Seat, first.id).invitation_id == Store.active_invitation(room.id)
+
+    {:ok, %{seat: other}} = Store.admit(nil, room.id, peer, replacement, "Peer", now())
+    {:ok, _} = Store.disconnect(room.id, other.id, other.connection_generation, now())
+    assert {:ok, nil} = Store.kick(room.id, current, now())
+
+    assert {:error, :invalid_invitation} =
+             Store.admit(nil, room.id, identity, replacement, "Guest", now())
+
+    assert {:ok, %{seat: recovered}} = Store.admit(nil, room.id, peer, replacement, "Peer", now())
+    assert recovered.id == other.id
+    {:ok, fresh} = Store.rotate_invitation(scope, room.id, now())
+    assert {:ok, %{seat: returned}} = Store.admit(nil, room.id, identity, fresh, "Guest", now())
+    refute returned.id == first.id
+  end
+
   test "invalid names do not consume capacity or join sequence" do
     %{room: room, invitation_token: token} = room_fixture()
 

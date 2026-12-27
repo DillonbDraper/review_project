@@ -120,6 +120,7 @@ defmodule ReviewProjectWeb.Hologram.DrawingState do
       drawing_tool: state.tool,
       drawing_color: state.color,
       drawing_busy: busy and state.error == "",
+      drawing_leave_prompt: state.error != "" and leaving?(state),
       drawing_error: state.error,
       drawing_timestamp: if(draft, do: timestamp(draft.position), else: ""),
       drawing_status:
@@ -201,6 +202,26 @@ defmodule ReviewProjectWeb.Hologram.DrawingState do
     end
   end
 
+  defp leaving?(state), do: state.continuation != nil and state.continuation.event == :leave
+
+  # Leave supersedes an earlier action (for example, a failed seek). Drain any
+  # stroke batches before committing, including batches that still need a retry.
+  def barrier(state, %{event: :leave} = leave, playback) do
+    cond do
+      state.pending != nil or (state.error != "" and state.failed != nil) ->
+        {%{state | continuation: leave}, []}
+
+      not editing?(state) or not state.permitted ->
+        {%{state | continuation: nil}, [{:continue, leave}]}
+
+      state.error != "" ->
+        {%{state | continuation: leave}, []}
+
+      true ->
+        enqueue(%{state | continuation: leave}, %{op: "commit", commit_id: nil}, playback)
+    end
+  end
+
   def barrier(state, continuation, playback) do
     cond do
       state.error != "" ->
@@ -226,13 +247,21 @@ defmodule ReviewProjectWeb.Hologram.DrawingState do
         state = %{state | pending: nil, failed: nil, error: ""}
         settled = settled_preview(operation)
 
-        if operation.op == "commit" and state.continuation != nil do
-          next = state.continuation
-          {%{state | active: nil, continuation: nil, queue: []}, settled ++ [{:continue, next}]}
-        else
-          {state, effects} = pump(state, playback)
-          {state, settled ++ effects}
-        end
+        {state, effects} =
+          cond do
+            state.continuation != nil and
+                (operation.op == "commit" or (operation.op == "discard" and leaving?(state))) ->
+              next = state.continuation
+              {%{state | active: nil, continuation: nil, queue: []}, [{:continue, next}]}
+
+            leaving?(state) and state.queue == [] ->
+              barrier(state, state.continuation, playback)
+
+            true ->
+              pump(state, playback)
+          end
+
+        {state, settled ++ effects}
       else
         {%{
            state
@@ -258,6 +287,29 @@ defmodule ReviewProjectWeb.Hologram.DrawingState do
   def discard(state, playback) do
     state = %{state | error: "", failed: nil, queue: [], continuation: nil}
     enqueue(state, %{op: "discard"}, playback)
+  end
+
+  def leave_choice(state, choice, playback) do
+    if leaving?(state) and state.error != "" do
+      case choice do
+        :stay ->
+          {%{state | continuation: nil}, [:cancel_leave]}
+
+        :retry ->
+          retry(state, playback)
+
+        :discard ->
+          # A failed begin or an already acknowledged save can leave no editor
+          # to discard. Never send a discard against somebody else's draft.
+          if editing?(state) do
+            enqueue(%{state | error: "", failed: nil, queue: []}, %{op: "discard"}, playback)
+          else
+            {%{state | continuation: nil}, [{:continue, state.continuation}]}
+          end
+      end
+    else
+      {state, []}
+    end
   end
 
   defp pump(%{pending: nil, queue: [operation | rest]} = state, playback) do
