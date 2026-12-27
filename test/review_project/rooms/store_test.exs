@@ -51,6 +51,39 @@ defmodule ReviewProject.Rooms.StoreTest do
     assert {:error, :not_found} = Rooms.get_room(scope, "invalid")
   end
 
+  describe "set_permission/5" do
+    test "returns the updated room and preserves its permissions on invalid input" do
+      %{room: room} = room_fixture()
+      now = DateTime.utc_now()
+
+      assert {:ok, %Room{} = updated} =
+               Store.set_permission(room.id, nil, "drawing", true, now)
+
+      assert updated.guest_permissions["drawing"]
+
+      assert {:error, :invalid_operation} =
+               Store.set_permission(room.id, nil, "drawing", "false", now)
+
+      assert Repo.get!(Room, room.id).guest_permissions == updated.guest_permissions
+    end
+
+    test "returns room errors before attempting a permission change" do
+      %{scope: scope, room: room} = room_fixture()
+      now = DateTime.utc_now()
+
+      for id <- ["invalid", Ecto.UUID.generate()] do
+        assert {:error, :not_found} = Store.set_permission(id, nil, "drawing", true, now)
+      end
+
+      assert {:error, :room_expired} =
+               Store.set_permission(room.id, nil, "drawing", true, room.expires_at)
+
+      assert {:ok, _} = Rooms.close_room(scope, room.id)
+      assert {:error, :room_closed} = Store.set_permission(room.id, nil, "drawing", true, now)
+      assert Repo.get!(Room, room.id).guest_permissions == room.guest_permissions
+    end
+  end
+
   test "rotation invalidates the old invitation and only the owner can rotate" do
     %{scope: scope, room: room, invitation_token: old} = room_fixture()
     assert {:error, :forbidden} = Rooms.rotate_invitation(owner_scope(), room.id)
@@ -66,6 +99,7 @@ defmodule ReviewProject.Rooms.StoreTest do
 
   test "anonymous and signed-in visitors require invitations, not owner-like names" do
     %{room: room, invitation_token: token} = room_fixture()
+    identity = browser_identity()
 
     assert {:error, :invalid_invitation} =
              Store.admit(owner_scope(), room.id, browser_identity(), nil, "Host", now())
@@ -73,10 +107,37 @@ defmodule ReviewProject.Rooms.StoreTest do
     assert {:error, :invalid_browser_identity} =
              Store.admit(nil, room.id, "short", token, "Guest", now())
 
-    assert {:ok, %{seat: seat}} =
-             Store.admit(nil, room.id, browser_identity(), token, "Host", now())
+    assert {:ok, %{seat: seat}} = Store.admit(nil, room.id, identity, token, "Host", now())
 
     assert seat.slot > 0
+    assert seat.browser_identity_hash == :crypto.hash(:sha256, [room.id, ":", identity])
+  end
+
+  test "kick rejects the host and stale connections before revoking the guest invitation" do
+    %{scope: scope, room: room, invitation_token: token} = room_fixture()
+    {:ok, %{seat: host}} = Store.admit(scope, room.id, nil, nil, "Host", now())
+    identity = browser_identity()
+    {:ok, %{seat: stale}} = Store.admit(nil, room.id, identity, token, "Guest", now())
+    {:ok, %{seat: current}} = Store.admit(nil, room.id, identity, token, "Guest", now())
+
+    assert {:error, :forbidden} = Store.kick(room.id, host, now())
+    assert {:error, :stale_connection} = Store.kick(room.id, stale, now())
+    assert Store.valid_invitation?(room.id, token)
+    assert {:ok, nil} = Store.kick(room.id, current, now())
+    refute Store.valid_invitation?(room.id, token)
+    refute Repo.get(Seat, current.id)
+    assert Repo.get(Seat, host.id)
+  end
+
+  test "kicking a guest who joined before rotation preserves the replacement invitation" do
+    %{scope: scope, room: room, invitation_token: token} = room_fixture()
+    {:ok, %{seat: guest}} = Store.admit(nil, room.id, browser_identity(), token, "Guest", now())
+    {:ok, replacement} = Store.rotate_invitation(scope, room.id, now())
+    active_id = Store.active_invitation(room.id)
+
+    assert {:ok, ^active_id} = Store.kick(room.id, guest, now())
+    assert Store.valid_invitation?(room.id, replacement)
+    refute Repo.get(Seat, guest.id)
   end
 
   test "invalid names do not consume capacity or join sequence" do
@@ -141,6 +202,44 @@ defmodule ReviewProject.Rooms.StoreTest do
              Store.append_message(room.id, seat.id, seat.connection_generation - 1, %{body: "No"})
 
     assert Repo.get!(Room, room.id).next_chat_sequence == 1
+  end
+
+  test "drawing saves share chat ordering and only the first save consumes a sequence" do
+    %{scope: scope, room: room} = room_fixture()
+    {:ok, %{seat: seat}} = Store.admit(scope, room.id, nil, nil, "Host", now())
+    commit_id = Ecto.UUID.generate()
+
+    draft = %{
+      id: Ecto.UUID.generate(),
+      epoch: Ecto.UUID.generate(),
+      source_id: "video",
+      position: 2.5,
+      geometry: %{},
+      elements: [%{"id" => "stroke"}],
+      edit_revision: 0
+    }
+
+    assert {:ok, %{sequence: 1}} =
+             Store.append_message(room.id, seat.id, seat.connection_generation, %{body: "Before"})
+
+    assert {:ok, %{drawing: drawing, message: %{kind: "drawing", sequence: 2}}} =
+             Store.save_drawing(room.id, draft, commit_id)
+
+    assert {:ok, %{drawing: ^drawing, message: nil}} =
+             Store.save_drawing(room.id, draft, commit_id)
+
+    assert {:error, :commit_conflict} =
+             Store.save_drawing(room.id, %{draft | id: Ecto.UUID.generate()}, commit_id)
+
+    edit = %{draft | edit_revision: 1, elements: []}
+
+    assert {:ok, %{drawing: %{edit_revision: 2}, message: nil}} =
+             Store.save_drawing(room.id, edit, Ecto.UUID.generate())
+
+    assert {:ok, %{sequence: 3}} =
+             Store.append_message(room.id, seat.id, seat.connection_generation, %{body: "After"})
+
+    assert {:ok, [%{kind: "user"}, %{kind: "drawing"}, %{kind: "user"}]} = Store.history(room.id)
   end
 
   test "seat deletion preserves messages and their original sender name" do

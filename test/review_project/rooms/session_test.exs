@@ -379,6 +379,125 @@ defmodule ReviewProject.Rooms.SessionTest do
     Session.maintain(session)
   end
 
+  test "moderation is owner-only, generation guarded and scoped to a browser", ctx do
+    owner = transport()
+    {:ok, host} = join_seat(ctx, ctx.scope, owner, nil, "Owner")
+    first = guest(ctx)
+    second = guest(ctx)
+
+    params =
+      management(host, first, 0) |> Map.merge(%{"permission" => "microphone", "enabled" => false})
+
+    op = {:manage, "set_permission", params}
+    assert {:error, :not_owner} = Session.request(ctx.session, nil, first.pid, op)
+    assert {:ok, snapshot} = Session.request(ctx.session, ctx.scope, owner, op)
+    assert {:error, :stale_revision} = Session.request(ctx.session, ctx.scope, owner, op)
+    assert Enum.find(snapshot.seats, &(&1.id == second.reply.self_id)).permissions["microphone"]
+
+    media = %{
+      "epoch" => snapshot.epoch,
+      "connection_generation" => first.reply.connection_generation,
+      "ready" => true,
+      "microphone" => true,
+      "camera" => false
+    }
+
+    assert {:error, :forbidden} = Session.request(ctx.session, nil, first.pid, {:media, media})
+    assert {:ok, _} = Session.request(ctx.session, nil, first.pid, :leave)
+    {:ok, rejoined} = join_seat(ctx, nil, transport(), first.identity, "New name")
+
+    refute Enum.find(rejoined.snapshot.seats, &(&1.id == rejoined.self_id)).permissions[
+             "microphone"
+           ]
+
+    reset = Map.merge(params, %{"permission_revision" => 1, "target" => nil, "enabled" => true})
+
+    assert {:ok, snapshot} =
+             Session.request(ctx.session, ctx.scope, owner, {:manage, "set_permission", reset})
+
+    assert Enum.all?(snapshot.seats, & &1.permissions["microphone"])
+  end
+
+  test "kick frees the seat, rejects the shared credential and preserves reserved peers", ctx do
+    owner = transport()
+    {:ok, host} = join_seat(ctx, ctx.scope, owner, nil, "Owner")
+    first = guest(ctx)
+    second = guest(ctx)
+    params = management(host, first, 0)
+
+    assert {:error, :stale_connection} =
+             Session.request(
+               ctx.session,
+               ctx.scope,
+               owner,
+               {:manage, "kick_participant", Map.put(params, "target_generation", -1)}
+             )
+
+    assert {:ok, s} =
+             Session.request(ctx.session, ctx.scope, owner, {:manage, "kick_participant", params})
+
+    assert s.seat_count == 2
+    assert s.invitation_id == nil
+    assert_receive {pid, {:room_left, %{reason: :kicked}}} when pid == first.pid
+    assert {:error, :not_joined} = Session.request(ctx.session, nil, first.pid, :snapshot)
+
+    assert {:error, :invalid_invitation} =
+             join_seat(ctx, nil, transport(), first.identity, "Back")
+
+    assert {:error, :invalid_invitation} =
+             join_seat(ctx, nil, transport(), browser_identity(), "New")
+
+    disconnect(ctx.session, second.pid)
+    assert {:ok, recovered} = join_seat(ctx, nil, transport(), second.identity, "Still here")
+    assert recovered.self_id == second.reply.self_id
+    {:ok, token} = Store.rotate_invitation(ctx.scope, ctx.room.id, DateTime.utc_now())
+
+    assert {:ok, _} =
+             Session.join(ctx.session, nil, first.identity, token, "Welcome back", transport())
+  end
+
+  test "room defaults and exceptions survive coordinator recovery", ctx do
+    owner = transport()
+    {:ok, host} = join_seat(ctx, ctx.scope, owner, nil, "Owner")
+    guest = guest(ctx)
+
+    grant =
+      Map.merge(management(host, guest, 0), %{
+        "target" => nil,
+        "permission" => "drawing",
+        "enabled" => true
+      })
+
+    assert {:ok, _} =
+             Session.request(ctx.session, ctx.scope, owner, {:manage, "set_permission", grant})
+
+    deny = Map.merge(management(host, guest, 1), %{"permission" => "drawing", "enabled" => false})
+
+    assert {:ok, _} =
+             Session.request(ctx.session, ctx.scope, owner, {:manage, "set_permission", deny})
+
+    stop_supervised!(Session)
+    session = start_supervised!({Session, ctx.session_opts})
+    ctx = %{ctx | session: session}
+    {:ok, joined} = join_seat(ctx, nil, transport(), guest.identity, "Rejoined")
+    refute Enum.find(joined.snapshot.seats, &(&1.id == joined.self_id)).permissions["drawing"]
+    assert joined.snapshot.guest_permissions["drawing"]
+    late = guest(ctx, "Late")
+
+    assert Enum.find(late.reply.snapshot.seats, &(&1.id == late.reply.self_id)).permissions[
+             "drawing"
+           ]
+  end
+
+  defp management(host, guest, revision),
+    do: %{
+      "epoch" => host.snapshot.epoch,
+      "connection_generation" => host.connection_generation,
+      "target" => guest.reply.self_id,
+      "target_generation" => guest.reply.connection_generation,
+      "permission_revision" => revision
+    }
+
   defp advance(ctx, milliseconds) do
     Agent.update(ctx.clock, &(&1 + milliseconds))
     Session.maintain(ctx.session)

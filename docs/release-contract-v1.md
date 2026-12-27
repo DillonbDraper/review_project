@@ -114,8 +114,7 @@ must not prevent room admission or receiving other participants' media. Joined
 participants appear above the main video review section in separate square
 tiles; a participant without video has a black tile. These requirements were
 selected by the project owner on 2026-10-29. The immediate conferencing work
-focuses on connecting participants; host controls for removing or muting others
-are deferred. See the [conferencing implementation plan](conferencing-plan.md)
+focuses on connecting participants; host moderation follows the Host Controls rules below. See the [conferencing implementation plan](conferencing-plan.md)
 for proposed integration and verification steps, rather than additional agreed
 product requirements.
 
@@ -150,7 +149,7 @@ Shared video controls were selected by the project owner on 2026-11-20:
 - The current playback controller uses native video controls to play, pause
   and seek. Confidently inferred native actions update the room;
   ambiguous changes stay local and reconcile. Follower actions do not control
-  the room. Designated-controller grants are deferred.
+  the room. Guest playback grants are described below.
 - Support individual prerecorded videos and Shorts. A link containing a video
   ID and playlist context loads only that video. Playlist-only input and live/DVR
   playback are unsupported for this pass.
@@ -281,6 +280,30 @@ See [replay operations and validation](slippi-replays.md). The
 [integration spike](slippi-integration-spike.md) remains historical evidence;
 its results are not proof of the full integration's release targets.
 
+## Host Controls
+
+On 2026-12-26 the owner approved host moderation and collaborative drawing
+for v1. These decisions supersede earlier deferrals and host-only drawing rules.
+
+- Only the connected, authenticated owner sees the lock-key button to the right
+  of recording and the controls panel over chat. Playback handoff never grants
+  moderation, recording, or drawing rights.
+- Playback Control and Drawing start off for guests. Microphone and Video start
+  on as permissions. Room switches apply to all current and future guests,
+  resetting individual exceptions for that capability. Exceptions follow the
+  browser identity within the room until reset or room closure. Different
+  browsers and devices remain separate identities.
+- Playback grants allow play, pause and seek. Source selection and automatic
+  handoff retain the existing controller rules. Drawing can pause the room.
+- Disabling a device stops capture and blocks its use. Restoring permission
+  leaves the device off until the guest chooses to enable it. Peers suppress
+  prohibited media, including voices in the host recording.
+- Confirming Kick participant immediately releases that seat and revokes its
+  shared invitation for new admissions. Other participants stay connected and
+  can recover their reserved seat in the same browser for 30 seconds. If no
+  active link remains, the host's next Invite action creates one. A removed
+  guest can return with a valid new invitation.
+
 ## Screen drawing and durable annotations
 
 On 2026-11-28 the owner approved drawing over direct local-file videos and Slippi
@@ -289,9 +312,10 @@ drawing deferral and removal of the old workspace drawing-board placeholder.
 Drawing is an overlay on the embedded player, with controls below playback;
 YouTube drawing remains disabled. Implementation and verification are distinct.
 
-- Only the authenticated room host may draw, edit or reopen an annotation, even
-  during guest playback handoff. Guests follow live drawing and see read-only
-  timestamps. Solo replay reviewers may draw locally without accounts.
+- Everyone with Drawing permission may draw at once on a single shared paused
+  frame. The first editor establishes the position. Others join the same
+  annotation, each with independent tools, colors and live previews. Only
+  the host can reopen an annotation from chat. Solo review remains local.
 - Pencil, Marker, Arrow, section Eraser, whole-stroke Destroy, Undo, Save
   and Discard are included. Pencil/arrow width is 3 px and opaque marker width is 12 px at a
   720 px media-content height, scaling with the content. The initial color is red;
@@ -317,12 +341,14 @@ YouTube drawing remains disabled. Implementation and verification are distinct.
 - Choosing a tool establishes a shared paused position; input waits for the
   accepted pause and local alignment. Preserve the exact replay frame as well
   as timeline position. Normalize coordinates to media content, excluding bars.
-- Save commits and exits drawing mode, retaining the paused overlay. Play, seek,
+- Save commits all completed operations, exits only the saving participant’s
+  tools and retains other editors’ live strokes and the paused overlay. Play, seek,
   explicit source replacement and explicit room leave save completed draft
   strokes first, then hide it. Saving failures retain the draft and pause
   playback, with Retry and Discard. Manual pauses do not reopen drawings.
-- Undo reverses drawing, erasing and Destroy in the current draft. Discard abandons
-  a new draft or restores the last saved version of an existing annotation.
+- Undo reverses only the caller’s recent unsaved actions. Eraser and Destroy
+  may affect anyone’s completed marks. Discard withdraws only the caller’s
+  unsaved changes. Save establishes a new checkpoint for everyone.
 - A server-authored Drawing Bot timestamp lets the host pause and seek the room
   to that annotation. Reopening and editing updates it in place without another
   chat message or a change to its posting time. An empty new draft creates no
@@ -332,8 +358,9 @@ YouTube drawing remains disabled. Implementation and verification are distinct.
   or media bytes. Annotation creation and its ordered bot message are atomic;
   retries are idempotent and edits check revisions. Ordinary chat history and
   playback snapshots exclude geometry; active drawing synchronizes separately.
-- Late joins and reconnects restore active drawing. Abrupt host loss or seat
-  replacement discards uncommitted work, retaining the last saved version.
+- Late joins and reconnects restore active drawing. Disconnect, replacement,
+  removal and revocation drop only that editor’s unfinished stroke, preserving
+  completed shared changes.
   Coordinator restart loses drafts, while saved entries remain durable.
 - Reopening requires the original source identity and room epoch. Replacement,
   expiry or coordinator restart marks the entry Source unavailable. A temporary
@@ -359,7 +386,7 @@ cannot record.
 - Only the authenticated, connected owner may start or finish recording.
   Allow starting even with an empty or unavailable player. Record voices
   with a placeholder until media is ready. Playback handoff never transfers
-  this permission. Align the button at the far right of the source bar.
+  this permission. Group recording and Host Controls at the right of the source bar.
   Confirm the resource cost, local storage and risk of loss before starting.
   Notify everyone, including late joiners, and keep the recording indicator
   visible throughout capture.
@@ -397,7 +424,6 @@ cannot record.
   or the approved Slippi replay path.
 - General screen capture and OS audio helpers.
 - Mobile browser support.
-- Host conferencing moderation controls, including removing or muting others.
 
 Chat belongs in every tier, including free. Its retention and storage
 policy remain open decisions.
@@ -413,8 +439,7 @@ here.
 These details need explicit decisions before their dependent implementation;
 they must not be treated as already agreed:
 
-- Guest removal rules, when moderation is introduced, and identity continuity
-  across different browsers/devices.
+- Identity continuity across different browsers/devices.
 - Long-term retention and deletion of expired room records.
 - Chat retention and storage.
 - Additional YouTube player edge cases beyond the prerecorded single-video

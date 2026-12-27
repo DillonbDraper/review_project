@@ -24,8 +24,14 @@ defmodule ReviewProjectWeb.RoomChannel do
       # check makes sure this channel is bound to the process it actually joined.
       case Rooms.request(socket.assigns.current_scope, room_id, :snapshot) do
         {:ok, %{epoch: epoch}} when epoch == reply.snapshot.epoch ->
-          {:ok, Map.take(reply, [:self_id, :connection_generation, :snapshot, :messages]),
-           assign(socket, room_id: room_id, coordinator_ref: ref)}
+          {:ok,
+           Map.take(reply, [
+             :invitation_valid,
+             :self_id,
+             :connection_generation,
+             :snapshot,
+             :messages
+           ]), assign(socket, room_id: room_id, coordinator_ref: ref)}
 
         _ ->
           {:error, %{reason: "not_joined"}}
@@ -61,6 +67,14 @@ defmodule ReviewProjectWeb.RoomChannel do
 
           {"replay_grant", _} ->
             Rooms.request(socket.assigns.current_scope, socket.assigns.room_id, :replay_grant)
+
+          {event, params}
+          when event in ["set_permission", "kick_participant"] and is_map(params) ->
+            Rooms.request(
+              socket.assigns.current_scope,
+              socket.assigns.room_id,
+              {:manage, event, params}
+            )
 
           {"drawing", params} when is_map(params) ->
             Rooms.request(

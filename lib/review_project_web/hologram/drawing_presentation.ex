@@ -68,6 +68,12 @@ defmodule ReviewProjectWeb.Hologram.DrawingPresentation do
     %{
       id: draft.id,
       elements: Enum.map(draft.elements, &shape(&1, draft.geometry)),
+      previews:
+        for(
+          mark <- Map.get(draft, :previews, []),
+          field(mark, :id) not in buffered_ids,
+          do: shape(mark, draft.geometry)
+        ),
       preview:
         if(draft.preview && field(draft.preview, :id) not in buffered_ids,
           do: shape(draft.preview, draft.geometry),

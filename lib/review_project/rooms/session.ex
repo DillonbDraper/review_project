@@ -6,7 +6,16 @@ defmodule ReviewProject.Rooms.Session do
   Only those processes may make requests.
   """
   use GenServer, restart: :transient
-  alias ReviewProject.Rooms.{Conference, DrawingSession, ICE, LocalFile, Store, Timeline}
+
+  alias ReviewProject.Rooms.{
+    Conference,
+    DrawingSession,
+    ICE,
+    LocalFile,
+    Permissions,
+    Store,
+    Timeline
+  }
 
   def start_link(opts) do
     name = Keyword.get(opts, :name, via(Keyword.fetch!(opts, :room_id)))
@@ -49,6 +58,8 @@ defmodule ReviewProject.Rooms.Session do
 
         state = %{
           room: room,
+          permission_revision: 0,
+          invitation_id: Store.active_invitation(room.id),
           members: members,
           monitors: %{},
           controller_id: nil,
@@ -100,7 +111,7 @@ defmodule ReviewProject.Rooms.Session do
             old = state.members[seat.id]
 
             state =
-              if old && old.pid && seat.slot == 0, do: DrawingSession.discard(state), else: state
+              if old && old.pid, do: DrawingSession.depart(state, seat.id), else: state
 
             state = if old && old.pid, do: source_departed(state, seat.id), else: state
             state = detach(state, old)
@@ -126,6 +137,7 @@ defmodule ReviewProject.Rooms.Session do
             {:ok, messages} = Store.history(state.room.id)
 
             reply = %{
+              invitation_valid: Store.valid_invitation?(state.room.id, invitation),
               self_id: seat.id,
               connection_generation: seat.connection_generation,
               snapshot: snapshot(state),
@@ -202,6 +214,12 @@ defmodule ReviewProject.Rooms.Session do
     {:stop, :normal, state}
   end
 
+  def handle_cast(:invitation_changed, state) do
+    state = %{state | invitation_id: Store.active_invitation(state.room.id)}
+    broadcast(state)
+    {:noreply, state}
+  end
+
   def handle_cast({:closed, reason}, state) do
     notify(state, :room_closed, %{reason: reason})
     {:stop, :normal, state}
@@ -221,7 +239,7 @@ defmodule ReviewProject.Rooms.Session do
              ) do
           {:ok, seat} ->
             deadline = if seat.slot > 0, do: state.clock.() + 30_000
-            state = if member.seat.slot == 0, do: DrawingSession.discard(state), else: state
+            state = DrawingSession.depart(state, id)
             state = source_departed(state, id)
             state = detach(state, member)
 
@@ -264,7 +282,7 @@ defmodule ReviewProject.Rooms.Session do
     authorization =
       case operation do
         {:control, params} ->
-          with :ok <- authorize_control(state, id, params),
+          with :ok <- authorize_playback(state, id, params),
                {:ok, _timeline} <- apply_control(state, params),
                do: :ok
 
@@ -276,6 +294,31 @@ defmodule ReviewProject.Rooms.Session do
          {:ok, next} <- if(moving?, do: DrawingSession.save_and_hide(state), else: {:ok, state}) do
       operate(operation, id, member, next)
     else
+      {:error, reason} -> {:reply, {:error, reason}, state}
+    end
+  end
+
+  defp operate({:manage, op, params}, _, member, state) do
+    with true <- member.seat.slot == 0,
+         :ok <- current_connection(params, member, state),
+         :ok <-
+           if(params["permission_revision"] == state.permission_revision,
+             do: :ok,
+             else: {:error, :stale_revision}
+           ),
+         {:ok, target} <- moderation_target(state, op, params),
+         {:ok, next} <- manage(state, op, target, params) do
+      next = %{
+        next
+        | permission_revision: state.permission_revision + 1,
+          roster_revision: state.roster_revision + 1
+      }
+
+      next = maintain_state(next)
+      broadcast(next)
+      {:reply, {:ok, snapshot(next)}, next}
+    else
+      false -> {:reply, {:error, :not_owner}, state}
       {:error, reason} -> {:reply, {:error, reason}, state}
     end
   end
@@ -361,7 +404,7 @@ defmodule ReviewProject.Rooms.Session do
   end
 
   defp operate({:control, command}, id, _member, state) when is_map(command) do
-    with :ok <- authorize_control(state, id, command) do
+    with :ok <- authorize_playback(state, id, command) do
       case apply_control(state, command) do
         {:ok, timeline} ->
           state =
@@ -566,7 +609,12 @@ defmodule ReviewProject.Rooms.Session do
 
   defp operate({:media, params}, id, member, state) when is_map(params) do
     with :ok <- current_connection(params, member, state),
-         {:ok, conference} <- Conference.update(member.conference, params) do
+         {:ok, conference} <- Conference.update(member.conference, params),
+         :ok <-
+           if(allowed_media(state.room, member.seat, conference) == conference,
+             do: :ok,
+             else: {:error, :forbidden}
+           ) do
       state = %{
         state
         | members: Map.put(state.members, id, %{member | conference: conference}),
@@ -645,7 +693,7 @@ defmodule ReviewProject.Rooms.Session do
     {:ok, seat} =
       Store.release(state.room.id, id, member.seat.connection_generation, state.wall_clock.())
 
-    state = state |> source_departed(id) |> detach(member)
+    state = state |> DrawingSession.depart(id) |> source_departed(id) |> detach(member)
     state = %{state | roster_revision: state.roster_revision + 1}
 
     state =
@@ -667,6 +715,63 @@ defmodule ReviewProject.Rooms.Session do
 
   defp operate(_operation, _id, _member, state),
     do: {:reply, {:error, :invalid_operation}, state}
+
+  defp moderation_target(_, "set_permission", %{"target" => nil}), do: {:ok, nil}
+
+  defp moderation_target(state, _, %{"target" => id, "target_generation" => generation}) do
+    case state.members[id] do
+      %{seat: %{slot: slot, connection_generation: ^generation}} = member when slot > 0 ->
+        {:ok, member}
+
+      _ ->
+        {:error, :stale_connection}
+    end
+  end
+
+  defp moderation_target(_, _, _), do: {:error, :invalid_operation}
+
+  defp allowed_media(room, seat, conference) do
+    p = Permissions.for_seat(room, seat)
+
+    %{
+      conference
+      | microphone: conference.microphone and p["microphone"],
+        camera: conference.camera and p["camera"]
+    }
+  end
+
+  defp manage(state, "set_permission", target, params) do
+    with {:ok, room} <-
+           Store.set_permission(
+             state.room.id,
+             target && target.seat,
+             params["permission"],
+             params["enabled"],
+             state.wall_clock.()
+           ) do
+      next =
+        Enum.reduce(state.members, %{state | room: room}, fn {id, member}, acc ->
+          acc =
+            if Permissions.for_seat(room, member.seat)["drawing"],
+              do: acc,
+              else: DrawingSession.depart(acc, id)
+
+          put_in(acc.members[id].conference, allowed_media(room, member.seat, member.conference))
+        end)
+
+      {:ok, next}
+    end
+  end
+
+  defp manage(state, "kick_participant", target, _) do
+    with {:ok, invitation_id} <- Store.kick(state.room.id, target.seat, state.wall_clock.()) do
+      id = target.seat.id
+      next = state |> detach(target) |> source_departed(id)
+      next = %{next | members: Map.delete(next.members, id), invitation_id: invitation_id}
+      if target.pid, do: send(target.pid, {:room_left, %{reason: :kicked}})
+      {:ok, DrawingSession.depart(next, id)}
+    end
+  end
 
   defp publish_replay(state, source, token, owned_path) do
     state = release_replay(state)
@@ -776,9 +881,23 @@ defmodule ReviewProject.Rooms.Session do
   defp change_recording(%{recording: %{id: id}}, "recording_stop", id), do: {:ok, nil}
   defp change_recording(_, _, _), do: {:error, :recording_conflict}
 
+  defp authorize_playback(state, id, %{"op" => op} = command)
+       when op in ["play", "pause", "seek", "set_playback"] do
+    if Permissions.for_seat(state.room, state.members[id].seat)["playback"],
+      do: validate_timeline(state, command),
+      else: authorize_control(state, id, command)
+  end
+
+  defp authorize_playback(state, id, command), do: authorize_control(state, id, command)
+
   defp authorize_control(state, id, command) do
+    if state.controller_id == id,
+      do: validate_timeline(state, command),
+      else: {:error, :not_controller}
+  end
+
+  defp validate_timeline(state, command) do
     cond do
-      state.controller_id != id -> {:error, :not_controller}
       command["epoch"] != state.epoch -> {:error, :stale_epoch}
       command["authority_revision"] != state.authority_revision -> {:error, :stale_authority}
       command["revision"] != state.timeline.revision -> {:error, :stale_revision}
@@ -924,6 +1043,7 @@ defmodule ReviewProject.Rooms.Session do
         %{
           id: member.seat.id,
           display_name: member.seat.display_name,
+          permissions: Permissions.for_seat(state.room, member.seat),
           role: if(member.seat.slot == 0, do: :owner, else: :guest),
           connected: member.pid != nil,
           connection_generation: member.seat.connection_generation,
@@ -935,6 +1055,9 @@ defmodule ReviewProject.Rooms.Session do
     |> Map.merge(%{
       room_id: state.room.id,
       room_name: state.room.name,
+      guest_permissions: Permissions.defaults(state.room),
+      permission_revision: state.permission_revision,
+      invitation_id: state.invitation_id,
       epoch: state.epoch,
       roster_revision: state.roster_revision,
       authority_revision: state.authority_revision,

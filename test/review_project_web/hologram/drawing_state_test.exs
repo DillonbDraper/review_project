@@ -54,7 +54,7 @@ defmodule ReviewProjectWeb.Hologram.DrawingStateTest do
     assert DrawingState.view(state, pb).drawing_input
     refute DrawingState.view(state, %{pb | desired: %{pb.desired | playing: true}}).drawing_input
     refute DrawingState.view(state, %{pb | sample: %{pb.sample | frame_index: 149}}).drawing_input
-    refute DrawingState.view(%{state | owner: false}, pb).drawing_input
+    refute DrawingState.view(%{state | owner: false, permitted: false}, pb).drawing_input
 
     refute DrawingState.view(%{state | queue: List.duplicate(%{op: "update"}, 192)}, pb).drawing_input
   end

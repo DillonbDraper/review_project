@@ -220,6 +220,57 @@ defmodule ReviewProjectWeb.RoomChannelTest do
     )
   end
 
+  test "guests can control playback only when granted and never manage a room or replace its source",
+       ctx do
+    {:ok, host_join, host} = join_room(ctx, ctx.scope)
+    {:ok, guest_join, guest} = join_room(ctx)
+    snapshot = guest_join.snapshot
+
+    params = %{
+      target: guest_join.self_id,
+      target_generation: guest_join.connection_generation,
+      permission: "playback",
+      enabled: true,
+      epoch: snapshot.epoch,
+      connection_generation: host_join.connection_generation,
+      permission_revision: snapshot.permission_revision
+    }
+
+    for event <- ["set_permission", "kick_participant"] do
+      ref = push(guest, event, params)
+      assert_reply ref, :error, %{reason: "not_owner"}
+    end
+
+    video =
+      Map.merge(Map.take(snapshot, [:authority_revision, :epoch, :revision]), %{
+        op: "video",
+        video_id: "M7lc1UVf-VE"
+      })
+
+    ref = push(host, "control", video)
+    assert_reply ref, :ok, source
+    guards = Map.take(source, [:authority_revision, :epoch, :revision])
+    ref = push(guest, "control", Map.put(guards, :op, "play"))
+    assert_reply ref, :error, %{reason: "not_controller"}
+    ref = push(host, "set_permission", params)
+    assert_reply ref, :ok, granted
+    ref = push(guest, "control", Map.merge(video, guards))
+    assert_reply ref, :error, %{reason: "not_controller"}
+    ref = push(guest, "control", Map.put(guards, :op, "play"))
+    assert_reply ref, :ok, %{playing: true} = playing
+
+    ref =
+      push(host, "set_permission", %{
+        params
+        | enabled: false,
+          permission_revision: granted.permission_revision
+      })
+
+    assert_reply ref, :ok, _
+    ref = push(guest, "control", Map.merge(guards, %{op: "pause", revision: playing.revision}))
+    assert_reply ref, :error, %{reason: "not_controller"}
+  end
+
   defp guest_assigns,
     do: %{current_scope: nil, session_token: nil, browser_identity: browser_identity()}
 end

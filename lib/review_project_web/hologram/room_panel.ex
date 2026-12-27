@@ -41,6 +41,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
       owner: false,
       room_name: "Your room",
       display_name: "",
+      invitation_id: nil,
       invitation_url: "",
       participants: [],
       seat_count: 0,
@@ -165,9 +166,9 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
           <button id="copy-invitation" type="button" class="primary-button room-submit" $click="copy">Copy invitation link</button>
           <p id="invitation-copy-status" class="field-hint" role="status">{@copy_status}</p>
         {%else}
-          <p class="field-hint">The original link is no longer saved in this tab.</p>
+          <p class="field-hint">No current invitation link is available in this tab.</p>
           {%if @owner}
-            <p class="field-hint">A new invitation replaces the previous link. People already connected can stay; future joins need the new link.</p>
+            <p class="field-hint">A new invitation replaces the previous link. Connected guests keep their seats. New guests need the new link.</p>
             <button id="replace-invitation" type="button" class="primary-button room-submit" $click="replace_invitation" disabled={@busy}>Create a new invitation link</button>
           {/if}
         {/if}
@@ -238,7 +239,12 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
       end
 
     dialog(id, true)
-    put_state(component, error: "", copy_status: "")
+    component = put_state(component, error: "", copy_status: "")
+
+    if name == :open_invitation and component.state.owner and component.state.invitation_id == nil and
+         component.state.invitation_url == "",
+       do: action(:replace_invitation, %{}, component),
+       else: component
   end
 
   def action(name, _params, component)
@@ -629,6 +635,9 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
 
     component
     |> put_state(
+      invitation_id: Map.get(reply.snapshot, :invitation_id),
+      invitation_url:
+        if(Map.get(reply, :invitation_valid, true), do: component.state.invitation_url, else: ""),
       self_id: reply.self_id,
       joined: true,
       recovering: false,
@@ -704,8 +713,20 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
 
   defp accept(component, snapshot) do
     own = Enum.find(snapshot.seats, &(&1.id == component.state.self_id))
+    invitation_id = Map.get(snapshot, :invitation_id)
+
+    invalidated =
+      component.state.invitation_id != nil and component.state.invitation_id != invitation_id
+
+    component =
+      if invalidated do
+        put_state(component, invitation_url: "", copy_status: "")
+      else
+        component
+      end
 
     put_state(component,
+      invitation_id: invitation_id,
       joined: true,
       busy: false,
       error: "",
@@ -798,6 +819,21 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
       if event in [:joined, :roster, :stopped] do
         recording = Map.get(params, :snapshot, %{}) |> Map.get(:recording)
 
+        own = Enum.find(component.state.participants, &(&1.id == component.state.self_id))
+
+        host_action =
+          put_action(component,
+            name: :room,
+            target: "host-controls",
+            params: %{
+              owner: event != :stopped and component.state.owner,
+              snapshot: Map.get(params, :snapshot),
+              connection_generation: own && own.connection_generation,
+              generation: component.state.generation,
+              next_action: next_action
+            }
+          ).next_action
+
         recording_action =
           put_action(component,
             name: :room,
@@ -806,7 +842,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
               owner: event != :stopped and component.state.owner,
               started: recording && recording.started_at,
               generation: component.state.generation,
-              next_action: next_action
+              next_action: host_action
             }
           ).next_action
 

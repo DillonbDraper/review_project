@@ -8,6 +8,7 @@ defmodule ReviewProject.Rooms.Seat do
   @foreign_key_type :binary_id
   schema "room_seats" do
     belongs_to :room, ReviewProject.Rooms.Room
+    field :invitation_id, :binary_id
     field :slot, :integer
     field :browser_identity_hash, :binary, redact: true
     field :display_name, :string

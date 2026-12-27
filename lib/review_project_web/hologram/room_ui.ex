@@ -29,6 +29,9 @@ defmodule ReviewProjectWeb.Hologram.RoomUI do
 
   def error(%{reason: reason}) do
     case reason do
+      "kicked" ->
+        "The host removed you from this room. Ask the host for a new invitation to rejoin."
+
       "invalid_invitation" ->
         "This invitation is invalid or has been replaced. Ask the host for a new link."
 

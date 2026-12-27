@@ -1,8 +1,9 @@
 defmodule ReviewProject.Rooms.Store do
   @moduledoc false
   import Ecto.Query
+  alias Ecto.Multi
   alias ReviewProject.Repo
-  alias ReviewProject.Rooms.{ChatRoomMessage, Drawing, Invitation, Room, Seat}
+  alias ReviewProject.Rooms.{ChatRoomMessage, Drawing, Invitation, Permissions, Room, Seat}
 
   # The scope must come from verified authentication, never request parameters.
   def owner_id(%{user: %{id: id}}) when is_integer(id) and id > 0, do: id
@@ -10,33 +11,30 @@ defmodule ReviewProject.Rooms.Store do
 
   def create_room(scope, attrs) do
     case owner_id(scope) do
-      nil ->
-        {:error, :authentication_required}
+      nil -> {:error, :authentication_required}
+      owner_id -> insert_room(owner_id, attrs)
+    end
+  end
 
-      owner_id ->
-        Repo.transaction(fn ->
-          now = DateTime.utc_now()
+  defp insert_room(owner_id, attrs) do
+    now = DateTime.utc_now()
+    token = invitation_token()
+    room = %Room{owner_id: owner_id, expires_at: abandonment_deadline(now)}
 
-          room =
-            insert!(
-              Room.changeset(
-                %Room{owner_id: owner_id, expires_at: abandonment_deadline(now)},
-                attrs
-              )
-            )
+    multi =
+      Multi.new()
+      |> Multi.insert(:room, Room.changeset(room, attrs))
+      |> Multi.insert(:host, fn %{room: room} ->
+        Seat.changeset(
+          %Seat{room_id: room.id, slot: 0, join_sequence: 0, disconnected_at: now},
+          %{display_name: "Host"}
+        )
+      end)
+      |> Multi.insert(:invitation, fn %{room: room} -> invitation_changeset(room.id, token) end)
 
-          insert!(
-            Seat.changeset(
-              %Seat{room_id: room.id, slot: 0, join_sequence: 0, disconnected_at: now},
-              %{
-                display_name: "Host"
-              }
-            )
-          )
-
-          token = new_invitation!(room.id)
-          %{room: room, invitation_token: token}
-        end)
+    case Repo.transact(multi) do
+      {:ok, %{room: room}} -> {:ok, %{room: room, invitation_token: token}}
+      {:error, _step, reason, _changes} -> {:error, reason}
     end
   end
 
@@ -59,33 +57,39 @@ defmodule ReviewProject.Rooms.Store do
   end
 
   def get_room(scope, id) do
-    Repo.transaction(fn ->
-      room = lock_room!(id)
-      authorize_owner!(scope, room)
-      room
+    Repo.transact(fn ->
+      with {:ok, room} <- lock_room(id),
+           :ok <- authorize_owner(scope, room) do
+        {:ok, room}
+      end
     end)
   end
 
   def rotate_invitation(scope, id, now) do
-    Repo.transaction(fn ->
-      room = lock_room!(id)
-      authorize_owner!(scope, room)
-      require_open!(room)
-
-      Repo.update_all(
-        from(i in Invitation, where: i.room_id == ^room.id and is_nil(i.revoked_at)),
-        set: [revoked_at: now, updated_at: now]
-      )
-
-      new_invitation!(room.id)
+    Repo.transact(fn ->
+      with {:ok, room} <- lock_room(id),
+           :ok <- authorize_owner(scope, room),
+           :ok <- require_open(room) do
+        replace_invitation(room.id, now)
+      end
     end)
   end
 
+  defp replace_invitation(id, now) do
+    revoke_invitations(id, now)
+    token = invitation_token()
+
+    with {:ok, _} <- Repo.insert(invitation_changeset(id, token)) do
+      {:ok, token}
+    end
+  end
+
   def close_room(scope, id, now) do
-    Repo.transaction(fn ->
-      room = lock_room!(id)
-      authorize_owner!(scope, room)
-      close_room!(room, now)
+    Repo.transact(fn ->
+      with {:ok, room} <- lock_room(id),
+           :ok <- authorize_owner(scope, room) do
+        close_locked_room(room, now)
+      end
     end)
   end
 
@@ -98,152 +102,201 @@ defmodule ReviewProject.Rooms.Store do
   end
 
   def open_room(id) do
-    Repo.transaction(fn ->
-      room = lock_room!(id)
-      require_open!(room)
-      room
+    Repo.transact(fn ->
+      with {:ok, room} <- lock_room(id),
+           :ok <- require_open(room) do
+        {:ok, room}
+      end
+    end)
+  end
+
+  def recover(id, now) do
+    Repo.transact(fn ->
+      with {:ok, room} <- lock_room(id) do
+        recover_locked_room(room, now)
+      end
     end)
   end
 
   # On process recovery, persisted rows are identities/reservations, not live peers.
-  def recover(id, now) do
-    Repo.transaction(fn ->
-      room = lock_room!(id)
-      require_open!(room, now)
+  defp recover_locked_room(room, now) do
+    with :ok <- require_open(room, now),
+         :ok <- reset_connections(room.id, now),
+         {:ok, room} <- mark_abandoned(room, now) do
+      {:ok, %{room: room, seats: room_seats(room.id)}}
+    end
+  end
 
-      Repo.update_all(from(s in Seat, where: s.room_id == ^id and s.slot == 0),
-        set: [disconnected_at: now, updated_at: now]
-      )
+  defp reset_connections(id, now) do
+    Repo.update_all(from(s in Seat, where: s.room_id == ^id and s.slot == 0),
+      set: [disconnected_at: now, updated_at: now]
+    )
 
-      Repo.update_all(
-        from(s in Seat,
-          where: s.room_id == ^id and s.slot > 0 and is_nil(s.disconnected_at)
-        ),
-        set: [
-          disconnected_at: now,
-          reserved_until: DateTime.add(now, 30, :second),
-          updated_at: now
-        ]
-      )
+    Repo.update_all(
+      from(s in Seat,
+        where: s.room_id == ^id and s.slot > 0 and is_nil(s.disconnected_at)
+      ),
+      set: [
+        disconnected_at: now,
+        reserved_until: DateTime.add(now, 30, :second),
+        updated_at: now
+      ]
+    )
 
-      Repo.delete_all(
-        from s in Seat,
-          where: s.room_id == ^id and s.slot > 0 and s.reserved_until <= ^now
-      )
+    Repo.delete_all(
+      from s in Seat,
+        where: s.room_id == ^id and s.slot > 0 and s.reserved_until <= ^now
+    )
 
-      room = mark_abandoned!(room, now)
-      %{room: room, seats: Repo.all(from s in Seat, where: s.room_id == ^id)}
-    end)
+    :ok
   end
 
   def admit(scope, id, browser_identity, invitation, display_name, now) do
     display_name = (scope && scope.user.username) || display_name
 
-    Repo.transaction(fn ->
-      room = lock_room!(id)
-      require_open!(room, now)
-      seats = Repo.all(from s in Seat, where: s.room_id == ^id)
-
-      seat =
-        if owner_id(scope) == room.owner_id do
-          Enum.find(seats, &(&1.slot == 0)) || Repo.rollback(:owner_seat_missing)
-        else
-          require_invitation!(id, invitation)
-          digest = browser_digest!(id, browser_identity)
-
-          Enum.find(seats, &(&1.browser_identity_hash == digest)) ||
-            new_guest!(room, seats, digest)
-        end
-
-      changeset =
-        seat
-        |> Seat.changeset(%{display_name: display_name})
-        |> Ecto.Changeset.change(
-          connection_generation: seat.connection_generation + 1,
-          disconnected_at: nil,
-          reserved_until: nil,
-          updated_at: now
-        )
-
-      seat =
-        if Ecto.get_meta(seat, :state) == :built, do: insert!(changeset), else: update!(changeset)
-
-      room = update!(Ecto.Changeset.change(room, expires_at: nil))
-      %{room: room, seat: seat}
+    Repo.transact(fn ->
+      with {:ok, room} <- lock_room(id),
+           :ok <- require_open(room, now),
+           {:ok, seat} <- resolve_seat(scope, room, browser_identity, invitation, now),
+           {:ok, seat} <- connect_seat(seat, display_name, now),
+           {:ok, room} <- Repo.update(Ecto.Changeset.change(room, expires_at: nil)) do
+        {:ok, %{room: room, seat: seat}}
+      end
     end)
+  end
+
+  defp room_seats(id), do: Repo.all(from s in Seat, where: s.room_id == ^id)
+
+  defp resolve_seat(scope, room, identity, invitation, now) do
+    seats = room_seats(room.id)
+
+    if owner_id(scope) == room.owner_id do
+      owner_seat(seats)
+    else
+      with {:ok, digest} <- browser_digest(room.id, identity),
+           existing = Enum.find(seats, &(&1.browser_identity_hash == digest)),
+           {:ok, invitation_id} <- require_invitation(room.id, invitation, existing, now),
+           {:ok, seat} <- guest_seat(existing, room, seats, digest) do
+        {:ok, %{seat | invitation_id: invitation_id}}
+      end
+    end
+  end
+
+  defp owner_seat(seats) do
+    case Enum.find(seats, &(&1.slot == 0)) do
+      nil -> {:error, :owner_seat_missing}
+      seat -> {:ok, seat}
+    end
+  end
+
+  defp guest_seat(%Seat{} = existing, _room, _seats, _digest), do: {:ok, existing}
+
+  defp guest_seat(nil, room, seats, digest) do
+    sequence = room.next_join_sequence
+
+    with {:ok, slot} <- available_slot(seats),
+         {:ok, _} <- Repo.update(Ecto.Changeset.change(room, next_join_sequence: sequence + 1)) do
+      {:ok,
+       %Seat{
+         room_id: room.id,
+         slot: slot,
+         browser_identity_hash: digest,
+         join_sequence: sequence
+       }}
+    end
+  end
+
+  defp available_slot(seats) do
+    occupied_slots = Enum.map(seats, & &1.slot)
+
+    case Enum.find(1..4, &(&1 not in occupied_slots)) do
+      nil -> {:error, :room_full}
+      slot -> {:ok, slot}
+    end
+  end
+
+  defp connect_seat(seat, display_name, now) do
+    seat
+    |> Seat.changeset(%{display_name: display_name})
+    |> Ecto.Changeset.change(
+      connection_generation: seat.connection_generation + 1,
+      disconnected_at: nil,
+      reserved_until: nil,
+      updated_at: now
+    )
+    |> Repo.insert_or_update()
   end
 
   def disconnect(id, seat_id, generation, now) do
-    Repo.transaction(fn ->
-      room = lock_room!(id)
-      seat = current_seat!(id, seat_id, generation)
-      reservation = if seat.slot > 0, do: DateTime.add(now, 30, :second)
-
-      seat =
-        update!(
-          Ecto.Changeset.change(seat,
-            disconnected_at: now,
-            reserved_until: reservation,
-            updated_at: now
-          )
-        )
-
-      mark_abandoned!(room, now)
-      seat
+    Repo.transact(fn ->
+      with {:ok, room} <- lock_room(id),
+           {:ok, seat} <- current_seat(id, seat_id, generation),
+           {:ok, seat} <- disconnect_seat(seat, now),
+           {:ok, _} <- mark_abandoned(room, now) do
+        {:ok, seat}
+      end
     end)
+  end
+
+  defp disconnect_seat(seat, now) do
+    reservation = if seat.slot > 0, do: DateTime.add(now, 30, :second)
+
+    seat
+    |> Ecto.Changeset.change(disconnected_at: now, reserved_until: reservation, updated_at: now)
+    |> Repo.update()
   end
 
   def release(id, seat_id, generation, now) do
-    Repo.transaction(fn ->
-      room = lock_room!(id)
-      seat = current_seat!(id, seat_id, generation)
-
-      seat =
-        if seat.slot == 0 do
-          update!(Ecto.Changeset.change(seat, disconnected_at: now, updated_at: now))
-        else
-          Repo.delete!(seat)
-        end
-
-      mark_abandoned!(room, now)
-      seat
+    Repo.transact(fn ->
+      with {:ok, room} <- lock_room(id),
+           {:ok, seat} <- current_seat(id, seat_id, generation),
+           {:ok, seat} <- release_seat(seat, now),
+           {:ok, _} <- mark_abandoned(room, now) do
+        {:ok, seat}
+      end
     end)
   end
 
-  def expire(id, seat_ids) do
-    Repo.transaction(fn ->
-      lock_room!(id)
+  defp release_seat(%Seat{slot: 0} = seat, now), do: disconnect_seat(seat, now)
+  defp release_seat(seat, _now), do: Repo.delete(seat)
 
-      Repo.delete_all(
-        from s in Seat,
-          where: s.room_id == ^id and s.slot > 0 and s.id in ^seat_ids
-      )
+  def expire(id, seat_ids) do
+    Repo.transact(fn ->
+      with {:ok, _room} <- lock_room(id) do
+        guests = from s in Seat, where: s.room_id == ^id and s.slot > 0 and s.id in ^seat_ids
+        {:ok, Repo.delete_all(guests)}
+      end
     end)
   end
 
   def append_message(id, seat_id, generation, attrs) do
-    Repo.transaction(fn ->
-      room = lock_room!(id)
-      require_open!(room)
-      seat = current_seat!(id, seat_id, generation)
-      if seat.disconnected_at, do: Repo.rollback(:not_joined)
+    Repo.transact(fn ->
+      with {:ok, room} <- lock_room(id),
+           :ok <- require_open(room),
+           {:ok, seat} <- current_seat(id, seat_id, generation),
+           :ok <- require_connected(seat) do
+        message = %ChatRoomMessage{
+          sender_seat_id: seat.id,
+          sender_display_name: seat.display_name
+        }
 
-      message =
-        insert!(
-          ChatRoomMessage.changeset(
-            %ChatRoomMessage{
-              room_id: id,
-              sender_seat_id: seat.id,
-              sender_display_name: seat.display_name,
-              sequence: room.next_chat_sequence
-            },
-            attrs
-          )
-        )
-
-      update!(Ecto.Changeset.change(room, next_chat_sequence: room.next_chat_sequence + 1))
-      message
+        insert_message(room, message, attrs)
+      end
     end)
+  end
+
+  defp require_connected(%Seat{disconnected_at: nil}), do: :ok
+  defp require_connected(_seat), do: {:error, :not_joined}
+
+  # Ordinary messages and drawing announcements share one sequence under the room lock.
+  defp insert_message(room, message, attrs) do
+    sequence = room.next_chat_sequence
+    message = %{message | room_id: room.id, sequence: sequence}
+
+    with {:ok, message} <- Repo.insert(ChatRoomMessage.changeset(message, attrs)),
+         {:ok, _} <- Repo.update(Ecto.Changeset.change(room, next_chat_sequence: sequence + 1)) do
+      {:ok, message}
+    end
   end
 
   def history(id) do
@@ -280,86 +333,84 @@ defmodule ReviewProject.Rooms.Store do
     end
   end
 
-  # The room lock shares the ordered chat sequence with ordinary messages.
   # Commit receipts make both inserts and edits safe after uncertain replies.
   def save_drawing(room_id, draft, commit_id) do
-    Repo.transaction(fn ->
-      room = lock_room!(room_id)
-      require_open!(room)
-      {:ok, commit_id} = Ecto.UUID.cast(commit_id)
+    Repo.transact(fn ->
+      with {:ok, room} <- lock_room(room_id),
+           :ok <- require_open(room) do
+        {:ok, commit_id} = Ecto.UUID.cast(commit_id)
+        receipt = drawing_receipt(commit_id)
+        existing = Repo.get_by(Drawing, id: draft.id, room_id: room_id)
 
-      receipt =
-        Repo.one(
-          from c in "room_drawing_commits",
-            where: c.id == type(^commit_id, :binary_id),
-            select: type(c.drawing_id, :binary_id)
-        )
-
-      existing = Repo.get_by(Drawing, id: draft.id, room_id: room_id)
-
-      cond do
-        receipt == draft.id and existing != nil ->
-          %{drawing: existing, message: nil}
-
-        receipt != nil ->
-          Repo.rollback(:commit_conflict)
-
-        existing != nil and existing.edit_revision != draft.edit_revision ->
-          Repo.rollback(:edit_conflict)
-
-        existing == nil and draft.edit_revision != 0 ->
-          Repo.rollback(:edit_conflict)
-
-        existing == nil and draft.elements == [] ->
-          %{drawing: nil, message: nil}
-
-        true ->
-          data =
-            Map.take(draft, [:epoch, :source_id, :position, :frame_index, :geometry, :elements])
-
-          revision = draft.edit_revision + 1
-          drawing = existing || %Drawing{id: draft.id, room_id: room_id}
-          drawing = insert_or_update_drawing!(drawing, Map.put(data, :edit_revision, revision))
-
-          Repo.insert_all("room_drawing_commits", [
-            %{
-              id: Ecto.UUID.dump!(commit_id),
-              drawing_id: Ecto.UUID.dump!(drawing.id),
-              edit_revision: revision
-            }
-          ])
-
-          message =
-            if existing == nil do
-              message =
-                Repo.insert!(%ChatRoomMessage{
-                  room_id: room_id,
-                  drawing_id: drawing.id,
-                  kind: "drawing",
-                  sender_display_name: "Drawing Bot",
-                  sequence: room.next_chat_sequence,
-                  body: "Drawing at " <> drawing_timestamp(drawing.position)
-                })
-
-              update!(
-                Ecto.Changeset.change(room, next_chat_sequence: room.next_chat_sequence + 1)
-              )
-
-              message
-            end
-
-          %{drawing: drawing, message: message}
+        case drawing_action(receipt, existing, draft) do
+          :unchanged -> {:ok, %{drawing: existing, message: nil}}
+          :save -> persist_drawing(room, existing, draft, commit_id)
+          {:error, _} = error -> error
+        end
       end
     end)
   rescue
     _error in [Postgrex.Error, DBConnection.ConnectionError] -> {:error, :drawing_save_failed}
   end
 
-  defp insert_or_update_drawing!(%{__meta__: %{state: :built}} = drawing, attrs),
-    do: Repo.insert!(Ecto.Changeset.change(drawing, attrs))
+  defp drawing_receipt(commit_id) do
+    Repo.one(
+      from c in "room_drawing_commits",
+        where: c.id == type(^commit_id, :binary_id),
+        select: type(c.drawing_id, :binary_id)
+    )
+  end
 
-  defp insert_or_update_drawing!(drawing, attrs),
-    do: Repo.update!(Ecto.Changeset.change(drawing, attrs))
+  defp drawing_action(receipt, existing, draft) do
+    revision = if existing, do: existing.edit_revision, else: 0
+
+    cond do
+      receipt == draft.id and existing != nil -> :unchanged
+      receipt != nil -> {:error, :commit_conflict}
+      revision != draft.edit_revision -> {:error, :edit_conflict}
+      existing == nil and draft.elements == [] -> :unchanged
+      true -> :save
+    end
+  end
+
+  defp persist_drawing(room, existing, draft, commit_id) do
+    drawing = existing || %Drawing{id: draft.id, room_id: room.id}
+
+    attrs =
+      draft
+      |> Map.take([:epoch, :source_id, :position, :frame_index, :geometry, :elements])
+      |> Map.put(:edit_revision, draft.edit_revision + 1)
+
+    with {:ok, drawing} <- Repo.insert_or_update(Ecto.Changeset.change(drawing, attrs)),
+         :ok <- record_drawing_commit(commit_id, drawing),
+         {:ok, message} <- announce_drawing(room, existing, drawing) do
+      {:ok, %{drawing: drawing, message: message}}
+    end
+  end
+
+  defp record_drawing_commit(commit_id, drawing) do
+    Repo.insert_all("room_drawing_commits", [
+      %{
+        id: Ecto.UUID.dump!(commit_id),
+        drawing_id: Ecto.UUID.dump!(drawing.id),
+        edit_revision: drawing.edit_revision
+      }
+    ])
+
+    :ok
+  end
+
+  defp announce_drawing(room, nil, drawing) do
+    message = %ChatRoomMessage{
+      drawing_id: drawing.id,
+      kind: "drawing",
+      sender_display_name: "Drawing Bot"
+    }
+
+    insert_message(room, message, %{body: "Drawing at " <> drawing_timestamp(drawing.position)})
+  end
+
+  defp announce_drawing(_room, _existing, _drawing), do: {:ok, nil}
 
   def drawing_timestamp(position) do
     ms = round(position * 1000)
@@ -369,80 +420,135 @@ defmodule ReviewProject.Rooms.Store do
     minutes <> ":" <> seconds <> "." <> fraction
   end
 
-  defp new_guest!(room, seats, digest) do
-    occupied_slots = Enum.map(seats, & &1.slot)
-    slot = Enum.find(1..4, &(&1 not in occupied_slots)) || Repo.rollback(:room_full)
-    update!(Ecto.Changeset.change(room, next_join_sequence: room.next_join_sequence + 1))
+  defp browser_digest(id, identity) when is_binary(identity) and byte_size(identity) in 16..256,
+    do: {:ok, :crypto.hash(:sha256, [id, ":", identity])}
 
-    %Seat{
-      room_id: room.id,
-      slot: slot,
-      browser_identity_hash: digest,
-      join_sequence: room.next_join_sequence
-    }
+  defp browser_digest(_id, _identity), do: {:error, :invalid_browser_identity}
+
+  defp invitation_token, do: Base.url_encode64(:crypto.strong_rand_bytes(32), padding: false)
+
+  defp invitation_changeset(id, token) do
+    Invitation.changeset(%Invitation{room_id: id, token_hash: :crypto.hash(:sha256, token)})
   end
 
-  defp browser_digest!(id, identity) when is_binary(identity) and byte_size(identity) in 16..256,
-    do: :crypto.hash(:sha256, [id, ":", identity])
-
-  defp browser_digest!(_id, _identity), do: Repo.rollback(:invalid_browser_identity)
-
-  defp new_invitation!(id) do
-    token = Base.url_encode64(:crypto.strong_rand_bytes(32), padding: false)
-
-    insert!(
-      Invitation.changeset(%Invitation{room_id: id, token_hash: :crypto.hash(:sha256, token)})
-    )
-
-    token
-  end
-
-  defp require_invitation!(id, token) when is_binary(token) and byte_size(token) in 1..256 do
+  defp require_invitation(id, token, existing, now)
+       when is_binary(token) and byte_size(token) in 1..256 do
     digest = :crypto.hash(:sha256, token)
 
-    unless Repo.exists?(
-             from(i in Invitation,
-               where: i.room_id == ^id and i.token_hash == ^digest and is_nil(i.revoked_at)
-             ),
-             log: false
-           ),
-           do: Repo.rollback(:invalid_invitation)
-  end
+    case Repo.one(from(i in Invitation, where: i.room_id == ^id and i.token_hash == ^digest),
+           log: false
+         ) do
+      %Invitation{revoked_at: nil, id: invitation_id} ->
+        {:ok, invitation_id}
 
-  defp require_invitation!(_id, _token), do: Repo.rollback(:invalid_invitation)
+      %Invitation{id: invitation_id} ->
+        if rejoining?(existing, invitation_id, now),
+          do: {:ok, invitation_id},
+          else: {:error, :invalid_invitation}
 
-  defp current_seat!(id, seat_id, generation) do
-    Repo.one(
-      from s in Seat,
-        where: s.room_id == ^id and s.id == ^seat_id and s.connection_generation == ^generation
-    ) ||
-      Repo.rollback(:stale_connection)
-  end
-
-  defp lock_room!(id) do
-    case Ecto.UUID.cast(id) do
-      {:ok, id} ->
-        Repo.one(from r in Room, where: r.id == ^id, lock: "FOR UPDATE") ||
-          Repo.rollback(:not_found)
-
-      _ ->
-        Repo.rollback(:not_found)
+      nil ->
+        {:error, :invalid_invitation}
     end
   end
 
-  defp authorize_owner!(scope, room) do
+  defp require_invitation(_, _, _, _), do: {:error, :invalid_invitation}
+
+  defp rejoining?(%Seat{invitation_id: id, disconnected_at: nil}, id, _now), do: true
+
+  defp rejoining?(%Seat{invitation_id: id, reserved_until: %DateTime{} = deadline}, id, now),
+    do: DateTime.after?(deadline, now)
+
+  defp rejoining?(_seat, _id, _now), do: false
+
+  def valid_invitation?(room_id, token) when is_binary(token) and byte_size(token) in 1..256 do
+    digest = :crypto.hash(:sha256, token)
+
+    Repo.exists?(
+      from(i in Invitation,
+        where: i.room_id == ^room_id and i.token_hash == ^digest and is_nil(i.revoked_at)
+      ),
+      log: false
+    )
+  end
+
+  def valid_invitation?(_, _), do: false
+
+  def active_invitation(id),
+    do:
+      Repo.one(
+        from i in Invitation, where: i.room_id == ^id and is_nil(i.revoked_at), select: i.id
+      )
+
+  def set_permission(room_id, target, name, enabled, now) do
+    Repo.transact(fn ->
+      with {:ok, room} <- lock_room(room_id),
+           :ok <- require_open(room, now),
+           {:ok, attrs} <- Permissions.change(room, target, name, enabled) do
+        room
+        |> Ecto.Changeset.change(attrs)
+        |> Repo.update()
+      end
+    end)
+  end
+
+  def kick(room_id, target, now) do
+    Repo.transact(fn ->
+      with {:ok, room} <- lock_room(room_id),
+           :ok <- require_open(room, now),
+           {:ok, seat} <- current_seat(room_id, target.id, target.connection_generation),
+           :ok <- require_guest(seat),
+           :ok <- revoke_guest_invitation(seat, now),
+           {:ok, _} <- Repo.delete(seat) do
+        {:ok, active_invitation(room_id)}
+      end
+    end)
+  end
+
+  defp require_guest(%Seat{slot: 0}), do: {:error, :forbidden}
+  defp require_guest(_seat), do: :ok
+
+  defp revoke_guest_invitation(%Seat{invitation_id: nil}, _now), do: :ok
+
+  defp revoke_guest_invitation(seat, now) do
+    Repo.update_all(
+      from(i in Invitation,
+        where: i.room_id == ^seat.room_id and i.id == ^seat.invitation_id and is_nil(i.revoked_at)
+      ),
+      set: [revoked_at: now, updated_at: now]
+    )
+
+    :ok
+  end
+
+  defp current_seat(id, seat_id, generation) do
+    case Repo.get_by(Seat, room_id: id, id: seat_id, connection_generation: generation) do
+      nil -> {:error, :stale_connection}
+      seat -> {:ok, seat}
+    end
+  end
+
+  defp lock_room(id) do
+    with {:ok, id} <- Ecto.UUID.cast(id),
+         %Room{} = room <- Repo.one(from r in Room, where: r.id == ^id, lock: "FOR UPDATE") do
+      {:ok, room}
+    else
+      _ -> {:error, :not_found}
+    end
+  end
+
+  defp authorize_owner(scope, room) do
     case owner_id(scope) do
-      nil -> Repo.rollback(:authentication_required)
+      nil -> {:error, :authentication_required}
       id when id == room.owner_id -> :ok
-      _ -> Repo.rollback(:forbidden)
+      _ -> {:error, :forbidden}
     end
   end
 
-  defp require_open!(room, now \\ DateTime.utc_now()) do
+  defp require_open(room, now \\ DateTime.utc_now()) do
     cond do
-      room.expired_at != nil -> Repo.rollback(:room_expired)
-      room.closed_at != nil -> Repo.rollback(:room_closed)
-      due?(room, now) -> Repo.rollback(:room_expired)
+      room.expired_at != nil -> {:error, :room_expired}
+      room.closed_at != nil -> {:error, :room_closed}
+      due?(room, now) -> {:error, :room_expired}
       true -> :ok
     end
   end
@@ -458,29 +564,38 @@ defmodule ReviewProject.Rooms.Store do
         :second
       )
 
-  defp mark_abandoned!(room, now) do
+  defp mark_abandoned(room, now) do
     connected? =
       Repo.exists?(from s in Seat, where: s.room_id == ^room.id and is_nil(s.disconnected_at))
 
-    if is_nil(room.closed_at) and is_nil(room.expires_at) and not connected?,
-      do: update!(Ecto.Changeset.change(room, expires_at: abandonment_deadline(now))),
-      else: room
+    if is_nil(room.closed_at) and is_nil(room.expires_at) and not connected? do
+      Repo.update(Ecto.Changeset.change(room, expires_at: abandonment_deadline(now)))
+    else
+      {:ok, room}
+    end
   end
 
-  defp close_room!(room, now) do
-    room = update!(Ecto.Changeset.change(room, closed_at: room.closed_at || now))
+  defp close_locked_room(room, now) do
+    changeset =
+      Ecto.Changeset.change(room, closed_at: room.closed_at || now, guest_overrides: %{})
 
-    Repo.update_all(from(i in Invitation, where: i.room_id == ^room.id and is_nil(i.revoked_at)),
+    with {:ok, room} <- Repo.update(changeset) do
+      revoke_invitations(room.id, now)
+      Repo.delete_all(from s in Seat, where: s.room_id == ^room.id and s.slot > 0)
+
+      Repo.update_all(from(s in Seat, where: s.room_id == ^room.id and s.slot == 0),
+        set: [disconnected_at: now, updated_at: now]
+      )
+
+      {:ok, room}
+    end
+  end
+
+  defp revoke_invitations(id, now) do
+    Repo.update_all(
+      from(i in Invitation, where: i.room_id == ^id and is_nil(i.revoked_at)),
       set: [revoked_at: now, updated_at: now]
     )
-
-    Repo.delete_all(from s in Seat, where: s.room_id == ^room.id and s.slot > 0)
-
-    Repo.update_all(from(s in Seat, where: s.room_id == ^room.id and s.slot == 0),
-      set: [disconnected_at: now, updated_at: now]
-    )
-
-    room
   end
 
   def expired_room_ids(now) do
@@ -494,11 +609,14 @@ defmodule ReviewProject.Rooms.Store do
   end
 
   def expire_abandoned_room(id, now) do
-    Repo.transaction(fn ->
-      room = lock_room!(id)
-
-      if is_nil(room.closed_at) and due?(room, now) do
-        room |> Ecto.Changeset.change(expired_at: now) |> update!() |> close_room!(now)
+    Repo.transact(fn ->
+      with {:ok, room} <- lock_room(id),
+           true <- is_nil(room.closed_at) and due?(room, now),
+           {:ok, room} <- Repo.update(Ecto.Changeset.change(room, expired_at: now)) do
+        close_locked_room(room, now)
+      else
+        false -> {:ok, nil}
+        {:error, _} = error -> error
       end
     end)
   end
@@ -509,29 +627,19 @@ defmodule ReviewProject.Rooms.Store do
     ids =
       Repo.all(from r in Room, where: is_nil(r.closed_at) and is_nil(r.expires_at), select: r.id)
 
-    Enum.each(ids, fn id ->
-      Repo.transaction(fn ->
-        room = lock_room!(id)
+    Enum.each(ids, &recover_orphaned_room(&1, now))
+  end
 
+  defp recover_orphaned_room(id, now) do
+    Repo.transact(fn ->
+      with {:ok, room} <- lock_room(id) do
         if is_nil(room.closed_at) and is_nil(room.expires_at) and
              Registry.lookup(ReviewProject.Rooms.Registry, id) == [] do
-          {:ok, _} = recover(id, now)
+          recover_locked_room(room, now)
+        else
+          {:ok, nil}
         end
-      end)
+      end
     end)
-  end
-
-  defp insert!(changeset) do
-    case Repo.insert(changeset) do
-      {:ok, record} -> record
-      {:error, changeset} -> Repo.rollback(changeset)
-    end
-  end
-
-  defp update!(changeset) do
-    case Repo.update(changeset) do
-      {:ok, record} -> record
-      {:error, changeset} -> Repo.rollback(changeset)
-    end
   end
 end

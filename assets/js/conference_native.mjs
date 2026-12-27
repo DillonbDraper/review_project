@@ -104,6 +104,19 @@ function bridge() {
   return {
     reset, close,
     // Read only the current conference handles. Capture never owns these tracks.
+    restrict(name, audio, video) {
+      const group = groups.get(name);
+      if (!group) return;
+      group.allowed = {audio, video};
+      for (const id of group.objects) {
+        const pc = objects.get(id);
+        if (instance(pc, "RTCPeerConnection")) {
+          for (const {track} of pc.getReceivers()) {
+            if (track) track.enabled = group.allowed[track.kind] !== false;
+          }
+        }
+      }
+    },
     recordingVoices({localOnly = false} = {}) {
       const tracks = new Set();
       const remote = new Set();
@@ -116,7 +129,7 @@ function bridge() {
           }
         }
       }
-      return [...tracks].filter(track => track.readyState === "live" && !(localOnly && remote.has(track)));
+      return [...tracks].filter(track => track.readyState === "live" && track.enabled !== false && !(localOnly && remote.has(track)));
     },
     // Resource epochs belong to the document, outside restored component state.
     invalidate(minimum = 0) {
@@ -168,6 +181,7 @@ function bridge() {
       const group = groupFor(name), object = receiver(ref);
       const callback = nativeEvent => {
         if (value !== generation || groups.get(name) !== group) return;
+        if (nativeEvent.track && group.allowed) nativeEvent.track.enabled = group.allowed[nativeEvent.track.kind] !== false;
         const result = Object.fromEntries(fields.map(field => [field, pack(nativeEvent[field], group)]));
         dispatch({generation: value, group: name, ...metadata, status: "ok", result});
       };

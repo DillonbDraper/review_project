@@ -31,11 +31,11 @@ defmodule ReviewProjectWeb.Hologram.ConferencePanel do
       <div class="conference-controls">
       {%if @supported}
         <div class="conference-buttons">
-          <button id="conference-microphone" type="button" class="secondary-button" $click="toggle_microphone" aria-pressed={if(@microphone == "on", do: "true", else: "false")} disabled={!@connected}>
-            {%if @microphone == "starting"}Cancel microphone request{%else}{%if @microphone == "on"}Mute microphone{%else}Turn on microphone{/if}{/if}
+          <button id="conference-microphone" type="button" class="secondary-button" $click="toggle_microphone" aria-pressed={if(@microphone == "on", do: "true", else: "false")} disabled={!@connected || !@microphone_allowed}>
+            {%if !@microphone_allowed}Microphone disabled by host{%else}{%if @microphone == "starting"}Cancel microphone request{%else}{%if @microphone == "on"}Mute microphone{%else}Turn on microphone{/if}{/if}{/if}
           </button>
-          <button id="conference-camera" type="button" class="secondary-button" $click="toggle_camera" aria-pressed={if(@camera == "on", do: "true", else: "false")} disabled={!@connected}>
-            {%if @camera == "starting"}Cancel camera request{%else}{%if @camera == "on"}Turn off camera{%else}Turn on camera{/if}{/if}
+          <button id="conference-camera" type="button" class="secondary-button" $click="toggle_camera" aria-pressed={if(@camera == "on", do: "true", else: "false")} disabled={!@connected || !@camera_allowed}>
+            {%if !@camera_allowed}Camera disabled by host{%else}{%if @camera == "starting"}Cancel camera request{%else}{%if @camera == "on"}Turn off camera{%else}Turn on camera{/if}{/if}{/if}
           </button>
           {%if @audio_blocked}
             <button id="conference-enable-audio" type="button" class="primary-button" $click="enable_audio">Enable room audio</button>

@@ -94,8 +94,9 @@ defmodule ReviewProjectWeb.Hologram.DrawingPresentationTest do
 
     assert DrawingInput.operation("destroy", %{"id" => "id"}) == %{op: "destroy", id: "id"}
 
-    assert DrawingInput.operation("points", %{"points" => [[0.1, 0.2]]}) == %{
+    assert DrawingInput.operation("points", %{"id" => "id", "points" => [[0.1, 0.2]]}) == %{
              op: "points",
+             id: "id",
              points: [[0.1, 0.2]]
            }
 

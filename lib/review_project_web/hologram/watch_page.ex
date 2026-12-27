@@ -39,6 +39,7 @@ defmodule ReviewProjectWeb.Hologram.WatchPage do
         <ConferencePanel cid="conference-panel" />
         <VideoPanel cid="video-panel" room_id={@room_id} />
         <ChatPanel cid="chat-panel" />
+        <ReviewProjectWeb.Hologram.HostControls cid="host-controls" />
       </div>
 
       <footer class="workspace-footer">

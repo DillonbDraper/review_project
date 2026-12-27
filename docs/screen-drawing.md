@@ -14,11 +14,16 @@ Edits retain the entry's ID, sequence and posting time. Deleting a room cascades
 its drawings, receipts and messages. Retention beyond the existing room lifecycle
 remains undecided.
 
-The coordinator validates the authenticated owner seat, epoch, connection,
+The coordinator validates seat permissions, epoch, connection,
 source, authority, playback revision, drawing revision and paused state. Drawing
 traffic increments its own revision. `drawing` channel operations are `sync`,
 `begin`, `update`, `commit`, `discard` and `reopen`. Updates include ordered stroke
 start/points/tip/finish/cancel, whole-element Destroy and Undo.
+Each editor has an independent pointer buffer. The coordinator orders completed
+operations, accepts concurrent batches for the same draft and deduplicates
+retries per seat. Save checkpoints everyone's completed geometry and exits
+only the caller. Undo and Discard replay the remaining operations over the
+last saved geometry. Only the host may reopen a saved timestamp.
 Eraser gestures are normalized vector paths rendered with destination-out
 compositing in sequence: they remove swept sections of earlier strokes and
 arrows while preserving later marks. Their width is 24 px at 720 px content
@@ -28,7 +33,7 @@ excluded from ordinary playback snapshots and chat history; history carries only
 an annotation reference. A sync request restores active geometry on admission.
 
 Defaults are 500 elements, 20,000 total points, 128 points per batch, 20 Undo
-snapshots, 240 drawing mutations per ten seconds, and a 256-operation client
+steps per editor, 240 drawing mutations per ten seconds, and a 256-operation client
 queue (pointer input pauses at 192 queued operations). Points must be normalized to [0,1], tools are restricted to the approved
 set, and colors are six-digit RGB hex. Canvas backing size follows device pixel
 ratio, while widths follow displayed content height. The locally bundled RGB
@@ -39,14 +44,14 @@ Explicit playback/source/leave controls wait for pending stroke batches and a
 commit acknowledgment. An uncertain commit retains its UUID for Retry. The
 server also saves completed strokes before moving or replacing media. Pointer
 input suspends on local native movement, rewinds to the annotation anchor while
-saving, then follows the requested move. Drafts are ephemeral: abrupt host loss
-or owner-seat replacement restores the last saved geometry; coordinator restart
+saving, then follows the requested move. Leaving, disconnecting or losing drawing rights drops
+the editor's unfinished stroke. Completed work remains visible. Coordinator restart
 clears active geometry and changes the epoch. Saved chat references then show
 Source unavailable. Brief file supplier interruptions retain source identity.
 
 ## Verification
 
-Focused Elixir tests cover owner-only access, guest handoff, stale guards,
+Focused Elixir tests cover owner grants, overlapping edits, guest handoff, stale guards,
 ordered previews, cancellation, erasing, Undo/Discard, atomic bot creation,
 retry deduplication, edit conflicts, empty drawings, trusted attribution, late
 join synchronization, disconnects, save-first movement, replacement and restart
@@ -61,6 +66,9 @@ login fixture:
 ```sh
 PLAYBACK_FIXTURE=/tmp/review-drawing-fixture.json mix run --no-compile --no-start scripts/playback_fixture.exs
 APP_URL=http://localhost:4127 node scripts/drawing_browser_test.mjs
+# Generate a fresh login fixture before running the collaborative scenario.
+PLAYBACK_FIXTURE=/tmp/review-drawing-fixture.json mix run --no-compile --no-start scripts/playback_fixture.exs
+APP_URL=http://localhost:4127 node scripts/host_controls_browser_test.mjs
 ```
 
 Set `DRAWING_VIDEO_FILE` to an absolute path to a supported prerecorded test

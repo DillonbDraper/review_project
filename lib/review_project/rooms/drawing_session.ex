@@ -1,12 +1,21 @@
 defmodule ReviewProject.Rooms.DrawingSession do
-  @moduledoc "Owner-only drawing lifecycle, separate from the playback revision."
+  @moduledoc "Collaborative drawing lifecycle, separate from the playback revision."
   alias ReviewProject.ReplayTimeline
-  alias ReviewProject.Rooms.{ChatRoomMessage, DrawingGeometry, Store, Timeline}
+
+  alias ReviewProject.Rooms.{
+    ChatRoomMessage,
+    DrawingDraft,
+    DrawingGeometry,
+    Permissions,
+    Store,
+    Timeline
+  }
 
   def sync(state) do
     drawing =
       state.drawing &&
-        Map.take(state.drawing, [
+        state.drawing
+        |> Map.take([
           :id,
           :epoch,
           :source_id,
@@ -14,10 +23,14 @@ defmodule ReviewProject.Rooms.DrawingSession do
           :frame_index,
           :geometry,
           :elements,
-          :preview,
+          :editors,
           :editing,
           :edit_revision
         ])
+        |> Map.merge(%{
+          previews: Map.values(state.drawing.previews),
+          preview: List.first(Map.values(state.drawing.previews))
+        })
 
     %{epoch: state.epoch, revision: state.drawing_revision, drawing: drawing}
   end
@@ -25,8 +38,10 @@ defmodule ReviewProject.Rooms.DrawingSession do
   def request(state, _member, %{"op" => "sync"}), do: {:ok, state, sync(state)}
 
   def request(state, member, params) do
+    params = Map.put(params, :author, member.seat.id)
+
     with :ok <- authorize(state, member, params) do
-      if mutation_retry?(state, params) do
+      if mutation_retry?(state, params) or retry?(state, params) do
         {:ok, state, sync(state)}
       else
         case operate(state, params) do
@@ -35,11 +50,13 @@ defmodule ReviewProject.Rooms.DrawingSession do
 
             receipts =
               if is_binary(token) and byte_size(token) <= 64,
-                do: Map.put(next.drawing_receipts, token, signature(params)),
+                do: Map.put(next.drawing_receipts, {member.seat.id, token}, signature(params)),
                 else: next.drawing_receipts
 
             receipts =
-              if map_size(receipts) > 256, do: %{token => signature(params)}, else: receipts
+              if map_size(receipts) > 256,
+                do: %{{member.seat.id, token} => signature(params)},
+                else: receipts
 
             {:ok, %{next | drawing_receipts: receipts}, payload}
 
@@ -54,7 +71,9 @@ defmodule ReviewProject.Rooms.DrawingSession do
     source = state.timeline.video_source
 
     cond do
-      member.seat.slot != 0 ->
+      member.seat.slot != 0 and
+          (params["op"] == "reopen" or
+             not Permissions.for_seat(state.room, member.seat)["drawing"]) ->
         {:error, :host_only}
 
       params["epoch"] != state.epoch ->
@@ -66,7 +85,7 @@ defmodule ReviewProject.Rooms.DrawingSession do
       params["authority_revision"] != state.authority_revision ->
         {:error, :stale_authority}
 
-      params["revision"] != state.timeline.revision ->
+      params["revision"] != state.timeline.revision and not simultaneous_begin?(state, params) ->
         {:error, :stale_revision}
 
       is_nil(source) or source.kind not in ["local_file", "slippi_replay"] ->
@@ -75,7 +94,8 @@ defmodule ReviewProject.Rooms.DrawingSession do
       params["source_id"] != source.id ->
         {:error, :stale_source}
 
-      params["drawing_revision"] != state.drawing_revision and not retry?(state, params) and
+      params["drawing_revision"] != state.drawing_revision and not concurrent?(state, params) and
+        not retry?(state, params) and
           not mutation_retry?(state, params) ->
         {:error, :stale_drawing}
 
@@ -87,9 +107,27 @@ defmodule ReviewProject.Rooms.DrawingSession do
     end
   end
 
+  defp simultaneous_begin?(%{drawing: %{editing: true}} = state, %{
+         "op" => "begin",
+         "revision" => rev
+       }),
+       do: is_integer(rev) and rev >= 0 and rev == state.timeline.revision - 1
+
+  defp simultaneous_begin?(_, _), do: false
+
+  defp concurrent?(%{drawing: draft} = state, %{"drawing_revision" => rev} = params)
+       when is_integer(rev) and rev >= 0 and rev < state.drawing_revision and not is_nil(draft) do
+    (params["op"] == "begin" and draft.editing) or
+      (params["draft_id"] == draft.id and params.author in draft.editors and
+         params["op"] in ["update", "commit", "discard"])
+  end
+
+  defp concurrent?(_, _), do: false
+
   defp signature(params),
     do:
       Map.take(params, [
+        "draft_id",
         "op",
         "id",
         "position",
@@ -102,7 +140,9 @@ defmodule ReviewProject.Rooms.DrawingSession do
 
   defp mutation_retry?(state, params) do
     token = params["mutation_id"]
-    is_binary(token) and Map.get(state.drawing_receipts, token) == signature(params)
+
+    is_binary(token) and
+      Map.get(state.drawing_receipts, {params.author, token}) == signature(params)
   end
 
   defp retry?(%{drawing: %{last_commit: commit}}, %{"op" => "commit", "commit_id" => commit}),
@@ -110,17 +150,23 @@ defmodule ReviewProject.Rooms.DrawingSession do
 
   defp retry?(_, _), do: false
 
+  defp operate(%{drawing: %{operations: ops} = draft} = state, %{"op" => "begin"} = params)
+       when draft.editing or ops != [] do
+    state = changed(%{state | drawing: DrawingDraft.join(draft, params.author)})
+    {:ok, state, reply(state, true)}
+  end
+
   defp operate(state, %{"op" => "begin"} = params) do
     with {:ok, geometry} <- DrawingGeometry.reference(params["geometry"]),
          {:ok, id} <- Ecto.UUID.cast(params["id"]),
-         {:ok, position, frame} <- position(state, params) do
+         {:ok, position, frame} <- position(state, anchor(state, params)) do
       same =
         state.drawing &&
           (state.drawing.id == id or abs(state.drawing.position - position) < 0.001)
 
       draft =
         if same do
-          %{state.drawing | editing: true}
+          state.drawing
         else
           %{
             id: id,
@@ -138,6 +184,8 @@ defmodule ReviewProject.Rooms.DrawingSession do
             last_commit: nil
           }
         end
+
+      draft = draft |> DrawingDraft.new() |> DrawingDraft.join(params.author)
 
       {:ok, timeline} =
         Timeline.command(
@@ -186,7 +234,7 @@ defmodule ReviewProject.Rooms.DrawingSession do
           state.clock.()
         )
 
-      state = changed(%{state | timeline: timeline, drawing: draft})
+      state = changed(%{state | timeline: timeline, drawing: DrawingDraft.new(draft)})
       {:ok, state, reply(state, true)}
     else
       false -> {:error, :source_unavailable}
@@ -194,18 +242,24 @@ defmodule ReviewProject.Rooms.DrawingSession do
     end
   end
 
-  defp operate(%{drawing: %{editing: true} = draft} = state, %{
-         "op" => "update",
-         "mutation" => mutation
-       }) do
-    with {:ok, draft} <- DrawingGeometry.update(draft, mutation) do
+  defp operate(
+         %{drawing: %{editing: true} = draft} = state,
+         %{
+           "op" => "update",
+           "mutation" => mutation
+         } = params
+       ) do
+    with :ok <- editor(draft, params),
+         {:ok, draft} <- DrawingDraft.update(draft, params.author, mutation) do
       state = changed(%{state | drawing: draft})
       {:ok, state, reply(state)}
     end
   end
 
-  defp operate(state, %{"op" => "commit", "commit_id" => id}) do
-    with {:ok, _} <- Ecto.UUID.cast(id), {:ok, state} <- save(state, id) do
+  defp operate(state, %{"op" => "commit", "commit_id" => id} = params) do
+    with {:ok, _} <- Ecto.UUID.cast(id),
+         :ok <- editor(state.drawing, params),
+         {:ok, state} <- save(state, id, params.author) do
       {:ok, state, reply(state)}
     else
       :error -> {:error, :invalid_operation}
@@ -213,12 +267,40 @@ defmodule ReviewProject.Rooms.DrawingSession do
     end
   end
 
-  defp operate(state, %{"op" => "discard"}) do
-    state = discard(state)
-    {:ok, state, reply(state)}
+  defp operate(state, %{"op" => "discard"} = params) do
+    with :ok <- editor(state.drawing, params) do
+      state = changed(%{state | drawing: DrawingDraft.discard(state.drawing, params.author)})
+      {:ok, state, reply(state)}
+    end
   end
 
   defp operate(_, _), do: {:error, :invalid_operation}
+
+  defp editor(draft, params) do
+    if draft && params.author in draft.editors && params["draft_id"] in [nil, draft.id],
+      do: :ok,
+      else: {:error, :stale_drawing}
+  end
+
+  # A drawing-only grant authorizes pausing, never an arbitrary seek.
+  defp anchor(state, params) do
+    id = params.author
+
+    if state.controller_id == id or
+         Permissions.for_seat(state.room, state.members[id].seat)["playback"] do
+      params
+    else
+      timeline = Timeline.snapshot(state.timeline, state.clock.())
+      source = timeline.video_source
+
+      if source.kind == "slippi_replay" do
+        frame = ReplayTimeline.frame_at(timeline.position, source.duration)
+        Map.merge(params, %{"position" => ReplayTimeline.position(frame), "frame_index" => frame})
+      else
+        Map.merge(params, %{"position" => timeline.position, "frame_index" => nil})
+      end
+    end
+  end
 
   defp position(state, params) do
     source = state.timeline.video_source
@@ -243,25 +325,20 @@ defmodule ReviewProject.Rooms.DrawingSession do
     end
   end
 
-  def save(state, commit_id \\ Ecto.UUID.generate())
+  def save(state), do: save(state, Ecto.UUID.generate(), nil)
 
-  def save(%{drawing: %{editing: true} = draft} = state, commit_id) do
+  defp save(%{drawing: %{operations: [], editing: false}} = state, _, nil), do: {:ok, state}
+
+  defp save(%{drawing: draft} = state, commit_id, author) when not is_nil(draft) do
     # In-progress previews are deliberately not durable. Only completed strokes save.
     case Store.save_drawing(state.room.id, draft, commit_id) do
       {:ok, %{drawing: drawing, message: message}} ->
         next =
-          if drawing,
-            do: %{
-              draft
-              | elements: drawing.elements,
-                saved_elements: drawing.elements,
-                edit_revision: drawing.edit_revision,
-                editing: false,
-                preview: nil,
-                history: [],
-                last_commit: commit_id
-            }
+          if author,
+            do: DrawingDraft.leave(draft, author),
+            else: %{draft | editors: [], editing: false, previews: %{}}
 
+        next = if next, do: DrawingDraft.checkpoint(%{next | last_commit: commit_id}, drawing)
         state = changed(%{state | drawing: next})
 
         if message,
@@ -274,7 +351,7 @@ defmodule ReviewProject.Rooms.DrawingSession do
     end
   end
 
-  def save(state, _), do: {:ok, state}
+  defp save(state, _, _), do: {:ok, state}
 
   def save_and_hide(state) do
     with {:ok, state} <- save(state) do
@@ -285,14 +362,13 @@ defmodule ReviewProject.Rooms.DrawingSession do
   def hide(%{drawing: nil} = state), do: state
   def hide(state), do: changed(%{state | drawing: nil})
 
-  def discard(%{drawing: %{saved_elements: elements} = draft} = state) when is_list(elements),
-    do:
-      changed(%{
-        state
-        | drawing: %{draft | elements: elements, preview: nil, history: [], editing: false}
-      })
+  def depart(%{drawing: nil} = state, _), do: state
 
-  def discard(state), do: hide(state)
+  def depart(%{drawing: draft} = state, id) do
+    if id in draft.editors,
+      do: changed(%{state | drawing: DrawingDraft.leave(draft, id)}),
+      else: state
+  end
 
   defp reply(state, playback \\ false) do
     if playback,

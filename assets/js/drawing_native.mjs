@@ -14,21 +14,27 @@ export function createDrawingNative(env=globalThis) {
     if(!resource)return canonical;
     return [...canonical.filter(e=>!resource.erased.has(e.id)),...resource.optimistic.values()];
   };
-  const paint=()=>resource?.surface.paint(elements(),resource.stroke?resource.surface.shape(resource.stroke):model?.preview&&{...model.preview,transient:true});
+  const paint=()=>{
+    if(!resource)return;
+    const remote=model?.previews?.length ? model.previews : model?.preview ? [model.preview] : [];
+    const layers=remote.map(shape=>({...shape,transient:true}));
+    resource.surface.paint([...elements(),...layers],resource.stroke?resource.surface.shape(resource.stroke):null);
+  };
   const flushPoints=()=>{
     const r=resource,updates=[];if(!r)return updates;
-    while(r.batch.length)updates.push(mutation('points',{points:r.batch.splice(0,options.rules.batch_size)}));
+    while(r.batch.length)updates.push(mutation('points',{id:r.stroke.id,points:r.batch.splice(0,options.rules.batch_size)}));
     r.lastBatch=env.performance.now();return updates;
   };
   const cancel=()=>{
     const r=resource;if(!r?.stroke)return;
+    const id=r.stroke.id;
     r.stroke=null;r.batch=[];try{r.surface.canvas.releasePointerCapture(r.pointer);}catch{}
-    emit('cancel');paint();
+    emit('cancel',{id});paint();
   };
   const flush=()=>{
     const r=resource;if(!r?.stroke)return [];
     const updates=options.rules.tools[r.stroke.tool].endpoints?
-      [mutation('tip',{point:r.stroke.points.at(-1)})]:flushPoints();
+      [mutation('tip',{id:r.stroke.id,point:r.stroke.points.at(-1)})]:flushPoints();
     const shape=r.surface.shape(r.stroke);r.optimistic.set(shape.id,shape);r.stroke=null;
     try{r.surface.canvas.releasePointerCapture(r.pointer);}catch{}
     return [...updates,mutation('finish',{id:shape.id})];
@@ -65,7 +71,7 @@ export function createDrawingNative(env=globalThis) {
           else if(stroke.points.length<options.rules.max_points){stroke.points.push(point);resource.batch.push(point);}
         }
         if(env.performance.now()-resource.lastBatch>=options.rules.batch_interval_ms){
-          if(options.rules.tools[stroke.tool].endpoints){emit('tip',{point:stroke.points.at(-1)});resource.lastBatch=env.performance.now();}
+          if(options.rules.tools[stroke.tool].endpoints){emit('tip',{id:stroke.id,point:stroke.points.at(-1)});resource.lastBatch=env.performance.now();}
           else for(const update of flushPoints())dispatch('drawing_mutation',{mutation:update});
         }
         paint();

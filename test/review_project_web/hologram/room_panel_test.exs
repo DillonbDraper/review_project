@@ -403,7 +403,12 @@ defmodule ReviewProjectWeb.Hologram.RoomPanelTest do
     assert recording.target == "recording-panel"
     panel = ReviewProjectWeb.Hologram.RecordingPanel.init(%{}, %Component{}, %Server{})
 
-    ReviewProjectWeb.Hologram.RecordingPanel.action(recording.name, recording.params, panel).next_action
+    host =
+      ReviewProjectWeb.Hologram.RecordingPanel.action(recording.name, recording.params, panel).next_action
+
+    assert host.target == "host-controls"
+    controls = ReviewProjectWeb.Hologram.HostControls.init(%{}, %Component{}, %Server{})
+    ReviewProjectWeb.Hologram.HostControls.action(host.name, host.params, controls).next_action
   end
 
   defp snapshot do
@@ -412,6 +417,8 @@ defmodule ReviewProjectWeb.Hologram.RoomPanelTest do
       room_name: "Movie night",
       epoch: "epoch",
       roster_revision: 1,
+      permission_revision: 0,
+      guest_permissions: %{},
       revision: 1,
       authority_revision: 1,
       controller_id: "host",

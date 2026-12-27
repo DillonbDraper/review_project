@@ -11,6 +11,8 @@ defmodule ReviewProjectWeb.Hologram.DrawingState do
       epoch: nil,
       source_id: nil,
       owner: false,
+      permitted: false,
+      self_id: nil,
       solo: false,
       connection_generation: 0,
       serial: 0,
@@ -49,11 +51,39 @@ defmodule ReviewProjectWeb.Hologram.DrawingState do
         },
         else: state
 
-    %{state | source_id: source_id, epoch: epoch, solo: solo, owner: owner and playback.connected}
+    permitted =
+      playback.connected and
+        (owner or
+           (playback.desired != nil and
+              Enum.any?(Map.get(playback.desired, :seats, []), fn seat ->
+                seat.id == playback.self_id and get_in(seat, [:permissions, :drawing]) == true
+              end)))
+
+    state =
+      if state.permitted and not permitted,
+        do: %{state | queue: [], pending: nil, failed: nil, error: "", continuation: nil},
+        else: state
+
+    %{
+      state
+      | source_id: source_id,
+        epoch: epoch,
+        solo: solo,
+        owner: owner and playback.connected,
+        permitted: permitted,
+        self_id: playback.self_id
+    }
   end
 
   def supported?(playback),
     do: get_in(playback.desired || %{}, [:video_source, :kind]) in ["local_file", "slippi_replay"]
+
+  defp editing?(state) do
+    draft = state.active
+
+    draft != nil and draft.editing and
+      (state.solo or not Map.has_key?(draft, :editors) or state.self_id in draft.editors)
+  end
 
   def view(state, playback) do
     draft = state.active
@@ -65,7 +95,7 @@ defmodule ReviewProjectWeb.Hologram.DrawingState do
         (draft.frame_index == nil or Map.get(playback.sample, :frame_index) == draft.frame_index)
 
     enabled =
-      aligned and state.owner and draft.editing and state.error == "" and
+      aligned and (state.permitted or state.owner) and editing?(state) and state.error == "" and
         state.continuation == nil and length(state.queue) < 192
 
     # Stroke batches continue while the host draws. Only lifecycle requests
@@ -82,9 +112,9 @@ defmodule ReviewProjectWeb.Hologram.DrawingState do
         get_in(playback.desired || %{}, [:video_source, :kind]) == "youtube" or
           (playback.desired != nil and playback.desired.video_id != nil and
              not supported?(playback)),
-      drawing_owner: state.owner,
+      drawing_owner: state.permitted or state.owner,
       drawing_active: draft != nil,
-      drawing_editing: draft != nil and draft.editing,
+      drawing_editing: editing?(state),
       drawing_input: enabled,
       drawing_visible: aligned,
       drawing_tool: state.tool,
@@ -97,11 +127,8 @@ defmodule ReviewProjectWeb.Hologram.DrawingState do
           not supported?(playback) ->
             "Drawing is available for shared videos and Slippi replays. YouTube drawing is disabled."
 
-          not state.owner and draft != nil and draft.editing ->
-            "Host is drawing · Read only"
-
-          not state.owner ->
-            "Only the authenticated host can draw."
+          not state.permitted and not state.owner ->
+            "Drawing is disabled for you by the host."
 
           state.error != "" ->
             "Your draft is kept. Retry saving or discard it."
@@ -109,7 +136,7 @@ defmodule ReviewProjectWeb.Hologram.DrawingState do
           draft != nil and not aligned ->
             "Waiting for the paused player to align…"
 
-          draft != nil and draft.editing ->
+          editing?(state) ->
             "Draw over the paused media. Save keeps playback paused."
 
           true ->
@@ -148,13 +175,26 @@ defmodule ReviewProjectWeb.Hologram.DrawingState do
     # Replies and channel broadcasts describe the same immutable revision.
     # Reapplying a duplicate after a save continuation closed the overlay would
     # reopen it and mistake the resumed player for new native input.
-    if payload.epoch == state.epoch and payload.revision > state.revision,
-      do: %{state | active: payload.drawing, revision: payload.revision},
-      else: state
+    if payload.epoch == state.epoch and payload.revision > state.revision do
+      replaced =
+        state.active != nil and (payload.drawing == nil or payload.drawing.id != state.active.id)
+
+      # A peer can move the timeline while we have stroke batches in flight.
+      state =
+        if replaced and state.continuation == nil and state.pending != nil and
+             state.pending.operation.op == "update",
+           do: %{state | queue: [], pending: nil, failed: nil, error: ""},
+           else: state
+
+      %{state | active: payload.drawing, revision: payload.revision}
+    else
+      state
+    end
   end
 
   def enqueue(state, operation, playback) do
-    if state.owner and supported?(playback) and state.error == "" and length(state.queue) < 256 do
+    if (state.owner or state.permitted) and supported?(playback) and state.error == "" and
+         length(state.queue) < 256 do
       pump(%{state | queue: state.queue ++ [operation]}, playback)
     else
       {state, []}
@@ -166,7 +206,7 @@ defmodule ReviewProjectWeb.Hologram.DrawingState do
       state.error != "" ->
         {state, []}
 
-      state.active == nil and state.pending == nil and state.queue == [] ->
+      not editing?(state) and state.pending == nil and state.queue == [] ->
         {state, [{:continue, continuation}]}
 
       state.continuation != nil ->
@@ -244,6 +284,7 @@ defmodule ReviewProjectWeb.Hologram.DrawingState do
           connection_generation: state.connection_generation,
           authority_revision: playback.desired.authority_revision,
           revision: playback.desired.revision,
+          draft_id: state.active && state.active.id,
           drawing_revision: state.revision
         })
 

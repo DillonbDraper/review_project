@@ -62,12 +62,26 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
 
   def solo?(state), do: state.room_id == ""
 
-  def controller?(state),
-    do:
-      state.connected and
-        (solo?(state) or
-           (state.desired != nil and state.self_id != nil and
-              state.desired.controller_id == state.self_id))
+  def controller?(state) do
+    cond do
+      not state.connected -> false
+      solo?(state) -> true
+      state.desired == nil or state.self_id == nil -> false
+      true -> state.desired.controller_id == state.self_id
+    end
+  end
+
+  def can_play?(state) do
+    controller?(state) or playback_granted?(state)
+  end
+
+  defp playback_granted?(%{connected: true, desired: %{seats: seats}, self_id: self_id}) do
+    Enum.any?(seats, fn seat ->
+      seat.id == self_id and get_in(seat, [:permissions, :playback]) == true
+    end)
+  end
+
+  defp playback_granted?(_state), do: false
 
   def view(state) do
     duration = state.sample.duration
@@ -112,6 +126,13 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
           (not solo?(state) and duration > 0 and state.youtube_recovery_revision != nil),
       unsupported: state.sample.live,
       can_control: controller?(state),
+      can_play: can_play?(state),
+      host_controls:
+        state.connected and not solo?(state) and state.desired != nil and
+          Enum.any?(
+            Map.get(state.desired, :seats, []),
+            &(&1.id == state.self_id and Map.get(&1, :role) in [:owner, "owner"])
+          ),
       connected: state.connected,
       solo: solo?(state),
       playing: playing,
@@ -182,7 +203,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
       get_in(state.desired, [:video_source, :available]) != false and
       state.sample.ready and not state.sample.live and state.sample.error == "" and
       (state.sample.blocked or
-         (not state.enabled and (not controller?(state) or state.desired.playing)))
+         (not state.enabled and (not can_play?(state) or state.desired.playing)))
   end
 
   defp status(state, show_enable) do
@@ -454,7 +475,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
 
   defp handle(state, :toggle, _) do
     cond do
-      not controller?(state) or state.desired == nil or state.pending != nil or state.sample.live ->
+      not can_play?(state) or state.desired == nil or state.pending != nil or state.sample.live ->
         {state, []}
 
       true ->
@@ -485,7 +506,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
   end
 
   defp handle(state, :preview_seek, %{position: position}) do
-    if controller?(state) and state.pending == nil and is_number(position) and
+    if can_play?(state) and state.pending == nil and is_number(position) and
          state.sample.duration > 0 do
       {%{state | preview: max(0, min(position, state.sample.duration))}, []}
     else
@@ -497,7 +518,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
     authority = state.desired && state.desired.authority_revision
     revision = state.desired && state.desired.revision
 
-    if controller?(state) and state.pending == nil and is_number(position) and position >= 0 and
+    if can_play?(state) and state.pending == nil and is_number(position) and position >= 0 and
          state.sample.duration > 0 and
          Map.get(params, :authority_revision, authority) == authority and
          Map.get(params, :revision, revision) == revision do
@@ -672,7 +693,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
   defp continue(state, fresh? \\ false) do
     if state.calibrated and state.queued != nil and state.pending == nil and
          state.native.pending == nil and
-         controller?(state) do
+         can_play?(state) do
       command = state.queued.command
 
       elapsed =
@@ -757,7 +778,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
   end
 
   defp submit(state, command) do
-    if controller?(state) and state.pending == nil and
+    if can_play?(state) and (command.op != "video" or controller?(state)) and state.pending == nil and
          (state.desired != nil or command.op == "video") do
       now = state.sample.now
       state = %{state | error: "", queued: nil}
@@ -834,13 +855,13 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
           state.sample.video_id != state.desired.video_id ->
         {state, []}
 
-      controller?(state) and state.sample.ready and state.native.expected == nil and
+      can_play?(state) and state.sample.ready and state.native.expected == nil and
         state.sample.state == 0 and state.desired.playing and state.sample.duration > 0 and
         not state.sample.blocked and
           state.sample.error == "" ->
         inferred(state, %{op: "set_playback", position: state.sample.duration, playing: false})
 
-      controller?(state) and state.native.expected == nil and state.sample.ready and
+      can_play?(state) and state.native.expected == nil and state.sample.ready and
         state.sample.focused and not state.sample.hidden and
         state.sample.state == 1 and state.sample.position < 1 and not state.desired.playing and
         state.sample.duration > 0 and state.desired.position >= state.sample.duration - 0.35 ->
@@ -849,7 +870,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
       true ->
         sample =
           Map.merge(state.sample, %{
-            controller: controller?(state),
+            controller: can_play?(state),
             desired_playing: intent_playing(state)
           })
 

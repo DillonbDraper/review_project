@@ -57,6 +57,11 @@
       "file": "video-camera-slash.svg",
       "upstreamPath": "assets/regular/video-camera-slash.svg",
       "sha256": "f319e2f86632e72ebcf6825632455c9ebdcb1defefcb53da75b5f2c225d22714"
+    },
+    {
+      "file": "lock-key.svg",
+      "upstreamPath": "assets/regular/lock-key.svg",
+      "sha256": "a8177687fb7b376afa1cf3bc0b16599c91b96a323687e2145f772b93ed0f2c95"
     }
   ]
 }

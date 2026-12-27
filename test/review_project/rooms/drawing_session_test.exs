@@ -179,7 +179,7 @@ defmodule ReviewProject.Rooms.DrawingSessionTest do
     assert msg.sender_display_name == "Guest"
   end
 
-  test "late join sync is separate from chat and playback; disconnect discards unsaved edits",
+  test "late join sync is separate from chat and playback; disconnect preserves completed shared edits without changing saved data",
        c do
     begin_draft(c)
     stroke(c)
@@ -200,7 +200,8 @@ defmodule ReviewProject.Rooms.DrawingSessionTest do
     stop_supervised!(child_id(c.owner))
     assert_receive {:DOWN, ^ref, :process, _, _}
     _ = :sys.get_state(c.session)
-    assert length(sync(c).drawing.elements) == 1
+    assert sync(c).drawing.elements == []
+    refute sync(c).drawing.editing
     assert Repo.get!(Drawing, id).elements != []
   end
 
@@ -346,6 +347,112 @@ defmodule ReviewProject.Rooms.DrawingSessionTest do
     refute_receive {:DOWN, ^monitor, :process, _, _}, 0
     assert Repo.aggregate(Drawing, :count) == 0
     assert Repo.aggregate(ChatRoomMessage, :count) == 0
+  end
+
+  test "five editors interleave strokes and save without dropping other previews", c do
+    guests = [c.guest | for(i <- 1..3, do: join_editor(c, i))]
+    editors = [c.owner | guests]
+    allow_drawing(c, true)
+    stale = guards(c)
+
+    for pid <- editors do
+      assert {:ok, _} = request(c, pid, {:drawing, Map.merge(stale, begin_params())})
+    end
+
+    draft = sync(c).drawing
+    assert length(draft.editors) == 5
+    initial = Map.put(guards(c), "draft_id", draft.id)
+
+    for {pid, i} <- Enum.with_index(editors) do
+      command = %{
+        "op" => "update",
+        "mutation" => %{"op" => "start", "element" => element("line-#{i}")}
+      }
+
+      assert {:ok, _} = request(c, pid, {:drawing, Map.merge(initial, command)})
+    end
+
+    assert length(sync(c).drawing.previews) == 5
+    assert {:ok, _} = mutation(c, %{"op" => "finish"})
+    assert {:ok, _} = commit(c)
+    assert length(sync(c).drawing.previews) == 4
+    refute c.host.self_id in sync(c).drawing.editors
+
+    for pid <- guests do
+      assert {:ok, _} = draw(c, %{"op" => "update", "mutation" => %{"op" => "finish"}}, pid)
+    end
+
+    for pid <- guests do
+      command = Map.merge(initial, %{"op" => "commit", "commit_id" => Ecto.UUID.generate()})
+      assert {:ok, _} = request(c, pid, {:drawing, command})
+    end
+
+    assert length(Repo.get!(Drawing, draft.id).elements) == 5
+    assert Repo.aggregate(ChatRoomMessage, :count) == 1
+    refute sync(c).drawing.editing
+  end
+
+  test "personal undo and discard preserve later peer changes and undo a shared destroy", c do
+    allow_drawing(c, true)
+    begin_draft(c)
+    draw(c, begin_params(), c.guest)
+    stroke(c)
+    [line] = sync(c).drawing.elements
+    guest = fn m -> draw(c, %{"op" => "update", "mutation" => m}, c.guest) end
+    assert {:ok, _} = guest.(%{"op" => "destroy", "id" => line["id"]})
+    assert sync(c).drawing.elements == []
+    stroke(c)
+    assert {:ok, _} = guest.(%{"op" => "undo"})
+    assert [^line, _] = sync(c).drawing.elements
+    guest.(%{"op" => "start", "element" => element("guest")})
+    guest.(%{"op" => "finish"})
+    mutation(c, %{"op" => "undo"})
+    assert [^line, %{"id" => "guest"}] = sync(c).drawing.elements
+    draw(c, %{"op" => "discard"})
+    assert [%{"id" => "guest"}] = sync(c).drawing.elements
+    guest.(%{"op" => "start", "element" => element("unfinished")})
+    allow_drawing(c, false)
+    assert sync(c).drawing.previews == []
+    assert [%{"id" => "guest"}] = sync(c).drawing.elements
+    assert {:error, :host_only} = guest.(%{"op" => "finish"})
+  end
+
+  test "drawing alone pauses at the shared position without granting seek or reopen", c do
+    allow_drawing(c, true)
+    assert {:ok, result} = draw(c, begin_params(), c.guest)
+    assert result.snapshot.position == 0.0
+    assert {:error, :host_only} = draw(c, %{"op" => "reopen", "id" => result.drawing.id}, c.guest)
+
+    assert {:error, :not_controller} =
+             request(
+               c,
+               c.guest,
+               {:control, Map.merge(guards(c), %{"op" => "seek", "position" => 6})}
+             )
+  end
+
+  defp allow_drawing(c, value) do
+    s = snapshot(c)
+
+    params = %{
+      "target" => nil,
+      "permission" => "drawing",
+      "enabled" => value,
+      "epoch" => s.epoch,
+      "permission_revision" => s.permission_revision,
+      "connection_generation" => c.host.connection_generation
+    }
+
+    assert {:ok, _} = request(c, c.owner, {:manage, "set_permission", params})
+  end
+
+  defp join_editor(c, i) do
+    pid = transport()
+
+    {:ok, _} =
+      Session.join(c.session, nil, browser_identity(), c.invitation_token, "Guest #{i}", pid)
+
+    pid
   end
 
   defp element(id),

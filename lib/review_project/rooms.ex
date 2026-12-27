@@ -18,8 +18,14 @@ defmodule ReviewProject.Rooms do
   def get_room(current_scope, room_id), do: Store.get_room(current_scope, room_id)
 
   @doc "Replaces the shared invitation. Existing joined guests retain their seats."
-  def rotate_invitation(current_scope, room_id),
-    do: Store.rotate_invitation(current_scope, room_id, DateTime.utc_now())
+  def rotate_invitation(current_scope, room_id) do
+    with {:ok, token} <- Store.rotate_invitation(current_scope, room_id, DateTime.utc_now()) do
+      for {pid, _} <- Registry.lookup(ReviewProject.Rooms.Registry, room_id),
+          do: GenServer.cast(pid, :invitation_changed)
+
+      {:ok, token}
+    end
+  end
 
   @doc "Closes admission and live transports while preserving durable chat."
   def close_room(current_scope, room_id) do

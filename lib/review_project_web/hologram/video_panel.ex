@@ -69,11 +69,14 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
                 {/if}
               </span>
               {%if !@solo}
-                <span id="video-authority" class="playback-authority">{%if @can_control}You control playback{%else}Controlled by {@controller_name}{/if}</span>
+                <span id="video-authority" class="playback-authority">{%if @can_play}You control playback{%else}Controlled by {@controller_name}{/if}</span>
               {/if}
             </div>
           {/if}
           <ReviewProjectWeb.Hologram.RecordingPanel cid="recording-panel" />
+          {%if @host_controls}
+            <button type="button" id="toggle-host-controls" aria-controls="host-controls" aria-label="Host Controls" title="Host Controls" class="secondary-button" $click="toggle_host_controls"><ReviewProjectWeb.Hologram.Icon id="host-lock-icon" name="lock-key" /></button>
+          {/if}
         </div>
         <p id="share-availability" class="field-hint" hidden={@solo || (@connected && @can_control)}>{%if !@connected}Join or reconnect to the room to share a video.{%else}Only the current playback controller can share videos.{/if}</p>
         <p id="replay-availability" class="field-hint" hidden={@solo || (@connected && @can_control)}>{%if !@connected}Rejoin the room to upload a replay.{%else}Only the current playback controller can upload a replay.{/if}</p>
@@ -95,13 +98,13 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
       {%if @replay_source}
         <div class="playback-controls" role="group" aria-label="Replay controls">
           <div class="playback-toolbar">
-            <button id="video-play-pause" type="button" class="primary-button" $click="toggle" disabled={!@can_control || !@video_id || @busy || !@transport_ready || @unsupported}>
+            <button id="video-play-pause" type="button" class="primary-button" $click="toggle" disabled={!@can_play || !@video_id || @busy || !@transport_ready || @unsupported}>
               {%if @ended}Replay{%else}{%if @playing}Pause{%else}Play{/if}{/if}
             </button>
             <span id="video-time" class="playback-time" aria-live="off">{@elapsed} <span aria-hidden="true">/</span> {@total}</span>
           </div>
           <label class="sr-only" for="video-seek">Seek video</label>
-          <input id="video-seek" class="playback-seek" type="range" min="0" max={@duration} step="0.1" value={@position} $input={:preview_seek, generation: @player_generation} $change.debounce(200)={:seek, generation: @player_generation, authority_revision: @authority_revision, revision: @playback_revision} disabled={!@can_control || !@transport_ready || @duration <= 0 || @busy} aria-valuetext={@elapsed} />
+          <input id="video-seek" class="playback-seek" type="range" min="0" max={@duration} step="0.1" value={@position} $input={:preview_seek, generation: @player_generation} $change.debounce(200)={:seek, generation: @player_generation, authority_revision: @authority_revision, revision: @playback_revision} disabled={!@can_play || !@transport_ready || @duration <= 0 || @busy} aria-valuetext={@elapsed} />
         </div>
       {/if}
       <div class="playback-feedback">
@@ -136,7 +139,7 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
         {/if}
         <div id="drawing-actions" class="drawing-actions" role="group" aria-label="Save or discard drawing">
           <button id="drawing-save" type="button" class="primary-button drawing-icon-button" title="Save" aria-label="Save" $click="drawing_save" disabled={!@drawing_owner || !@drawing_editing || @drawing_busy || @drawing_error != ""}><ReviewProjectWeb.Hologram.Icon id="drawing-save-icon" name="floppy-disk" /></button>
-          <button id="drawing-discard" type="button" class="secondary-button drawing-icon-button" title="Discard" aria-label="Discard" $click="drawing_discard" disabled={!@drawing_owner || !@drawing_active || @drawing_busy}><ReviewProjectWeb.Hologram.Icon id="drawing-discard-icon" name="trash" /></button>
+          <button id="drawing-discard" type="button" class="secondary-button drawing-icon-button" title="Discard" aria-label="Discard" $click="drawing_discard" disabled={!@drawing_owner || !@drawing_editing || @drawing_busy}><ReviewProjectWeb.Hologram.Icon id="drawing-discard-icon" name="trash" /></button>
         </div>
         <div class="flex basis-full items-center gap-1">
           <p id="drawing-status" class="field-hint" role="status">{@drawing_status}</p>
@@ -330,6 +333,9 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
   def action(:cancel_share, _, component), do: share_transition(component, :cancel, %{})
   def action(:close_share, _, component), do: share_transition(component, :close, %{})
 
+  def action(:toggle_host_controls, _, component),
+    do: put_action(component, name: :toggle, target: "host-controls")
+
   def action(:drawing_tool, %{tool: tool}, component) do
     if component.state.drawing_owner and component.state.drawing_supported and
          tool in DrawingRules.tool_names() do
@@ -476,7 +482,8 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
     if params.generation == component.state.playback.generation and now - params.now <= 500 do
       drawing = component.state.drawing
 
-      if DrawingState.moving?(drawing, component.state.playback, params) and drawing.owner do
+      if DrawingState.moving?(drawing, component.state.playback, params) and
+           PlaybackState.can_play?(component.state.playback) do
         action(
           :drawing_native_move,
           %{position: params.position, playing: params.state == 1},
@@ -750,17 +757,8 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
   defp transition_now(component, event, params) do
     previous = component.state.playback
 
-    if event in [
-         :source,
-         :select,
-         :toggle,
-         :seek,
-         :volume,
-         :mute,
-         :enable
-       ] and previous.connected and not PlaybackState.solo?(previous) do
-      JS.call(:Browser, :push, ["activity", %{}, "video-panel", "activity_result", %{}])
-    end
+    if event in [:source, :select, :toggle, :seek, :volume, :mute, :enable],
+      do: activity(component)
 
     {state, effects} = PlaybackState.event(previous, event, params)
 

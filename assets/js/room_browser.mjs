@@ -63,6 +63,15 @@ function browser() {
       return {...read(id), origin: location.origin};
     },
     navigate(path) { location.assign(path); },
+    hostPanel(open) {
+      requestAnimationFrame(() => {
+        const chat = document.querySelector(".chat-panel");
+        const button = document.getElementById("toggle-host-controls");
+        if (chat) chat.inert = open;
+        button?.setAttribute("aria-expanded", String(open));
+        (open ? document.getElementById("close-host-controls") : button)?.focus();
+      });
+    },
     dialog(id, open) {
       requestAnimationFrame(() => {
         const element = document.getElementById(id);

@@ -1,7 +1,7 @@
 defmodule ReviewProjectWeb.Hologram.ConferenceBrowser do
   @moduledoc "Elixir browser API calls. Only scoped handles and plain data cross the JS bridge."
   use Hologram.JS
-  alias ReviewProjectWeb.Hologram.ConferenceTiles
+  alias ReviewProjectWeb.Hologram.{ConferenceTiles, ConferenceState}
 
   js_import from: "../../../assets/js/conference_native.mjs", as: :Native
   js_import from: "../../../assets/js/room_browser.mjs", as: :Browser
@@ -48,6 +48,16 @@ defmodule ReviewProjectWeb.Hologram.ConferenceBrowser do
   # must not replace a participant's media element or restart its stream.
   def sync_tiles(state) do
     if JS.call(:Native, :current, [state.generation]) do
+      for seat <- state.seats, Map.has_key?(state.peers, seat.id) do
+        peer = state.peers[seat.id]
+
+        JS.call(:Native, :restrict, [
+          peer.group,
+          ConferenceState.allowed?(seat, "audio"),
+          ConferenceState.allowed?(seat, "video")
+        ])
+      end
+
       tiles = ConferenceTiles.list(state)
       wanted = Enum.map(tiles, & &1.id)
 

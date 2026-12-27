@@ -14,9 +14,17 @@ defmodule ReviewProjectWeb.Hologram.DrawingInput do
     }
   end
 
-  def operation("points", data), do: %{op: "points", points: Presentation.field(data, :points)}
-  def operation("tip", data), do: %{op: "tip", point: Presentation.field(data, :point)}
+  def operation("points", data),
+    do: %{
+      op: "points",
+      id: Presentation.field(data, :id),
+      points: Presentation.field(data, :points)
+    }
+
+  def operation("tip", data),
+    do: %{op: "tip", id: Presentation.field(data, :id), point: Presentation.field(data, :point)}
+
   def operation("destroy", data), do: %{op: "destroy", id: Presentation.field(data, :id)}
   def operation("finish", data), do: %{op: "finish", id: Presentation.field(data, :id)}
-  def operation("cancel", _), do: %{op: "cancel"}
+  def operation("cancel", data), do: %{op: "cancel", id: Presentation.field(data, :id)}
 end

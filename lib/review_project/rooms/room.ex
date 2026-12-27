@@ -8,6 +8,8 @@ defmodule ReviewProject.Rooms.Room do
   schema "rooms" do
     # Auth is implemented separately; avoid depending on its schema module.
     field :owner_id, :integer
+    field :guest_permissions, :map, default: %{}
+    field :guest_overrides, :map, default: %{}, redact: true
     field :name, :string
     field :next_join_sequence, :integer, default: 1
     field :next_chat_sequence, :integer, default: 1

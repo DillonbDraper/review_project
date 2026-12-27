@@ -34,6 +34,8 @@ defmodule ReviewProjectWeb.Hologram.ConferenceState do
     %{
       connected: state.connected,
       supported: state.supported,
+      microphone_allowed: allowed?(state.own, "audio"),
+      camera_allowed: allowed?(state.own, "video"),
       microphone: status(state.devices["audio"]),
       camera: status(state.devices["video"]),
       microphone_error: state.devices["audio"].error,
@@ -161,7 +163,7 @@ defmodule ReviewProjectWeb.Hologram.ConferenceState do
     device = state.devices[kind]
 
     cond do
-      not state.supported ->
+      not state.supported or not allowed?(state.own, kind) ->
         {state, []}
 
       device.pending or device.track != nil ->
@@ -416,6 +418,18 @@ defmodule ReviewProjectWeb.Hologram.ConferenceState do
 
       state = %{state | peers: peers}
 
+      {state, effects} =
+        Enum.reduce(["audio", "video"], {state, effects}, fn kind, {state, effects} ->
+          d = state.devices[kind]
+
+          if not allowed?(own, kind) and (d.pending or d.track != nil) do
+            {state, next} = tracks_changed(put_device(state, kind, device()))
+            {state, [{:close, d.group} | effects] ++ next}
+          else
+            {state, effects}
+          end
+        end)
+
       if own.conference.ready and state.supported and state.ice_ready do
         Enum.reduce(wanted, {state, effects}, fn {id, seat}, {state, effects} ->
           if Map.has_key?(state.peers, id) do
@@ -431,6 +445,13 @@ defmodule ReviewProjectWeb.Hologram.ConferenceState do
         {state, effects}
       end
     end
+  end
+
+  def allowed?(nil, _), do: true
+
+  def allowed?(seat, kind) do
+    key = if kind == "audio", do: :microphone, else: :camera
+    Map.get(Map.get(seat, :permissions, %{}), key, true)
   end
 
   defp tracks_changed(state) do

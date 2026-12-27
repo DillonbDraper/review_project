@@ -172,6 +172,28 @@ defmodule ReviewProjectWeb.Hologram.PlaybackStateTest do
     end
   end
 
+  test "solo playback needs no snapshot and disconnected controllers lose access" do
+    solo = PlaybackState.new()
+    assert PlaybackState.controller?(solo)
+    assert PlaybackState.can_play?(solo)
+
+    for state <- [solo, joined()] do
+      disconnected = %{state | connected: false}
+      refute PlaybackState.controller?(disconnected)
+      refute PlaybackState.can_play?(disconnected)
+    end
+  end
+
+  test "a playback grant applies only to the connected guest and leaves control with the host" do
+    seats = [%{id: "guest", permissions: %{playback: true}}]
+    guest = joined(%{seats: seats}, "guest")
+
+    assert PlaybackState.can_play?(guest)
+    refute PlaybackState.controller?(guest)
+    refute PlaybackState.can_play?(%{guest | connected: false})
+    refute PlaybackState.can_play?(%{guest | self_id: "other"})
+  end
+
   test "followers never publish native actions; volume and mute stay local" do
     state = joined(%{}, "guest")
     {state, _} = sample(state, 2000)

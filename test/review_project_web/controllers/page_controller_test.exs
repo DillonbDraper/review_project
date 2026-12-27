@@ -38,6 +38,27 @@ defmodule ReviewProjectWeb.PageControllerTest do
              ["/assets/css/app.css"]
   end
 
+  test "both workspace bundles register the playback event handler used by VideoPanel" do
+    for path <- ["/", "/rooms/#{Ecto.UUID.generate()}"] do
+      [src] =
+        build_conn()
+        |> get(path)
+        |> html_response(200)
+        |> LazyHTML.from_document()
+        |> LazyHTML.query("script[src^='/hologram/page-']")
+        |> LazyHTML.attribute("src")
+
+      bundle = get(build_conn(), src)
+      assert bundle.status == 200
+
+      # A stale call graph can leave event/3 call sites in an otherwise valid
+      # bundle without the function definition. Check the registration itself.
+      assert bundle.resp_body =~
+               ~r/"ReviewProjectWeb\.Hologram\.PlaybackState",\s*"event",\s*3,\s*"public"/,
+             "Missing PlaybackState.event/3 in #{src}"
+    end
+  end
+
   test "test assets are isolated and every referenced Hologram bundle is served", %{conn: conn} do
     assert {:error, :einval} = File.read_link(Application.app_dir(:review_project, "priv"))
 

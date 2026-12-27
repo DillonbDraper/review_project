@@ -169,3 +169,21 @@ test("rejected native promises report plain errors and ignore superseded generat
   await settle();
   assert.equal(events.length, before);
 });
+
+test("room restrictions silence received tracks and remove them from recording", () => {
+  native.reset(51);
+  const pc = new Peer();
+  const audio = Object.assign(new Track(), {kind: "audio", readyState: "live"});
+  const video = Object.assign(new Track(), {kind: "video", readyState: "live"});
+  pc.getReceivers = () => [{track: audio}, {track: video}];
+  document.peer = () => pc;
+  native.sync(51, "peer", command("document", "peer"));
+  native.restrict("peer", false, true);
+  assert.equal(audio.enabled, false);
+  assert.equal(video.enabled, true);
+  assert.deepEqual(native.recordingVoices(), []);
+  native.restrict("peer", true, false);
+  assert.equal(video.enabled, false);
+  assert.deepEqual(native.recordingVoices(), [audio]);
+  native.close("peer");
+});

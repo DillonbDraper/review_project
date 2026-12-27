@@ -121,6 +121,18 @@ explicit replacement link. Replacement affects future joins; connected guests
 stay admitted. Links are kept in tab session storage, and their credential is in
 the URL fragment rather than the HTTP request path.
 
+**Host Controls** opens over chat from the lock button beside recording. A
+room switch affects everyone joining now or later and resets individual
+exceptions for that permission. Guests can receive playback or drawing rights
+independently. Disabling a microphone or camera stops it. Restoring permission
+lets the guest restart it. Kicking a guest revokes their shared link for new
+joins. Use **Invite people** for a fresh link.
+
+Participants with drawing rights can draw together on a paused shared file or
+replay. Undo and Discard affect your own unsaved changes. Eraser and Destroy
+can affect anyone’s marks. Save captures everyone’s completed work and leaves
+other people drawing. The host can reopen the saved timestamp in chat.
+
 Room chat is shared with everyone currently joined. Messages use server-assigned
 names and ordering, and the full conversation returns on reload/rejoin. Sending
 is disabled while disconnected, and an unsent draft is kept.
