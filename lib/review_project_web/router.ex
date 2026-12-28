@@ -76,11 +76,9 @@ defmodule ReviewProjectWeb.Router do
   scope "/", ReviewProjectWeb do
     pipe_through [:browser, :require_authenticated_user]
 
-    live_session :require_authenticated_user,
-      on_mount: [{ReviewProjectWeb.UserAuth, :require_authenticated}] do
-      live "/users/settings", UserLive.Settings, :edit
-    end
-
+    # The settings page at /users/settings is ReviewProjectWeb.Hologram.SettingsPage,
+    # served by Hologram.Router in the endpoint. Its password form posts here so
+    # that the session is renewed by the Phoenix pipeline.
     post "/users/update-password", UserSessionController, :update_password
     get "/users/reauthenticate", UserSessionController, :reauthenticate
   end
