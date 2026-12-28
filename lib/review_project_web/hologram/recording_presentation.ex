@@ -47,7 +47,7 @@ defmodule ReviewProjectWeb.Hologram.RecordingPresentation do
   end
 
   defp notice(:guest),
-    do: "The host is recording shared media, drawings and voices. Cameras are excluded."
+    do: "The host is recording shared media, drawings and voices."
 
   defp notice(:stopped), do: "Recording has stopped."
   defp notice(:low), do: "Storage is low. Only a short recording may fit."
@@ -102,12 +102,12 @@ defmodule ReviewProjectWeb.Hologram.RecordingPresentation do
 
   defp dialog(:begin, s) do
     {"Begin recording?",
-     "This browser records the shared media, drawings and participant voices. Cameras are excluded. Everyone in the room will see a recording indicator.\n\n" <>
-       "YouTube needs a separate sharing step. " <>
+     "Your browser records the shared media, drawings and participant voices. Everyone in the room will see a recording indicator.\n\n" <>
+       "Recording YouTube will need special system level permissions you will be prompted for" <>
        instructions(s.mode) <>
-       " Sharing stays on across source changes until you stop it or finish recording. Until you share, only voices are recorded during YouTube playback.\n\n" <>
-       "Recording can use significant processing power and about 1.2 GB per hour. We recommend at least 5 GB free.\n\n" <>
-       "Keep this tab open until you save the video. Disconnecting stops capture. If you don’t return in this browser, you’ll lose access to the recording. Recovery isn’t guaranteed. No recording is uploaded.",
+       " Sharing stays on across source changes until you stop it or finish recording. Until you complete the system level sharing authorization, only voices are recorded during YouTube playback.\n\n" <>
+       "Recording can use significant processing power and about 1.2 GB of space per hour. \n\n" <>
+       "Keep this tab open until you save the video. Disconnecting stops capture, and reconnecting can only happen from the same browser.",
      [button("cancel", "Cancel", :cancel), primary("begin", "Begin Recording", :begin)]}
   end
 

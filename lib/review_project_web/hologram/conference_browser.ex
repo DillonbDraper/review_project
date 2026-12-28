@@ -1,7 +1,7 @@
 defmodule ReviewProjectWeb.Hologram.ConferenceBrowser do
   @moduledoc "Elixir browser API calls. Only scoped handles and plain data cross the JS bridge."
   use Hologram.JS
-  alias ReviewProjectWeb.Hologram.{ConferenceTiles, ConferenceState}
+  alias ReviewProjectWeb.Hologram.ConferenceState
 
   js_import from: "../../../assets/js/conference_native.mjs", as: :Native
   js_import from: "../../../assets/js/room_browser.mjs", as: :Browser
@@ -43,94 +43,22 @@ defmodule ReviewProjectWeb.Hologram.ConferenceBrowser do
     end
   end
 
-  # Called by a chained action after Hologram renders the roster's containers.
-  # The video itself is native-owned: moving a container during a roster diff
-  # must not replace a participant's media element or restart its stream.
-  def sync_tiles(state) do
+  def sync_audio(state) do
     if JS.call(:Native, :current, [state.generation]) do
-      for seat <- state.seats, Map.has_key?(state.peers, seat.id) do
-        peer = state.peers[seat.id]
+      mic = state.microphone
 
-        JS.call(:Native, :restrict, [
-          peer.group,
-          ConferenceState.allowed?(seat, "audio"),
-          ConferenceState.allowed?(seat, "video")
-        ])
+      if mic.group do
+        JS.call(:Native, :monitor, [mic.group, mic.stream, mic.active, %{}])
       end
 
-      tiles = ConferenceTiles.list(state)
-      wanted = Enum.map(tiles, & &1.id)
-
-      for {id, view} <- state.views, id not in wanted, do: JS.call(:Native, :close, [view.group])
-
-      views =
-        Enum.reduce(tiles, Map.take(state.views, wanted), fn tile, views ->
-          group = "view:#{tile.id}"
-
-          root =
-            value(
-              state,
-              group,
-              call("document", "getElementById", ["conference-media-#{tile.id}"])
-            )
-
-          if root do
-            stored = views[tile.id]
-
-            # Restored Hologram state may carry released handles. An ID can
-            # also be reused by a new document, so verify both kind and seat.
-            view =
-              if stored && read(state, group, stored.video, ["tagName"]) == "VIDEO" &&
-                   read(state, group, stored.video, ["dataset", "conferenceSeat"]) == tile.id,
-                 do: stored,
-                 else: create_view(state, group, tile.id)
-
-            moved? =
-              read(state, group, view.video, ["isConnected"]) != true or
-                read(state, group, view.video, ["parentNode", "id"]) !=
-                  "conference-media-#{tile.id}"
-
-            if moved?, do: sync(state, group, call(root, "append", [view.video]))
-
-            if view.stream != tile.stream do
-              sync(state, group, %{
-                op: "set",
-                ref: view.video,
-                property: "srcObject",
-                value: tile.stream
-              })
-            end
-
-            if tile.stream && (view.stream != tile.stream or moved?) do
-              run(state, group, call(view.video, "play", []), %{event: "video_play"})
-            end
-
-            Map.put(views, tile.id, %{view | stream: tile.stream})
-          else
-            views
-          end
-        end)
-
-      %{state | views: views}
-    else
-      state
+      for seat <- state.seats, Map.has_key?(state.peers, seat.id) do
+        peer = state.peers[seat.id]
+        allowed = ConferenceState.allowed?(seat)
+        JS.call(:Native, :restrict, [peer.group, allowed])
+        active = allowed and peer.connected and Map.get(seat.conference, :microphone, false)
+        JS.call(:Native, :monitor, [peer.group, peer.stream, active, %{peer: peer.id}])
+      end
     end
-  end
-
-  defp create_view(state, group, seat_id) do
-    video = value(state, group, call("document", "createElement", ["video"]))
-    sync(state, group, call(video, "setAttribute", ["data-conference-seat", seat_id]))
-
-    for {property, value} <- [
-          {"className", "conference-video"},
-          {"autoplay", true},
-          {"muted", true},
-          {"playsInline", true}
-        ] do
-      sync(state, group, %{op: "set", ref: video, property: property, value: value})
-    end
-
-    %{group: group, video: video, stream: nil}
   end
 
   defp execute(_state, {:close, nil}), do: []
@@ -193,33 +121,24 @@ defmodule ReviewProjectWeb.Hologram.ConferenceBrowser do
     []
   end
 
-  defp execute(state, {:capture, kind, device}) do
-    settings =
-      if kind == "audio",
-        do: %{echoCancellation: true},
-        else: %{width: %{ideal: 320}, height: %{ideal: 180}, frameRate: %{ideal: 15, max: 15}}
-
-    constraints = %{
-      audio: if(kind == "audio", do: settings, else: false),
-      video: if(kind == "video", do: settings, else: false)
-    }
+  defp execute(state, {:capture, device}) do
+    constraints = %{audio: %{echoCancellation: true}, video: false}
 
     run(state, device.group, call("mediaDevices", "getUserMedia", [constraints]), %{
-      event: "capture",
-      kind: kind
+      event: "capture"
     })
 
     []
   end
 
-  defp execute(state, {:adopt_capture, kind, device, stream}) do
+  defp execute(state, {:adopt_capture, device, stream}) do
     group = device.group
     tracks = value(state, group, call(stream, "getTracks", []))
 
     track =
       Enum.find(
         tracks,
-        &(read(state, group, &1, ["kind"]) == kind and
+        &(read(state, group, &1, ["kind"]) == "audio" and
             read(state, group, &1, ["readyState"]) == "live")
       )
 
@@ -228,21 +147,21 @@ defmodule ReviewProjectWeb.Hologram.ConferenceBrowser do
     result =
       if track do
         for event <- ["ended", "mute", "unmute"],
-            do: listen(state, group, track, event, [], %{event: event, kind: kind})
+            do: listen(state, group, track, event, [], %{event: event})
 
         ok(%{stream: stream, track: track, active: active?(state, group, track)})
       else
         %{status: "error", name: "NotFoundError", result: nil}
       end
 
-    reply(state, group, %{event: "device_ready", kind: kind}, result)
+    reply(state, group, %{event: "device_ready"}, result)
   end
 
-  defp execute(state, {:device_status, kind, device}) do
+  defp execute(state, {:device_status, device}) do
     reply(
       state,
       device.group,
-      %{event: "device_status", kind: kind},
+      %{event: "device_status"},
       ok(active?(state, device.group, device.track))
     )
   end
@@ -259,35 +178,32 @@ defmodule ReviewProjectWeb.Hologram.ConferenceBrowser do
     reply(state, peer.group, %{event: "connection_status", peer: id}, ok(connected))
   end
 
-  defp execute(state, {:video_status, id}) do
-    peer = state.peers[id]
-    active = peer.video_track != nil and active?(state, peer.group, peer.video_track)
-    reply(state, peer.group, %{event: "video_status", peer: id}, ok(active))
-  end
-
   defp execute(state, {:attach_track, id, track}) do
     peer = state.peers[id]
     group = peer.group
-    tracks = value(state, group, call(peer.stream, "getTracks", []))
-    if track not in tracks, do: sync(state, group, call(peer.stream, "addTrack", [track]))
 
-    case read(state, group, track, ["kind"]) do
-      "audio" when peer.audio == nil ->
+    if read(state, group, track, ["kind"]) == "audio" do
+      tracks = value(state, group, call(peer.stream, "getAudioTracks", []))
+
+      for old <- tracks,
+          old != track,
+          do: sync(state, group, call(peer.stream, "removeTrack", [old]))
+
+      if track not in tracks, do: sync(state, group, call(peer.stream, "addTrack", [track]))
+
+      if peer.audio == nil do
         audio = value(state, group, call("document", "createElement", ["audio"]))
         sync(state, group, %{op: "set", ref: audio, property: "autoplay", value: true})
         sync(state, group, %{op: "set", ref: audio, property: "srcObject", value: peer.stream})
         root = value(state, group, call("document", "getElementById", ["conference-audio"]))
         if root, do: sync(state, group, call(root, "append", [audio]))
         reply(state, group, %{event: "audio", peer: id}, ok(audio))
-
-      "video" ->
-        for event <- ["ended", "mute", "unmute"],
-            do: listen(state, group, track, event, [], %{event: "video_changed", peer: id})
-
-        reply(state, group, %{event: "video_track", peer: id}, ok(track))
-
-      _ ->
-        []
+      else
+        execute(state, {:play, id})
+      end
+    else
+      sync(state, group, call(track, "stop", []))
+      []
     end
   end
 
@@ -304,7 +220,7 @@ defmodule ReviewProjectWeb.Hologram.ConferenceBrowser do
            sync(state, group, %{op: "new", type: "RTCPeerConnection", args: [state.ice_ref]}),
          %{status: "ok", result: stream} <-
            sync(state, group, %{op: "new", type: "MediaStream", args: []}) do
-      # Firefox may leave an all-inactive audio/video answer without an ICE
+      # Firefox may leave an receive-only answer without an ICE
       # transport. A negotiated, unused channel keeps receive-only pairs alive;
       # it carries no application data and closes with its peer connection.
       sync(
@@ -325,8 +241,7 @@ defmodule ReviewProjectWeb.Hologram.ConferenceBrowser do
       # The answerer adopts the offered transceivers before adding local tracks.
       # Precreating its own transceivers caused one-way media in native checks.
       if not peer.polite do
-        for kind <- ["audio", "video"],
-            do: sync(state, group, call(pc, "addTransceiver", [kind, %{direction: "recvonly"}]))
+        sync(state, group, call(pc, "addTransceiver", ["audio", %{direction: "recvonly"}]))
       end
 
       reply(state, group, metadata, ok(%{pc: pc, stream: stream}))
@@ -362,12 +277,12 @@ defmodule ReviewProjectWeb.Hologram.ConferenceBrowser do
     reply(state, peer.group, metadata, ok(%{type: description["type"], sdp: description["sdp"]}))
   end
 
-  defp peer_operation(state, peer, :sync_track, %{kind: kind, device: device}, metadata) do
-    sender = peer.senders[kind]
+  defp peer_operation(state, peer, :sync_track, device, metadata) do
+    sender = peer.sender
 
     cond do
       sender == nil and device.track != nil ->
-        peer_operation(state, peer, :add_track, %{kind: kind, device: device}, metadata)
+        peer_operation(state, peer, :add_track, device, metadata)
 
       sender != nil and read(state, peer.group, sender, ["track"]) != device.track ->
         run(
@@ -384,23 +299,12 @@ defmodule ReviewProjectWeb.Hologram.ConferenceBrowser do
     end
   end
 
-  defp peer_operation(state, peer, :add_track, %{kind: kind, device: device}, metadata) do
-    if peer.senders[kind],
-      do: sync(state, peer.group, call(peer.pc, "removeTrack", [peer.senders[kind]]))
+  defp peer_operation(state, peer, :add_track, device, metadata) do
+    if peer.sender,
+      do: sync(state, peer.group, call(peer.pc, "removeTrack", [peer.sender]))
 
     result = sync(state, peer.group, call(peer.pc, "addTrack", [device.track, device.stream]))
     reply(state, peer.group, metadata, result)
-  end
-
-  defp peer_operation(state, peer, :video_sender, _args, metadata) do
-    senders = value(state, peer.group, call(peer.pc, "getSenders", []))
-    sender = Enum.find(senders, &(read(state, peer.group, &1, ["track", "kind"]) == "video"))
-    reply(state, peer.group, metadata, ok(sender))
-  end
-
-  defp peer_operation(state, peer, :replace_track, args, metadata) do
-    run(state, peer.group, call(args.sender, "replaceTrack", [args.track]), metadata)
-    []
   end
 
   defp peer_operation(state, peer, operation, args, metadata) do

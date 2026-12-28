@@ -15,13 +15,13 @@ defmodule ReviewProjectWeb.Hologram.AccountMenu do
   @impl Component
   def init(_props, component, server) do
     case get_stash(server, :current_scope) do
-      %{user: %{email: email}} ->
+      %{user: %{email: email, username: username}} ->
         {csrf_token, server} = UserAuth.csrf_token(server)
 
         # Only what the template shows enters the component state, which is sent to the browser.
         state = [
           menu_open: false,
-          email: email,
+          label: username || email,
           icon_path: ReviewProjectWeb.Endpoint.static_path("/images/user_silhoutte.svg"),
           csrf_token: csrf_token
         ]
@@ -29,7 +29,7 @@ defmodule ReviewProjectWeb.Hologram.AccountMenu do
         {put_state(component, state), server}
 
       _ ->
-        {put_state(component, menu_open: false, email: nil, icon_path: nil, csrf_token: nil),
+        {put_state(component, menu_open: false, label: nil, icon_path: nil, csrf_token: nil),
          server}
     end
   end
@@ -38,7 +38,7 @@ defmodule ReviewProjectWeb.Hologram.AccountMenu do
   def template do
     ~HOLO"""
     <nav id="account-menu" class="account-menu" aria-label="Account">
-      {%if @email}
+      {%if @label}
         {%if @menu_open}
           <document $key_down.escape.prevent_default="escape" />
           <window $blur="close" />
@@ -46,7 +46,7 @@ defmodule ReviewProjectWeb.Hologram.AccountMenu do
         <details id="profile-menu" class="profile-menu" open={@menu_open} $click_outside="close">
           <summary id="profile-menu-trigger" class="profile-trigger" aria-controls="profile-menu-popover" aria-expanded={if(@menu_open, do: "true", else: "false")} $click.prevent_default="toggle" $blur="check_focus_later">
             <span class="profile-avatar"><img src={@icon_path} alt="" width="16" height="16" /></span>
-            <span id="account-email" class="account-email">{@email}</span>
+            <span id="account-email" class="account-email">{@label}</span>
           </summary>
           <div id="profile-menu-popover" class="profile-popover">
             <a id="account-settings" class="profile-item" href="/users/settings" $click="close" $blur="check_focus_later">User settings</a>
@@ -67,12 +67,19 @@ defmodule ReviewProjectWeb.Hologram.AccountMenu do
 
   @impl Component
   def action(:toggle, _params, component) do
-    if component.state.email,
+    if component.state.label,
       do: put_state(component, :menu_open, not component.state.menu_open),
       else: component
   end
 
   def action(:close, _params, component), do: put_state(component, :menu_open, false)
+
+  # Sent by the settings page after a username change, so the header matches at once.
+  def action(:rename, %{label: label}, component) do
+    if component.state.label && is_binary(label) && label != "",
+      do: put_state(component, :label, label),
+      else: component
+  end
 
   def action(:escape, _params, component) do
     if component.state.menu_open, do: JS.call(:DOM, :focus, ["profile-menu-trigger"])

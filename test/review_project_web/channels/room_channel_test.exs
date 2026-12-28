@@ -220,7 +220,7 @@ defmodule ReviewProjectWeb.RoomChannelTest do
     )
   end
 
-  test "guests can control playback only when granted and never manage a room or replace its source",
+  test "guests need independent grants for playback and source selection",
        ctx do
     {:ok, host_join, host} = join_room(ctx, ctx.scope)
     {:ok, guest_join, guest} = join_room(ctx)
@@ -250,10 +250,24 @@ defmodule ReviewProjectWeb.RoomChannelTest do
     ref = push(host, "control", video)
     assert_reply ref, :ok, source
     guards = Map.take(source, [:authority_revision, :epoch, :revision])
+
+    volume =
+      Map.merge(guards, %{
+        op: "volume",
+        volume: 27,
+        muted: false,
+        volume_revision: source.volume_revision
+      })
+
+    ref = push(guest, "control", volume)
+    assert_reply ref, :error, %{reason: "not_controller"}
     ref = push(guest, "control", Map.put(guards, :op, "play"))
     assert_reply ref, :error, %{reason: "not_controller"}
     ref = push(host, "set_permission", params)
     assert_reply ref, :ok, granted
+    ref = push(guest, "control", volume)
+    assert_reply ref, :ok, %{volume: 27, muted: false, volume_revision: 1}
+    assert_push "room_state", %{volume: 27, muted: false}
     ref = push(guest, "control", Map.merge(video, guards))
     assert_reply ref, :error, %{reason: "not_controller"}
     ref = push(guest, "control", Map.put(guards, :op, "play"))
@@ -266,8 +280,37 @@ defmodule ReviewProjectWeb.RoomChannelTest do
           permission_revision: granted.permission_revision
       })
 
-    assert_reply ref, :ok, _
+    assert_reply ref, :ok, revoked
+
+    ref =
+      push(guest, "control", %{
+        volume
+        | revision: playing.revision,
+          volume_revision: 1,
+          muted: true
+      })
+
+    assert_reply ref, :error, %{reason: "not_controller"}
     ref = push(guest, "control", Map.merge(guards, %{op: "pause", revision: playing.revision}))
+    assert_reply ref, :error, %{reason: "not_controller"}
+
+    grant = %{params | permission: "source", permission_revision: revoked.permission_revision}
+    ref = push(host, "set_permission", grant)
+    assert_reply ref, :ok, allowed
+    replacement = %{video | revision: playing.revision, video_id: "dQw4w9WgXcQ"}
+    ref = push(guest, "control", replacement)
+    assert_reply ref, :ok, %{controller_id: controller, muted: true, volume: 27} = changed
+    assert controller == host_join.self_id
+
+    ref =
+      push(host, "set_permission", %{
+        grant
+        | enabled: false,
+          permission_revision: allowed.permission_revision
+      })
+
+    assert_reply ref, :ok, _
+    ref = push(guest, "control", %{video | revision: changed.revision})
     assert_reply ref, :error, %{reason: "not_controller"}
   end
 

@@ -141,9 +141,12 @@ defmodule ReviewProject.Rooms.SessionTest do
              Session.request(ctx.session, nil, first.pid, :snapshot)
 
     assert {:error, :not_controller} = control(ctx, nil, first.pid, %{"op" => "pause"})
+    volume = %{"op" => "volume", "volume" => 35, "volume_revision" => 0}
+    assert {:error, :not_controller} = control(ctx, nil, first.pid, volume)
     advance(ctx, 1)
     assert {:ok, %{controller_id: id}} = Session.request(ctx.session, nil, first.pid, :snapshot)
     assert id == first.reply.self_id
+    assert {:ok, %{volume: 35, playing: true}} = control(ctx, nil, first.pid, volume)
     assert {:ok, %{playing: false}} = control(ctx, nil, first.pid, %{"op" => "pause"})
 
     assert {:ok, %{position: 20.5, playing: true}} =
@@ -156,6 +159,11 @@ defmodule ReviewProject.Rooms.SessionTest do
     {:ok, returning} = join_seat(ctx, ctx.scope, transport(), nil, "Owner back")
     assert returning.self_id == owner_reply.self_id
     assert returning.snapshot.controller_id == returning.self_id
+    assert returning.snapshot.volume == 35
+
+    assert {:error, :not_controller} =
+             control(ctx, nil, first.pid, %{volume | "volume_revision" => 1})
+
     assert {:error, :not_controller} = control(ctx, nil, first.pid, %{"op" => "play"})
 
     assert {:error, :not_controller} =
@@ -301,8 +309,7 @@ defmodule ReviewProject.Rooms.SessionTest do
                     "epoch" => guest.reply.snapshot.epoch,
                     "connection_generation" => guest.reply.connection_generation,
                     "ready" => true,
-                    "microphone" => false,
-                    "camera" => false
+                    "microphone" => false
                   }}
                )
     end
@@ -398,8 +405,7 @@ defmodule ReviewProject.Rooms.SessionTest do
       "epoch" => snapshot.epoch,
       "connection_generation" => first.reply.connection_generation,
       "ready" => true,
-      "microphone" => true,
-      "camera" => false
+      "microphone" => true
     }
 
     assert {:error, :forbidden} = Session.request(ctx.session, nil, first.pid, {:media, media})

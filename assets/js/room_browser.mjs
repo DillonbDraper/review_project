@@ -6,6 +6,31 @@ import FileShare from "./file_share_native.mjs";
 import PlaybackNative from "./playback_native.mjs";
 import ReplayUpload from "./replay_native.mjs";
 
+const initializedDialogs = new WeakSet();
+
+function enableBackdropDismissal(dialog) {
+  if (initializedDialogs.has(dialog) || !dialog.querySelector("[data-backdrop-dismiss]")) return;
+  initializedDialogs.add(dialog);
+
+  function outside(event) {
+    const {left, right, top, bottom} = dialog.getBoundingClientRect();
+    return event.target === dialog && (
+      event.clientX < left || event.clientX > right ||
+      event.clientY < top || event.clientY > bottom
+    );
+  }
+
+  let pointerId = null;
+  dialog.addEventListener("pointerdown", event => {
+    pointerId = event.button === 0 && outside(event) ? event.pointerId : null;
+  });
+  dialog.addEventListener("pointerup", event => {
+    const startedOutside = pointerId === event.pointerId;
+    pointerId = null;
+    if (startedOutside && outside(event)) dialog.querySelector("[data-backdrop-dismiss]")?.click();
+  });
+}
+
 function browser() {
   let host, transport, account;
   const memory = new Map();
@@ -75,7 +100,10 @@ function browser() {
     dialog(id, open) {
       requestAnimationFrame(() => {
         const element = document.getElementById(id);
-        if (open && element && !element.open) element.showModal();
+        if (open && element && !element.open) {
+          enableBackdropDismissal(element);
+          element.showModal();
+        }
         else if (!open) element?.close();
       });
     },

@@ -10,7 +10,7 @@ defmodule ReviewProjectWeb.Hologram.AccountMenuTest do
   @remember_me_cookie "_review_project_web_user_remember_me"
 
   test "Hologram owns profile opening and dismissal" do
-    component = %Component{state: %{email: "host@example.test", menu_open: false}}
+    component = %Component{state: %{label: "host@example.test", menu_open: false}}
     opened = AccountMenu.action(:toggle, %{}, component)
     assert opened.state.menu_open
     refute AccountMenu.action(:toggle, %{}, opened).state.menu_open
@@ -21,7 +21,7 @@ defmodule ReviewProjectWeb.Hologram.AccountMenuTest do
     assert deferred.next_action.name == :check_focus
     assert deferred.next_action.delay > 0
 
-    guest = %Component{state: %{email: nil, menu_open: false}}
+    guest = %Component{state: %{label: nil, menu_open: false}}
     refute AccountMenu.action(:toggle, %{}, guest).state.menu_open
   end
 
@@ -35,6 +35,16 @@ defmodule ReviewProjectWeb.Hologram.AccountMenuTest do
 
   describe "for logged in users" do
     setup :register_and_log_in_user
+
+    test "shows the username in the account menu", %{conn: conn, user: user} do
+      {:ok, _} = Accounts.update_username(user, %{username: "Player_1"})
+      document = conn |> get("/") |> html_response(200) |> LazyHTML.from_document()
+
+      assert document
+             |> LazyHTML.query("#profile-menu-trigger")
+             |> LazyHTML.text()
+             |> String.trim() == "Player_1"
+    end
 
     test "links to settings and logs out with the session's CSRF token",
          %{conn: conn, user: user} do

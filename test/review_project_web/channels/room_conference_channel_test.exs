@@ -31,7 +31,8 @@ defmodule ReviewProjectWeb.RoomConferenceChannelTest do
     snapshot = enable(second)
     assert snapshot.roster_revision > second.reply.snapshot.roster_revision
     seat = Enum.find(snapshot.seats, &(&1.id == second.reply.self_id))
-    assert seat.conference == %{ready: true, microphone: false, camera: false, generation: 1}
+    assert seat.conference == %{ready: true, microphone: false, generation: 1}
+    assert seat.slot == 2
     assert seat.connection_generation == second.reply.connection_generation
 
     ref =
@@ -52,22 +53,45 @@ defmodule ReviewProjectWeb.RoomConferenceChannelTest do
 
   test "device state is independent of conference readiness and invalid state is refused", ctx do
     guest = join_room(ctx)
-    snapshot = enable(guest, %{microphone: true, camera: false})
+    snapshot = enable(guest, %{microphone: true})
     assert Enum.find(snapshot.seats, &(&1.id == guest.reply.self_id)).conference.microphone
-    snapshot = enable(guest, %{microphone: false, camera: true})
-    assert Enum.find(snapshot.seats, &(&1.id == guest.reply.self_id)).conference.camera
+    snapshot = enable(guest, %{microphone: false})
+    refute Enum.find(snapshot.seats, &(&1.id == guest.reply.self_id)).conference.microphone
     assert Enum.find(snapshot.seats, &(&1.id == guest.reply.self_id)).conference.generation == 1
 
-    assert enable(guest, %{microphone: false, camera: true}).roster_revision ==
+    assert enable(guest, %{microphone: false}).roster_revision ==
              snapshot.roster_revision
 
-    for state <- [%{ready: "true"}, %{camera: nil}, %{ready: false, microphone: true}] do
+    for state <- [
+          %{ready: "true"},
+          %{camera: nil},
+          %{camera: true},
+          %{ready: false, microphone: true}
+        ] do
       ref = push(guest.socket, "conference_state", Map.merge(state_payload(guest), state))
       assert_reply ref, :error, %{reason: "invalid_conference_state"}
     end
 
     ref = push(guest.socket, "chat_send", %{body: "Still in the room"})
     assert_reply ref, :ok, %{body: "Still in the room"}
+  end
+
+  test "a conference cannot negotiate video", ctx do
+    first = join_room(ctx)
+    second = join_room(ctx)
+    enable(first)
+    enable(second)
+
+    params =
+      put_in(
+        signal(first, second),
+        ["data", "description", "sdp"],
+        "v=0\r\nm=audio 9 RTP/AVP 0\r\nm=video 9 RTP/AVP 96\r\n"
+      )
+
+    ref = push(first.socket, "conference_signal", params)
+    assert_reply ref, :error, %{reason: "invalid_signal"}
+    refute_push "conference_signal", _
   end
 
   test "signaling requires both members to have initialized their receivers", ctx do
@@ -126,11 +150,11 @@ defmodule ReviewProjectWeb.RoomConferenceChannelTest do
     first = join_room(ctx)
     old = join_room(ctx)
     enable(first)
-    enable(old, %{camera: true})
+    enable(old, %{microphone: true})
     replacement = join_room(ctx, old.identity)
     seat = Enum.find(replacement.reply.snapshot.seats, &(&1.id == old.reply.self_id))
     refute seat.conference.ready
-    refute seat.conference.camera
+    refute Map.has_key?(seat.conference, :camera)
     assert replacement.reply.connection_generation == old.reply.connection_generation + 1
     enable(replacement)
 
@@ -330,8 +354,7 @@ defmodule ReviewProjectWeb.RoomConferenceChannelTest do
       epoch: guest.reply.snapshot.epoch,
       connection_generation: guest.reply.connection_generation,
       ready: true,
-      microphone: false,
-      camera: false
+      microphone: false
     }
   end
 

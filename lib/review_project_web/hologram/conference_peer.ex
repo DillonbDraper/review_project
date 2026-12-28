@@ -18,12 +18,11 @@ defmodule ReviewProjectWeb.Hologram.ConferencePeer do
       blocked: false,
       connected: false,
       connection_state: "new",
-      video_track: nil,
-      video_active: false,
+      speaking: false,
       phase: :creating,
       token: 0,
       queue: [],
-      senders: %{},
+      sender: nil,
       has_remote: false,
       local_id: nil,
       remote_id: nil,
@@ -31,13 +30,10 @@ defmodule ReviewProjectWeb.Hologram.ConferencePeer do
       ignored: [],
       candidates: [],
       data: nil,
-      collision: false,
       description: nil,
-      sync_kinds: [],
       sync_device: nil,
       after_sync: :finish,
-      flush: [],
-      restoring: nil
+      flush: []
     }
   end
 
@@ -50,10 +46,7 @@ defmodule ReviewProjectWeb.Hologram.ConferencePeer do
   def complete(peer, %{status: "error"} = result, context) do
     if peer.phase == :sync_track and result.name == "InvalidModificationError" and
          peer.sync_device.track != nil do
-      request(peer, :add_track, :sync_fallback, %{
-        kind: hd(peer.sync_kinds),
-        device: peer.sync_device
-      })
+      request(peer, :add_track, :sync_fallback, peer.sync_device)
     else
       {peer, effects} = finish(peer, context)
 
@@ -88,7 +81,7 @@ defmodule ReviewProjectWeb.Hologram.ConferencePeer do
             finish(peer, context)
 
           true ->
-            request(%{peer | collision: collision}, :set_remote, :remote_description, description)
+            request(peer, :set_remote, :remote_description, description)
         end
     end
   end
@@ -116,9 +109,7 @@ defmodule ReviewProjectWeb.Hologram.ConferencePeer do
     do: request(peer, :restart, :restarted, nil)
 
   def complete(%{phase: :sync_track} = peer, %{result: sender}, context) do
-    [kind | remaining] = peer.sync_kinds
-    senders = if sender, do: Map.put(peer.senders, kind, sender), else: peer.senders
-    sync_next(%{peer | senders: senders, sync_kinds: remaining}, context)
+    after_sync(%{peer | sender: sender}, context)
   end
 
   def complete(%{phase: :sync_fallback} = peer, result, context),
@@ -138,40 +129,8 @@ defmodule ReviewProjectWeb.Hologram.ConferencePeer do
     ice = Enum.take(Enum.uniq_by(ufrags ++ peer.local_ice, &elem(&1, 0)), 8)
     peer = %{peer | description: description, local_ice: ice}
 
-    if peer.collision and peer.polite and peer.data != :negotiate and
-         peer.data.description.type == "offer" and context.devices["video"].track do
-      request(peer, :video_sender, :video_sender, nil)
-    else
-      send_description(peer, context)
-    end
+    send_description(peer, context)
   end
-
-  def complete(%{phase: :video_sender} = peer, %{result: sender}, context) do
-    track = context.devices["video"].track
-
-    if sender && track do
-      peer = %{peer | senders: Map.put(peer.senders, "video", sender), restoring: track}
-      request(peer, :replace_track, :restore_clear, %{sender: sender, track: nil})
-    else
-      send_description(peer, context)
-    end
-  end
-
-  def complete(%{phase: :restore_clear} = peer, _result, context) do
-    # Chrome rollback can detach the source. Rebind AFTER committing the answer;
-    # doing this while the remote offer is pending can stall the native sender.
-    if context.devices["video"].track == peer.restoring and peer.restoring != nil do
-      request(peer, :replace_track, :restore_video, %{
-        sender: peer.senders["video"],
-        track: peer.restoring
-      })
-    else
-      send_description(peer, context)
-    end
-  end
-
-  def complete(%{phase: :restore_video} = peer, _result, context),
-    do: send_description(peer, context)
 
   def candidate(peer, candidate) do
     id =
@@ -185,7 +144,7 @@ defmodule ReviewProjectWeb.Hologram.ConferencePeer do
   end
 
   defp advance(%{phase: :idle, queue: [job | rest]} = peer, context) do
-    peer = %{peer | queue: rest, token: peer.token + 1, data: job, collision: false}
+    peer = %{peer | queue: rest, token: peer.token + 1, data: job}
 
     case job do
       :sync -> sync(peer, :finish, context)
@@ -212,19 +171,19 @@ defmodule ReviewProjectWeb.Hologram.ConferencePeer do
     end
   end
 
-  defp sync(peer, after_sync, context) do
-    if peer.polite and not peer.has_remote,
-      do: after_sync(%{peer | after_sync: after_sync}, context),
-      else: sync_next(%{peer | sync_kinds: ["audio", "video"], after_sync: after_sync}, context)
-  end
+  defp sync(peer, next, context) do
+    peer = %{peer | after_sync: next}
 
-  defp sync_next(%{sync_kinds: []} = peer, context), do: after_sync(peer, context)
-
-  defp sync_next(peer, context) do
-    kind = hd(peer.sync_kinds)
-    device = context.devices[kind]
-
-    request(%{peer | sync_device: device}, :sync_track, :sync_track, %{kind: kind, device: device})
+    if peer.polite and not peer.has_remote do
+      after_sync(peer, context)
+    else
+      request(
+        %{peer | sync_device: context.microphone},
+        :sync_track,
+        :sync_track,
+        context.microphone
+      )
+    end
   end
 
   defp after_sync(%{after_sync: :finish} = peer, context), do: finish(peer, context)
@@ -265,7 +224,6 @@ defmodule ReviewProjectWeb.Hologram.ConferencePeer do
             data: nil,
             description: nil,
             sync_device: nil,
-            restoring: nil,
             flush: []
         },
         context

@@ -1,16 +1,15 @@
 defmodule ReviewProject.Rooms.Conference do
   @moduledoc false
 
-  def new, do: %{ready: false, microphone: false, camera: false, generation: 0}
+  def new, do: %{ready: false, microphone: false, generation: 0}
 
-  def update(current, %{"ready" => ready, "microphone" => microphone, "camera" => camera})
-      when is_boolean(ready) and is_boolean(microphone) and is_boolean(camera) do
-    if ready or not (microphone or camera) do
+  def update(current, %{"ready" => ready, "microphone" => microphone} = params)
+      when is_boolean(ready) and is_boolean(microphone) do
+    if (ready or not microphone) and Map.get(params, "camera", false) == false do
       {:ok,
        %{
          ready: ready,
          microphone: microphone,
-         camera: camera,
          generation: current.generation + if(ready != current.ready, do: 1, else: 0)
        }}
     else
@@ -19,6 +18,22 @@ defmodule ReviewProject.Rooms.Conference do
   end
 
   def update(_current, _params), do: {:error, :invalid_conference_state}
+
+  # File signaling uses the shared envelope validator with its own media policy.
+  def valid_call_signal?(data), do: valid_signal?(data) and audio_only?(data)
+
+  defp audio_only?(%{"description" => %{"sdp" => sdp}}) do
+    sdp
+    |> String.split(["\r", "\n"], trim: true)
+    |> Enum.all?(fn
+      "m=audio " <> _ -> true
+      "m=application " <> _ -> true
+      "m=" <> _ -> false
+      _ -> true
+    end)
+  end
+
+  defp audio_only?(_candidate), do: true
 
   def valid_signal?(
         %{

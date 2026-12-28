@@ -2,6 +2,9 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
   @moduledoc "Provider-independent client playback timeline, commands, inference and recovery."
   alias ReviewProjectWeb.Hologram.PlaybackIntent
 
+  # Native file sliders can emit many changes between the 100 ms player samples.
+  @volume_interval_ms 80
+
   def new(room_id \\ "") do
     %{
       room_id: room_id,
@@ -26,8 +29,9 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
       offset: 0,
       best_rtt: nil,
       enabled: false,
-      resume_enabled: false,
       native: PlaybackIntent.new(),
+      volume_sync: :align,
+      next_volume_at: 0,
       youtube_seek_delay: 0.0,
       youtube_recovery_revision: nil,
       youtube_recovery_at: nil,
@@ -72,22 +76,24 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
   end
 
   def can_play?(state) do
-    controller?(state) or playback_granted?(state)
+    controller?(state) or granted?(state, :playback)
   end
 
-  defp playback_granted?(%{connected: true, desired: %{seats: seats}, self_id: self_id}) do
+  def can_select_source?(state), do: controller?(state) or granted?(state, :source)
+
+  defp granted?(%{connected: true, desired: %{seats: seats}, self_id: self_id}, permission) do
     Enum.any?(seats, fn seat ->
-      seat.id == self_id and get_in(seat, [:permissions, :playback]) == true
+      seat.id == self_id and get_in(seat, [:permissions, permission]) == true
     end)
   end
 
-  defp playback_granted?(_state), do: false
+  defp granted?(_state, _permission), do: false
 
   def view(state) do
     duration = state.sample.duration
     playing = state.desired != nil and state.desired.playing
     kind = get_in(state.desired || %{}, [:video_source, :kind])
-    show_enable = kind != "slippi_replay" and show_enable?(state)
+    show_enable = show_enable?(state)
     playback_status = status(state, show_enable)
 
     timeline_at =
@@ -125,7 +131,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
         state.sample.ready or
           (not solo?(state) and duration > 0 and state.youtube_recovery_revision != nil),
       unsupported: state.sample.live,
-      can_control: controller?(state),
+      can_control: can_select_source?(state),
       can_play: can_play?(state),
       host_controls:
         state.connected and not solo?(state) and state.desired != nil and
@@ -150,7 +156,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
         if(controller, do: controller.display_name, else: "the playback controller"),
       playback_status: playback_status,
       show_buffering:
-        playback_status == nil and state.sample.buffering_since != nil and
+        state.connected and playback_status == nil and state.sample.buffering_since != nil and
           state.sample.now - state.sample.buffering_since >= 1000,
       timeline_at: timeline_at,
       rtt: state.best_rtt || 0,
@@ -169,6 +175,9 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
       device_error(state)
     end
   end
+
+  defp device_error(%{sample: %{error: "file_playback_failed"}}),
+    do: "This video could not be played. Retry playback or choose another source."
 
   defp device_error(state) do
     sample = state.sample
@@ -196,23 +205,22 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
     Integer.to_string(minutes) <> ":" <> String.pad_leading(Integer.to_string(rest), 2, "0")
   end
 
-  # The controller's native Play gesture enables playback locally. Followers
-  # may need to grant permission before the room starts playing.
+  # A local gesture can retry a blocked Play only while the room is playing.
   defp show_enable?(state) do
-    state.connected and state.desired != nil and state.desired.video_id != nil and
+    state.sample.blocked and state.connected and state.desired != nil and
+      state.desired.playing and state.desired.video_id != nil and
+      get_in(state.desired, [:video_source, :kind]) != "slippi_replay" and
       get_in(state.desired, [:video_source, :available]) != false and
-      state.sample.ready and not state.sample.live and state.sample.error == "" and
-      (state.sample.blocked or
-         (not state.enabled and (not can_play?(state) or state.desired.playing)))
+      state.sample.ready and not state.sample.live and state.sample.error == ""
   end
 
   defp status(state, show_enable) do
     cond do
       not state.connected ->
-        "Join the room to follow its playback."
+        nil
 
       state.desired == nil or state.desired.video_id == nil ->
-        if(controller?(state),
+        if(can_select_source?(state),
           do: nil,
           else: "Waiting for the controller to choose a video."
         )
@@ -223,7 +231,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
       state.sample.error != "" ->
         "Playback is unavailable on this device. Retry or choose another video."
 
-      state.sample.blocked ->
+      show_enable ->
         "Your browser blocked playback. Enable playback on this device."
 
       not state.sample.ready and player_error(state) != "" ->
@@ -232,16 +240,14 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
       not state.sample.ready ->
         "Preparing the selected video…"
 
-      show_enable ->
-        "Enable playback on this device to follow the video."
-
       true ->
         nil
     end
   end
 
-  def event(state, event, params) do
-    {state, effects} = transition(state, event, params)
+  def event(previous, event, params) do
+    {state, effects} = transition(previous, event, params)
+    {state, effects} = apply_room_volume(previous, state, effects)
     {expect_player(state, effects), effects}
   end
 
@@ -252,6 +258,8 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
         loaded_video: nil,
         sample: local_sample(state),
         native: PlaybackIntent.new(),
+        volume_sync: :align,
+        next_volume_at: 0,
         pending: nil,
         queued: nil,
         preview: nil,
@@ -273,7 +281,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
           self_id: params.self_id,
           desired: params.snapshot,
           sample: local_sample(state),
-          enabled: state.resume_enabled
+          enabled: true
       }
 
       {state, effects} = reconcile(state)
@@ -286,14 +294,11 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
 
   defp transition(state, :stopped, params) do
     if params.room_generation >= state.room_generation do
-      resume = params.mode == "recover" and (state.enabled or state.resume_enabled)
-
       next = %{
         new(state.room_id)
         | generation: params.generation,
           room_generation: params.room_generation,
-          sample: local_sample(state),
-          resume_enabled: resume
+          sample: local_sample(state)
       }
 
       {next, []}
@@ -322,6 +327,12 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
       do: snapshot(%{state | snapshot_request: nil, calibrated: false, force_seek: true}),
       else: {state, []}
   end
+
+  # A late timer sample must not overwrite a newer native volumechange while
+  # the room is acknowledging the drag.
+  defp handle(%{sample: %{sample_id: last}} = state, :sample, %{sample_id: id})
+       when id <= last,
+       do: {state, []}
 
   defp handle(state, :sample, sample) do
     delay = youtube_seek_delay(state, sample)
@@ -355,6 +366,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
         },
         else: state
 
+    {state, volume_effects} = sync_volume(state)
     {state, native_effects} = infer(state)
     {state, effects} = continue(state, true)
 
@@ -363,7 +375,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
         do: snapshot(state),
         else: {state, []}
 
-    {state, native_effects ++ effects ++ poll}
+    {state, volume_effects ++ native_effects ++ effects ++ poll}
   end
 
   defp handle(state, :local_replay, %{source: source}) do
@@ -416,7 +428,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
   defp handle(state, :source, %{value: value}), do: {%{state | source: value, error: ""}, []}
 
   defp handle(state, :select, %{source: source}) do
-    if controller?(state) and state.pending == nil and not state.loading do
+    if can_select_source?(state) and state.pending == nil and not state.loading do
       id = state.source_request + 1
 
       {%{state | source: source, loading: true, source_request: id, error: ""},
@@ -427,7 +439,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
   end
 
   defp handle(state, :resolved, params) do
-    if params.request == state.source_request and state.loading and controller?(state) do
+    if params.request == state.source_request and state.loading and can_select_source?(state) do
       state = %{
         state
         | loading: false,
@@ -456,21 +468,13 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
   end
 
   defp handle(state, :enable, _) do
-    state = %{
-      state
-      | enabled: true,
-        native: PlaybackIntent.reset()
-    }
-
-    # Execute play directly in this local gesture rather than awaiting the room.
-    effects =
-      if state.sample.ready and not state.sample.live and state.sample.error == "" and
-           state.desired != nil and state.desired.playing,
-         do: [{:native, "play", nil}],
-         else: []
-
-    {state, more} = reconcile(%{state | last_transport: -10000})
-    {state, effects ++ more}
+    # Retry directly in the local gesture, without changing the room timeline.
+    if show_enable?(state) do
+      {%{state | enabled: true, native: PlaybackIntent.reset(), next_check: 0},
+       [{:native, "play", nil}]}
+    else
+      {state, []}
+    end
   end
 
   defp handle(state, :toggle, _) do
@@ -535,13 +539,34 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
   end
 
   defp handle(state, :volume, %{volume: volume}) when is_number(volume) do
-    volume = max(0, min(100, volume))
-    {%{state | sample: %{state.sample | volume: volume}}, [{:native, "volume", volume}]}
+    volume = round(max(0, min(100, volume)))
+
+    cond do
+      solo?(state) ->
+        {%{state | sample: %{state.sample | volume: volume}}, [{:native, "volume", volume}]}
+
+      can_play?(state) and volume_available?(state) and
+          not match?(%{request: _}, state.volume_sync) ->
+        submit_volume(state, volume, state.desired.muted, false)
+
+      true ->
+        {state, []}
+    end
   end
 
   defp handle(state, :mute, _) do
-    value = not state.sample.muted
-    {%{state | sample: %{state.sample | muted: value}}, [{:native, "mute", value}]}
+    cond do
+      solo?(state) ->
+        value = not state.sample.muted
+        {%{state | sample: %{state.sample | muted: value}}, [{:native, "mute", value}]}
+
+      can_play?(state) and volume_available?(state) and
+          not match?(%{request: _}, state.volume_sync) ->
+        submit_volume(state, state.desired.volume, not state.desired.muted, false)
+
+      true ->
+        {state, []}
+    end
   end
 
   defp handle(state, :snapshot_result, params) do
@@ -581,6 +606,15 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
       end
     else
       {state, []}
+    end
+  end
+
+  defp handle(%{volume_sync: %{request: id}} = state, :control_result, %{request: id} = params) do
+    if params.status == "ok" do
+      {state, _} = accept(state, params.result)
+      reconcile(state)
+    else
+      snapshot(%{state | volume_sync: :align, snapshot_request: nil})
     end
   end
 
@@ -627,6 +661,116 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
 
   defp local_sample(state),
     do: Map.merge(empty_sample(), Map.take(state.sample, [:volume, :muted]))
+
+  defp volume_available?(state) do
+    state.connected and state.desired != nil and state.desired.video_id != nil and
+      state.sample.ready and
+      state.sample.video_id == state.desired.video_id and state.sample.error == "" and
+      not state.sample.live and get_in(state.desired, [:video_source, :kind]) != "slippi_replay" and
+      get_in(state.desired, [:video_source, :available]) != false
+  end
+
+  # Acknowledgements can arrive mid-drag. Only the latest native reading
+  # matters, and it must be sent against the newly accepted revision.
+  defp apply_room_volume(
+         %{volume_sync: %{request: _, native: true}},
+         %{volume_sync: :ready} = state,
+         effects
+       ) do
+    {state, volume_effects} = sync_volume(state)
+    {state, volume_effects ++ effects}
+  end
+
+  # A muted or backgrounded follower may not produce another sample for some
+  # time. Apply the new room level on receipt, then verify it on the next sample.
+  # Local slider acknowledgements already have :ready and must not undo a drag.
+  defp apply_room_volume(
+         %{desired: %{volume_revision: old, muted: muted} = prior, generation: generation},
+         %{
+           desired: %{volume_revision: revision, muted: current},
+           generation: generation,
+           volume_sync: :align
+         } =
+           state,
+         effects
+       )
+       when revision > old or muted != current do
+    if volume_available?(state), do: restore_volume(state, effects, prior), else: {state, effects}
+  end
+
+  defp apply_room_volume(_previous, state, effects), do: {state, effects}
+
+  defp restore_volume(state, effects, prior \\ nil) do
+    # Consecutive room updates may arrive before the player reports the first write.
+    prior = prior || state.sample
+    desired = state.desired
+
+    effects =
+      if prior.muted != desired.muted or state.sample.muted != desired.muted,
+        do: [{:native, "mute", desired.muted} | effects],
+        else: effects
+
+    effects =
+      if prior.volume != desired.volume or abs(state.sample.volume - desired.volume) >= 0.0001,
+        do: [{:native, "volume", desired.volume} | effects],
+        else: effects
+
+    {%{state | volume_sync: %{retry_at: state.sample.now + 300}}, effects}
+  end
+
+  # Wait for the native player to report the room level before interpreting
+  # changes as input. In particular, iframe writes take effect asynchronously.
+  defp sync_volume(state) do
+    sync = state.volume_sync
+    now = state.sample.now
+    volume = round(state.sample.volume)
+
+    cond do
+      solo?(state) or not volume_available?(state) or match?(%{request: _}, sync) ->
+        {state, []}
+
+      state.sample.muted == state.desired.muted and
+          abs(state.sample.volume - state.desired.volume) < 0.0001 ->
+        {%{state | volume_sync: :ready}, []}
+
+      match?(%{retry_at: _}, sync) and now < sync.retry_at ->
+        {state, []}
+
+      sync == :align or match?(%{retry_at: _}, sync) or not can_play?(state) ->
+        restore_volume(state, [])
+
+      state.sample.hidden and sync != :queued and now >= state.next_volume_at ->
+        restore_volume(state, [])
+
+      state.sample.muted != state.desired.muted ->
+        submit_volume(state, volume, state.sample.muted, true)
+
+      volume == state.desired.volume ->
+        {%{state | volume_sync: :ready}, []}
+
+      # Limit the send rate without restarting the clock on every movement.
+      # A later sample will flush the final value even after the pointer stops.
+      now < state.next_volume_at and volume not in [0, 100] ->
+        {%{state | volume_sync: :queued}, []}
+
+      true ->
+        submit_volume(state, volume, state.sample.muted, true)
+    end
+  end
+
+  defp submit_volume(state, volume, muted, native?) do
+    id = state.serial + 1
+    guards = Map.take(state.desired, [:epoch, :revision, :authority_revision, :volume_revision])
+    payload = Map.merge(guards, %{op: "volume", volume: volume, muted: muted})
+    sync = %{request: id, volume: volume, muted: muted, native: native?}
+
+    {%{
+       state
+       | serial: id,
+         volume_sync: sync,
+         next_volume_at: state.sample.now + @volume_interval_ms
+     }, [{:control, payload, id}]}
+  end
 
   # Measure only a commanded seek that buffered and then resumed at its destination.
   # A pause, unrelated buffering, or a user's native seek is not a latency sample.
@@ -724,6 +868,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
     fresh =
       old == nil or
         (incoming.epoch == old.epoch and
+           Map.get(incoming, :volume_revision, 0) >= Map.get(old, :volume_revision, 0) and
            (incoming.revision > old.revision or
               (incoming.revision == old.revision and incoming.server_time_ms >= old.server_time_ms)))
 
@@ -771,14 +916,34 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
             )
       }
 
-      {next, true}
+      volume_sync =
+        cond do
+          authority_changed or availability_changed or old == nil or
+            incoming.video_id != old.video_id or (can_play?(state) and not can_play?(next)) ->
+            :align
+
+          Map.get(incoming, :volume_revision) == Map.get(old, :volume_revision) and
+              Map.get(incoming, :muted) == Map.get(old, :muted) ->
+            state.volume_sync
+
+          match?(%{request: _, native: true}, state.volume_sync) and
+            incoming.volume == state.volume_sync.volume and
+              incoming.muted == state.volume_sync.muted ->
+            :ready
+
+          true ->
+            :align
+        end
+
+      {%{next | volume_sync: volume_sync}, true}
     else
       {state, false}
     end
   end
 
   defp submit(state, command) do
-    if can_play?(state) and (command.op != "video" or controller?(state)) and state.pending == nil and
+    if if(command.op == "video", do: can_select_source?(state), else: can_play?(state)) and
+         state.pending == nil and
          (state.desired != nil or command.op == "video") do
       now = state.sample.now
       state = %{state | error: "", queued: nil}
@@ -824,11 +989,14 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
               %{next | playing: false}
           end
 
-        reconcile(%{
+        state = %{
           state
           | desired: next,
             force_seek: command.op in ["video", "seek", "set_playback"]
-        })
+        }
+
+        # Only explicit solo YouTube selections start muted, including reselections.
+        if command.op == "video", do: load_video(state, true), else: reconcile(state)
       else
         id = state.serial + 1
 
@@ -910,28 +1078,14 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
         {state, []}
 
       id != state.loaded_video ->
-        {%{
-           state
-           | loaded_video: id,
-             youtube_seek_delay: 0.0,
-             youtube_recovery_revision: nil,
-             youtube_recovery_at: nil,
-             sample: %{
-               state.sample
-               | ready: false,
-                 duration: 0,
-                 position: 0,
-                 buffering_since: nil
-             },
-             native: PlaybackIntent.reset()
-         }, [{:load, id}]}
+        load_video(state, load_muted?(state))
 
       not fresh? or (state.sample.hidden and state.sample.muted) ->
         {state, []}
 
       not state.sample.preparing and state.sample.video_id not in ["", id] and
           state.sample.error == "" ->
-        {%{state | native: PlaybackIntent.reset()}, [{:load, id}]}
+        {%{state | native: PlaybackIntent.reset()}, [{:load, id, load_muted?(state)}]}
 
       recover_youtube?(state) ->
         position = target(state, now)
@@ -959,11 +1113,35 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
         {state, []}
 
       state.sample.video_id != id ->
-        {%{state | native: PlaybackIntent.reset()}, [{:load, id}]}
+        {%{state | native: PlaybackIntent.reset()}, [{:load, id, load_muted?(state)}]}
 
       true ->
         correct(state)
     end
+  end
+
+  defp load_muted?(state), do: Map.get(state.desired, :muted, state.sample.muted)
+
+  defp load_video(state, muted) do
+    id = state.desired.video_id
+
+    {%{
+       state
+       | loaded_video: id,
+         volume_sync: :align,
+         youtube_seek_delay: 0.0,
+         youtube_recovery_revision: nil,
+         youtube_recovery_at: nil,
+         sample: %{
+           state.sample
+           | ready: false,
+             blocked: false,
+             duration: 0,
+             position: 0,
+             buffering_since: nil
+         },
+         native: PlaybackIntent.reset()
+     }, [{:load, id, muted}]}
   end
 
   defp recover_youtube?(state) do
@@ -1052,6 +1230,13 @@ defmodule ReviewProjectWeb.Hologram.PlaybackState do
       else
         target
       end
+
+    # YouTube's seekTo starts a cued video unless the player is paused first.
+    effects =
+      if seek and not playing and state.sample.state in [-1, 5] and
+           get_in(state.desired, [:video_source, :kind]) in [nil, "youtube"],
+         do: effects ++ [{:native, "pause", nil}],
+         else: effects
 
     effects = effects ++ if(seek, do: [{:native, "seek", seek_position}], else: [])
     state = if seek, do: %{state | last_seek: now}, else: state

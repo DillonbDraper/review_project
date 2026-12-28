@@ -24,7 +24,7 @@ defmodule ReviewProjectWeb.Hologram.VideoPanelTest do
     unjoined = VideoPanel.init(%{room_id: "room"}, %Component{}, %Server{})
 
     for component <- [unjoined, room_video("guest")] do
-      assert Enum.count(LazyHTML.query(document(component), "#select-source[disabled]")) == 1
+      assert Enum.count(LazyHTML.query(document(component), "#select-source")) == 0
       refute VideoPanel.action(:open_replay, %{}, component).state.replay_open
     end
   end
@@ -139,20 +139,16 @@ defmodule ReviewProjectWeb.Hologram.VideoPanelTest do
     unjoined = VideoPanel.init(%{room_id: "room"}, %Component{}, %Server{})
 
     for component <- [unjoined, room_video("guest")] do
-      assert Enum.count(LazyHTML.query(document(component), "#select-source[disabled]")) == 1
-
-      assert Enum.count(LazyHTML.query(document(component), "#share-availability:not([hidden])")) ==
-               1
-
+      assert Enum.empty?(LazyHTML.query(document(component), "#select-source"))
       assert VideoPanel.action(:open_share, %{}, component) == component
       assert VideoPanel.action(:create_share_room, %{}, component) == component
     end
 
-    assert LazyHTML.text(LazyHTML.query(document(unjoined), "#share-availability")) =~
-             "Join or reconnect"
+    assert Enum.empty?(
+             LazyHTML.query(document(unjoined), "#share-availability, #replay-availability")
+           )
 
-    assert LazyHTML.text(LazyHTML.query(document(room_video("guest")), "#share-availability")) =~
-             "playback controller"
+    assert LazyHTML.text(LazyHTML.query(document(unjoined), "#video-playback-status")) == ""
   end
 
   test "popover positioning waits for native opening and preserves playback state" do
@@ -185,6 +181,9 @@ defmodule ReviewProjectWeb.Hologram.VideoPanelTest do
           room_id: "room",
           epoch: "epoch",
           revision: 1,
+          volume: 80,
+          muted: false,
+          volume_revision: 0,
           authority_revision: 1,
           controller_id: "host",
           video_id: "M7lc1UVf-VE",
@@ -199,6 +198,49 @@ defmodule ReviewProjectWeb.Hologram.VideoPanelTest do
     )
   end
 
+  test "message seeks recheck identity, readiness and playback handoff before submission" do
+    guest = room_video("guest")
+    playback = guest.state.playback
+    desired = playback.desired
+    media = %{video_id: desired.video_id, epoch: desired.epoch, position: 2.567}
+    seek = fn panel, ref -> VideoPanel.action(:seek_message, %{media: ref}, panel) end
+    sample = %{playback.sample | ready: true, duration: 60, video_id: desired.video_id, state: 2}
+
+    {playback, _} = PlaybackState.event(playback, :sample, sample)
+    ready = Component.put_state(guest, Map.put(PlaybackState.view(playback), :playback, playback))
+
+    assert seek.(ready, media) == ready
+    preparing = room_video()
+    assert seek.(preparing, media) == preparing
+
+    handoff = %{desired | controller_id: "guest", authority_revision: 2, revision: 2}
+
+    roster = fn panel, snapshot ->
+      VideoPanel.action(
+        :room_event,
+        %{kind: :roster, room_generation: 1, snapshot: snapshot},
+        panel
+      )
+    end
+
+    controller = roster.(ready, handoff)
+    assert controller.next_action.params.context.can_play
+    refute controller.next_action.params.context.owner
+    assert seek.(controller, %{media | epoch: "other"}) == controller
+    assert seek.(controller, %{media | video_id: "other"}) == controller
+    submitted = seek.(controller, media)
+    assert submitted.state.playback.pending.command == %{op: "seek", position: 2.567}
+
+    assert submitted.state.playback.pending.guards == %{
+             epoch: desired.epoch,
+             authority_revision: 2,
+             revision: 2
+           }
+
+    reclaimed = roster.(controller, %{desired | authority_revision: 3, revision: 3})
+    assert seek.(reclaimed, media) == reclaimed
+  end
+
   test "routine playback and pending commands take no status row in solo or room review" do
     solo = VideoPanel.init(%{}, %Component{}, %Server{}) |> select("M7lc1UVf-VE")
 
@@ -211,10 +253,9 @@ defmodule ReviewProjectWeb.Hologram.VideoPanelTest do
       state = component.state.playback
       sample = %{state.sample | ready: true, state: 5, video_id: state.desired.video_id}
       {ready, _} = PlaybackState.event(state, :sample, sample)
-      {enabled, _} = PlaybackState.event(ready, :enable, %{})
-      {playing, _} = PlaybackState.event(enabled, :toggle, %{})
+      {playing, _} = PlaybackState.event(ready, :toggle, %{})
 
-      for playback <- [enabled, playing] do
+      for playback <- [ready, playing] do
         doc = document(Component.put_state(component, PlaybackState.view(playback)))
 
         assert Enum.empty?(
@@ -302,7 +343,7 @@ defmodule ReviewProjectWeb.Hologram.VideoPanelTest do
       source = %{kind: kind, id: "one", name: "clip.mp4"}
       desired = Map.put(playback.desired, :video_source, source)
       sample = %{playback.sample | ready: true, state: 3, buffering_since: 0, now: 1000}
-      view = PlaybackState.view(%{playback | desired: desired, sample: sample, enabled: true})
+      view = PlaybackState.view(%{playback | desired: desired, sample: sample})
       doc = document(Component.put_state(component, view))
 
       assert LazyHTML.text(LazyHTML.query(doc, ".source-badge")) == label
@@ -333,8 +374,9 @@ defmodule ReviewProjectWeb.Hologram.VideoPanelTest do
   end
 
   test "native video keeps local enable and retry actions available when needed" do
-    component = room_video()
+    component = room_video("guest")
     state = component.state.playback
+    state = %{state | desired: %{state.desired | playing: true}}
     sample = %{state.sample | ready: true, state: 5}
 
     render = fn sample ->
@@ -402,7 +444,7 @@ defmodule ReviewProjectWeb.Hologram.VideoPanelTest do
 
   test "room playback is unavailable before admission and forged selection events do not resolve" do
     component = VideoPanel.init(%{room_id: "room"}, %Component{}, %Server{})
-    assert Enum.count(LazyHTML.query(document(component), "#select-source[disabled]")) == 1
+    assert Enum.count(LazyHTML.query(document(component), "#select-source")) == 0
     assert Enum.empty?(LazyHTML.query(document(component), ".playback-controls"))
     attempted = VideoPanel.action(:load_video, %{event: %{"source" => "M7lc1UVf-VE"}}, component)
     assert attempted.next_command == nil
@@ -454,7 +496,7 @@ defmodule ReviewProjectWeb.Hologram.VideoPanelTest do
 
   test "followers can view the selected link but cannot open the switch modal" do
     follower = room_video("guest")
-    assert Enum.count(LazyHTML.query(document(follower), "#select-source[disabled]")) == 1
+    assert Enum.count(LazyHTML.query(document(follower), "#select-source")) == 0
     refute VideoPanel.action(:open_switch, %{}, follower).state.switch_open
   end
 

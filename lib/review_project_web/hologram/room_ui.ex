@@ -1,6 +1,15 @@
 defmodule ReviewProjectWeb.Hologram.RoomUI do
   @moduledoc "Shared presentation and client validation for the Hologram room workspace."
 
+  def message_media_available?(media, context) do
+    media != nil and context.available and
+      media.epoch == context.epoch and media.video_id == context.video_id
+  end
+
+  def can_seek_message?(media, context) do
+    context.ready and context.can_play and message_media_available?(media, context)
+  end
+
   def display_name(raw) when is_binary(raw) do
     name = String.trim(raw)
     chars = String.to_charlist(name)
@@ -19,6 +28,37 @@ defmodule ReviewProjectWeb.Hologram.RoomUI do
 
   def invitation_url(origin, id, token),
     do: origin <> "/rooms/" <> id <> "#invitation=" <> URI.encode_www_form(token)
+
+  @permissions [
+    {:microphone, "You can now use your microphone.", "Your microphone access was revoked."},
+    {:playback, "You can now control playback.", "You can no longer control playback."},
+    {:drawing, "You can now draw on shared videos and replays.", "You can no longer draw."},
+    {:source, "You can now change the video source.",
+     "You can no longer change the video source."}
+  ]
+
+  # Hologram reuses list elements by position. Keep a stable slot for each
+  # permission so that adding or removing a sibling never resets its timer.
+  def toast_slots(toasts) do
+    for {key, _, _} <- @permissions do
+      Enum.find(toasts, &(&1.permission == key))
+    end
+  end
+
+  def permission_toasts(previous, current, revision) do
+    for {key, granted, revoked} <- @permissions,
+        Map.get(current, key) != Map.get(previous, key) do
+      enabled = Map.get(current, key)
+
+      %{
+        id: "toast-#{key}-#{revision}",
+        revision: revision,
+        permission: key,
+        variant: if(enabled, do: "granted", else: "revoked"),
+        message: if(enabled, do: granted, else: revoked)
+      }
+    end
+  end
 
   def error(%{reason: "validation", errors: errors}) do
     Enum.map_join(errors, " ", fn {field, messages} ->
@@ -56,20 +96,14 @@ defmodule ReviewProjectWeb.Hologram.RoomUI do
       "not_joined" ->
         "The room restarted. Please join again."
 
-      "authentication_required" ->
-        "Sign in as the host, or use a full invitation link to join as a guest."
-
-      "forbidden" ->
-        "Only the room’s host can do that."
-
       "session_expired" ->
         "Your sign-in expired. Sign in again to rejoin."
 
       "joined_another_tab" ->
-        "Your seat moved to another tab. Join here to move it back."
+        "You have joined the room in another tab.  Close this tab or rejoin in it to continue."
 
       "left" ->
-        "You left the room."
+        ""
 
       _ ->
         "Couldn’t connect to the room. Please try again."

@@ -89,6 +89,9 @@ export function createPlaybackNative(env = globalThis) {
   const sample = (r) => {
     if (!current(r)) return;
     const values = read();
+    // Timer and native event callbacks can share a timestamp and reach
+    // Hologram out of order. Record capture order before dispatch.
+    values.sample_id = ++r.sampleId;
     if(env.dispatchEvent)env.dispatchEvent(new env.CustomEvent("review:player-sample",{detail:values}));
     Object.assign(r.host.dataset, {
       generation: String(r.generation),
@@ -117,6 +120,7 @@ export function createPlaybackNative(env = globalThis) {
       error: "",
       volume,
       muted,
+      sampleId: 0,
       seekCount: 0,
     });
     if (!r.host) {
@@ -132,19 +136,29 @@ export function createPlaybackNative(env = globalThis) {
       videoId: "",
     });
     r.timer = setInterval(() => {
-      if (current(r) && r.active) sample(r);
+      if (!current(r) || !r.active) return;
+      if (r.refreshMuteAt != null && now() >= r.refreshMuteAt) {
+        r.refreshMuteAt = null;
+        // YouTube builds its speaker button after PLAYING. Only refresh a
+        // still-muted player so an intervening unmute always wins.
+        if (r.muted && r.player?.isMuted()) r.player.mute();
+      }
+      sample(r);
     }, 100);
     return generation;
   };
-  const load = (expected, videoId, source = null, frameAt = null, resume = null) => {
+  const load = (expected, videoId, source = null, frameAt = null, resume = null, roomVolume = null, muted = null) => {
     const r = resource;
     if (!r || r.generation !== expected || !current(r)) return;
     if(env.dispatchEvent)env.dispatchEvent(new env.CustomEvent("review:player-reset"));
     const priorSample = read();
     if(priorSample) {r.volume=priorSample.volume;r.muted=priorSample.muted;}
+    if (roomVolume != null) r.volume = roomVolume;
+    if (muted != null) r.muted = muted;
     r.youtubeErrorCode = null;
     r.recoveryDuration = resume ? priorSample?.duration : 0;
     r.resume = resume;
+    r.refreshMuteAt = null;
     r.pauseOnStart = resume?.playing === false;
     if (resume) {
       r.loadVersion = (r.loadVersion || 0) + 1;
@@ -219,7 +233,12 @@ export function createPlaybackNative(env = globalThis) {
         unMute: () => { video.muted = false; },
         playVideo: () => {
           const pending = video.play();
-          pending?.catch(() => { if (current(r) && r.frame === video) { r.blocked = true; sample(r); } });
+          pending?.catch(error => {
+            if (!validLoad() || r.frame !== video || error.name === "AbortError") return;
+            if (error.name === "NotAllowedError") r.blocked = true;
+            else r.error = "file_playback_failed";
+            sample(r);
+          });
         },
         pauseVideo: () => video.pause(),
         seekTo: value => { video.currentTime = value; },
@@ -235,7 +254,7 @@ export function createPlaybackNative(env = globalThis) {
           if (!current(r) || r.frame !== video) return;
           r.ready = video.readyState >= 1;
           r.preparing = !r.ready;
-          if (event === "error") r.error = "This video could not be played. Retry playback or choose another source.";
+          if (event === "error") r.error = "file_playback_failed";
           if (event === "play") r.blocked = false;
           sample(r);
         });
@@ -262,6 +281,9 @@ export function createPlaybackNative(env = globalThis) {
     r.blocked = false;
     r.preparing = true;
     if (r.player && r.ready) {
+      if (roomVolume != null) r.player.setVolume(roomVolume);
+      if (r.muted) r.player.mute();
+      else r.player.unMute();
       r.player.cueVideoById({ videoId, startSeconds: 0 });
       sample(r);
       return;
@@ -308,6 +330,7 @@ export function createPlaybackNative(env = globalThis) {
               r.ready = true;
               r.player.setVolume(r.volume);
               if (r.muted || r.pauseOnStart) r.player.mute();
+              else r.player.unMute();
               // A cued thumbnail has no decoded frame. For a paused recovery
               // start silently and wait for the player to actually pause.
               if (r.resume && r.resume === resume) r.player.playVideo();
@@ -324,6 +347,7 @@ export function createPlaybackNative(env = globalThis) {
                     r.preparing = false;
                     if (!r.muted) r.player.unMute();
                   } else if (state === 1 || (state === 5 && !r.resume)) r.preparing = false;
+                  if (state === 1 && !r.pauseOnStart && r.muted) r.refreshMuteAt = now() + 300;
                 }
                 if (state === 1) r.blocked = false;
                 sample(r);
@@ -367,7 +391,12 @@ export function createPlaybackNative(env = globalThis) {
       r.seekCount++;
       r.player.seekTo(value, true);
     } else if (operation === "rate" && r.provider === "local_file") r.player.setPlaybackRate(value);
-    else if (operation === "volume") r.player.setVolume(value);
+    else if (operation === "volume") {
+      // setVolume can reset YouTube's button to "Mute" while audio stays muted.
+      const muted = r.provider === "youtube" && r.player.isMuted();
+      r.player.setVolume(value);
+      if (muted) r.player.mute();
+    }
     else if (operation === "mute" && !r.pauseOnStart) value ? r.player.mute() : r.player.unMute();
   };
   const mount = () => {

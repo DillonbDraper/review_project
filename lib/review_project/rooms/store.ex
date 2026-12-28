@@ -66,21 +66,30 @@ defmodule ReviewProject.Rooms.Store do
   end
 
   def rotate_invitation(scope, id, now) do
+    with {:ok, %{token: token}} <- rotate_invitation_with_id(scope, id, now), do: {:ok, token}
+  end
+
+  def rotate_invitation_with_id(scope, id, now),
+    do: update_invitation(scope, id, now, :replace)
+
+  def lock_room(scope, id, now), do: update_invitation(scope, id, now, :lock)
+
+  defp update_invitation(scope, id, now, operation) do
     Repo.transact(fn ->
       with {:ok, room} <- lock_room(id),
            :ok <- authorize_owner(scope, room),
            :ok <- require_open(room) do
-        replace_invitation(room.id, now)
+        revoke_invitations(room.id, now)
+        if operation == :lock, do: {:ok, nil}, else: insert_invitation(room.id)
       end
     end)
   end
 
-  defp replace_invitation(id, now) do
-    revoke_invitations(id, now)
+  defp insert_invitation(id) do
     token = invitation_token()
 
-    with {:ok, _} <- Repo.insert(invitation_changeset(id, token)) do
-      {:ok, token}
+    with {:ok, invitation} <- Repo.insert(invitation_changeset(id, token)) do
+      {:ok, %{id: invitation.id, token: token}}
     end
   end
 
@@ -271,7 +280,7 @@ defmodule ReviewProject.Rooms.Store do
     end)
   end
 
-  def append_message(id, seat_id, generation, attrs) do
+  def append_message(id, seat_id, generation, attrs, media \\ nil) do
     Repo.transact(fn ->
       with {:ok, room} <- lock_room(id),
            :ok <- require_open(room),
@@ -279,7 +288,11 @@ defmodule ReviewProject.Rooms.Store do
            :ok <- require_connected(seat) do
         message = %ChatRoomMessage{
           sender_seat_id: seat.id,
-          sender_display_name: seat.display_name
+          sender_display_name: seat.display_name,
+          media_epoch: media && media.epoch,
+          media_video_id: media && media.video_id,
+          media_position: media && media.position,
+          media_frame_index: media && media.frame_index
         }
 
         insert_message(room, message, attrs)

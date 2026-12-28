@@ -84,6 +84,24 @@ defmodule ReviewProject.Rooms.StoreTest do
     end
   end
 
+  test "locking blocks new guests until the owner creates a fresh invitation" do
+    %{scope: scope, room: room, invitation_token: old} = room_fixture()
+    guest = browser_identity()
+    assert {:ok, _} = Store.admit(nil, room.id, guest, old, "Guest", now())
+    assert {:error, :forbidden} = Rooms.lock_room(owner_scope(), room.id)
+    assert Store.valid_invitation?(room.id, old)
+    assert {:ok, nil} = Rooms.lock_room(scope, room.id)
+    assert is_nil(Store.active_invitation(room.id))
+    assert {:ok, _} = Store.admit(nil, room.id, guest, old, "Guest", now())
+
+    assert {:error, :invalid_invitation} =
+             Store.admit(nil, room.id, browser_identity(), old, "New", now())
+
+    assert {:ok, fresh} = Rooms.rotate_invitation(scope, room.id)
+    refute Store.valid_invitation?(room.id, old)
+    assert {:ok, _} = Store.admit(nil, room.id, browser_identity(), fresh, "New", now())
+  end
+
   test "rotation invalidates the old invitation and only the owner can rotate" do
     %{scope: scope, room: room, invitation_token: old} = room_fixture()
     assert {:error, :forbidden} = Rooms.rotate_invitation(owner_scope(), room.id)

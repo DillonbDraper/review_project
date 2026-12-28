@@ -13,6 +13,10 @@ defmodule ReviewProject.Rooms.ChatRoomMessage do
     field :sequence, :integer
     field :body, :string
     field :kind, :string, default: "user"
+    field :media_epoch, Ecto.UUID
+    field :media_video_id, :string
+    field :media_position, :float
+    field :media_frame_index, :integer
     belongs_to :drawing, ReviewProject.Rooms.Drawing
     timestamps(type: :utc_datetime_usec, updated_at: false)
   end
@@ -33,6 +37,18 @@ defmodule ReviewProject.Rooms.ChatRoomMessage do
       :inserted_at
     ])
     |> Map.put(:drawing, reference)
+    |> Map.put(:media, media_reference(message))
+  end
+
+  defp media_reference(%{media_epoch: nil}), do: nil
+
+  defp media_reference(message) do
+    %{
+      epoch: message.media_epoch,
+      video_id: message.media_video_id,
+      position: message.media_position,
+      frame_index: message.media_frame_index
+    }
   end
 
   def changeset(message, attrs) do

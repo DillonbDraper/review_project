@@ -36,6 +36,44 @@ defmodule ReviewProject.Rooms.SessionFileTest do
      })}
   end
 
+  test "chat captures the shared file clock, including paused and ended positions", c do
+    chat = fn -> request(c, c.guest, {:chat, %{body: "Here"}}) end
+    assert {:ok, %{media: nil}} = chat.()
+    {:ok, selected} = request(c, c.owner, {:file_offer, offer_params(c)})
+    assert {:ok, %{media: media}} = chat.()
+    assert media.position == 0.0
+    assert media.video_id == selected.video_id
+    assert media.epoch == selected.epoch
+    assert media.frame_index == nil
+
+    {:ok, _} = control(c, c.owner, %{"op" => "play"})
+    advance(c, 1234)
+    assert {:ok, %{media: %{position: 1.234}}} = chat.()
+    {:ok, _} = control(c, c.owner, %{"op" => "pause"})
+    advance(c, 1000)
+    assert {:ok, %{media: %{position: 1.234}}} = chat.()
+    {:ok, _} = control(c, c.owner, %{"op" => "play"})
+    advance(c, 60000)
+    assert {:ok, %{media: %{position: 60.0}}} = chat.()
+    advance(c, 3_600_000)
+    assert {:ok, %{media: nil}} = chat.()
+  end
+
+  test "chat retains the exact replay time and corresponding frame", c do
+    :sys.replace_state(c.session, fn state ->
+      source = %{kind: "slippi_replay", id: Ecto.UUID.generate(), duration: 60.0}
+      %{state | timeline: ReviewProject.Rooms.Timeline.select_replay(state.timeline, source, 0)}
+    end)
+
+    {:ok, _} = control(c, c.owner, %{"op" => "seek", "position" => 2.501})
+
+    assert {:ok, %{media: %{position: 2.501, frame_index: 150} = media}} =
+             request(c, c.guest, {:chat, %{body: "Frame"}})
+
+    assert media.video_id == snapshot(c).video_id
+    assert {:ok, [%{media: ^media}]} = request(c, c.owner, :history)
+  end
+
   test "only a guarded controller offer can replace the current source", c do
     params = offer_params(c)
 

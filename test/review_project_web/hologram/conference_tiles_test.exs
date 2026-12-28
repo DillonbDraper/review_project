@@ -2,91 +2,40 @@ defmodule ReviewProjectWeb.Hologram.ConferenceTilesTest do
   use ExUnit.Case, async: true
   alias ReviewProjectWeb.Hologram.{ConferencePeer, ConferenceState, ConferenceTiles}
 
-  test "tiles include self and connected members before any media or readiness event" do
+  test "reserved seats keep their place and color until the roster releases them" do
     state = state()
 
     assert [
-             %{id: "self", local?: true, video?: false},
-             %{id: "guest", local?: false, video?: false}
-           ] = ConferenceTiles.list(state)
+             %{id: "self", local?: true, slot: 0},
+             %{id: "away", connected: false, slot: 1, microphone?: false, speaking?: false},
+             %{id: "guest", local?: false, slot: 3}
+           ] =
+             ConferenceTiles.list(state)
 
-    assert Enum.all?(ConferenceTiles.list(state), &(&1.stream == nil))
-  end
+    assert length(ConferenceTiles.list(%{state | supported: false})) == 3
 
-  test "reserved disconnected seats stay out of the tile strip" do
-    state = state()
-    away = %{seat("away") | connected: false}
+    assert [%{id: "self"}, %{id: "guest", slot: 3}] =
+             ConferenceTiles.list(%{state | seats: List.delete_at(state.seats, 1)})
 
-    assert Enum.map(ConferenceTiles.list(%{state | seats: state.seats ++ [away]}), & &1.id) == [
-             "self",
-             "guest"
-           ]
-  end
-
-  test "camera arrival does not reorder participants or replace display names" do
-    state = state()
-    before = Enum.map(ConferenceTiles.list(state), &{&1.id, &1.name})
-    state = live_peer(state)
-    assert Enum.map(ConferenceTiles.list(state), &{&1.id, &1.name}) == before
-    assert Enum.at(ConferenceTiles.list(state), 1).video?
-  end
-
-  test "camera-off roster hides a live remote track and detaches its video binding" do
-    state = live_peer(state())
-
-    state = %{
-      state
-      | seats: Enum.map(state.seats, &%{&1 | conference: %{&1.conference | camera: false}})
-    }
-
-    [_, tile] = ConferenceTiles.list(state)
-    refute tile.video?
-    assert tile.stream == nil
-    assert tile.status == "Camera off"
-    assert state.peers["guest"].audio == "audio-element"
-  end
-
-  test "advertised camera waits for live received video instead of displaying stale frames" do
-    state = live_peer(state())
-    peer = %{state.peers["guest"] | video_active: false}
-    [_, tile] = ConferenceTiles.list(%{state | peers: %{"guest" => peer}})
-    refute tile.video?
-    assert tile.status == "Waiting for video…"
-    assert tile.stream == nil
-  end
-
-  test "local preview and microphone status use actual independent local devices" do
-    state =
-      put_in(state().devices["video"], %{
-        track: "local-video",
-        stream: "local-stream",
-        pending: false,
-        active: true
-      })
-
-    [tile, _] = ConferenceTiles.list(state)
-    assert tile.video?
-    assert tile.stream == "local-stream"
-    refute tile.microphone?
-    state = put_in(state.devices["video"].active, false)
-    [tile, _] = ConferenceTiles.list(state)
-    refute tile.video?
-    assert tile.stream == nil
-  end
-
-  test "disconnected peers show reconnecting with a black tile while remaining admitted" do
-    state = live_peer(state())
-    peer = %{state.peers["guest"] | connected: false, connection_state: "disconnected"}
-    [_, tile] = ConferenceTiles.list(%{state | peers: %{"guest" => peer}})
-    assert tile.status == "Reconnecting…"
-    refute tile.video?
-  end
-
-  test "unsupported calling retains named tiles and stopped membership clears them" do
-    state = %{state() | supported: false}
-    assert length(ConferenceTiles.list(state)) == 2
-    assert Enum.all?(ConferenceTiles.list(state), &(&1.status == "Calling unavailable"))
     assert ConferenceTiles.list(%{state | connected: false}) == []
+  end
+
+  test "simultaneous speakers are independent and a muted or disconnected peer is neutral" do
+    state = state()
+    state = put_in(state.microphone.active, true)
+    state = put_in(state.microphone.speaking, true)
+    guest = List.last(state.seats)
+    peer = %{ConferencePeer.new(guest, "self", "peer:1") | connected: true, speaking: true}
+    state = %{state | peers: %{"guest" => peer}, seats: [hd(state.seats), guest]}
+    assert Enum.all?(ConferenceTiles.list(state), & &1.speaking?)
+
+    muted = put_in(guest.conference.microphone, false)
+
+    assert [%{speaking?: true}, %{speaking?: false, microphone?: false}] =
+             ConferenceTiles.list(%{state | seats: [hd(state.seats), muted]})
+
+    state = put_in(state.peers["guest"].connected, false)
+    assert [%{speaking?: true}, %{speaking?: false}] = ConferenceTiles.list(state)
   end
 
   defp state do
@@ -94,35 +43,17 @@ defmodule ReviewProjectWeb.Hologram.ConferenceTilesTest do
       ConferenceState.new()
       | connected: true,
         self_id: "self",
-        seats: [seat("self"), seat("guest")]
+        seats: [seat("self", 0), %{seat("away", 1) | connected: false}, seat("guest", 3)]
     }
   end
 
-  defp seat(id),
+  defp seat(id, slot),
     do: %{
       id: id,
+      slot: slot,
       display_name: "Name #{id}",
       connected: true,
       connection_generation: 1,
-      conference: %{ready: false, generation: 0, camera: false, microphone: false}
+      conference: %{ready: true, generation: 1, microphone: true}
     }
-
-  defp live_peer(state) do
-    guest = %{
-      seat("guest")
-      | conference: %{ready: true, generation: 1, camera: true, microphone: true}
-    }
-
-    peer = %{
-      ConferencePeer.new(guest, "self", "peer:1")
-      | stream: "remote-stream",
-        audio: "audio-element",
-        connected: true,
-        connection_state: "connected",
-        video_track: "remote-video",
-        video_active: true
-    }
-
-    %{state | seats: [hd(state.seats), guest], peers: %{"guest" => peer}}
-  end
 end

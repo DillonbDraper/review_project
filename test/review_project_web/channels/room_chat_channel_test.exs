@@ -49,6 +49,31 @@ defmodule ReviewProjectWeb.RoomChatChannelTest do
     assert stored.sender_display_name == "Alex"
   end
 
+  test "the coordinator supplies the same YouTube time to sender, peers and history", ctx do
+    {:ok, %{snapshot: snapshot}, host} = join_room(ctx, ctx.scope, "Host")
+    {:ok, _, guest} = join_room(ctx, nil, "Guest")
+    video_id = "M7lc1UVf-VE"
+    ref = control(host, snapshot, %{"op" => "video", "video_id" => video_id})
+    assert_reply ref, :ok, selected
+    ref = control(host, selected, %{"op" => "seek", "position" => 154.567})
+    assert_reply ref, :ok, _
+
+    ref =
+      push(guest, "chat_send", %{
+        "body" => "Here",
+        "media_position" => 42,
+        "media" => %{"video_id" => "wrong", "position" => 42}
+      })
+
+    expected = %{epoch: snapshot.epoch, video_id: video_id, position: 154.567, frame_index: nil}
+    assert_reply ref, :ok, %{media: ^expected, body: "Here"}
+    assert_push "chat_message", %{media: ^expected}
+    assert_push "chat_message", %{media: ^expected}
+    assert {:ok, %{messages: [%{media: ^expected}]}, _} = join_room(ctx, nil, "Late")
+    ref = push(host, "chat_history", %{})
+    assert_reply ref, :ok, [%{media: ^expected}]
+  end
+
   test "late join and history refresh return the whole ordered conversation", ctx do
     {:ok, _, host} = join_room(ctx, ctx.scope, "Alex")
 
@@ -107,6 +132,18 @@ defmodule ReviewProjectWeb.RoomChatChannelTest do
 
     assert {:error, :not_joined} =
              Rooms.send_message(nil, ctx.room.id, %{body: "Stale"}, old.channel_pid)
+  end
+
+  defp control(socket, snapshot, command) do
+    push(
+      socket,
+      "control",
+      Map.merge(command, %{
+        "epoch" => snapshot.epoch,
+        "revision" => snapshot.revision,
+        "authority_revision" => snapshot.authority_revision
+      })
+    )
   end
 
   defp join_room(ctx, scope, name, identity \\ browser_identity()) do

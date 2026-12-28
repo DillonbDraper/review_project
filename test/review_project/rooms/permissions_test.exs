@@ -14,6 +14,7 @@ defmodule ReviewProject.Rooms.PermissionsTest do
     assert Permissions.for_seat(room, seat) == %{
              "microphone" => false,
              "drawing" => true,
+             "source" => false,
              "playback" => false
            }
 

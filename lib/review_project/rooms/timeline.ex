@@ -2,7 +2,17 @@ defmodule ReviewProject.Rooms.Timeline do
   @moduledoc false
 
   def new(now),
-    do: %{video_id: nil, video_source: nil, position: 0.0, playing: false, revision: 0, at: now}
+    do: %{
+      video_id: nil,
+      video_source: nil,
+      position: 0.0,
+      playing: false,
+      revision: 0,
+      at: now,
+      volume: 80,
+      muted: false,
+      volume_revision: 0
+    }
 
   def snapshot(timeline, now) do
     timeline
@@ -58,6 +68,36 @@ defmodule ReviewProject.Rooms.Timeline do
     timeline.video_id != nil and (is_nil(duration) or position(timeline, now) < duration)
   end
 
+  # Level and mute share one revision, independent of seeks and source selections.
+  def command(timeline, %{"op" => "volume"} = command, _now) do
+    volume = command["volume"]
+    muted = Map.get(command, "muted", timeline.muted)
+
+    cond do
+      timeline.video_id == nil ->
+        {:error, :no_video}
+
+      timeline.video_source.kind not in ["youtube", "local_file"] ->
+        {:error, :invalid_command}
+
+      Map.get(timeline.video_source, :available) == false ->
+        {:error, :source_unavailable}
+
+      command["volume_revision"] != timeline.volume_revision ->
+        {:error, :stale_revision}
+
+      not is_integer(volume) or volume < 0 or volume > 100 ->
+        {:error, :invalid_command}
+
+      not is_boolean(muted) ->
+        {:error, :invalid_command}
+
+      true ->
+        {:ok,
+         %{timeline | volume: volume, muted: muted, volume_revision: timeline.volume_revision + 1}}
+    end
+  end
+
   def command(timeline, command, now) do
     next = bump(timeline, now)
 
@@ -70,6 +110,7 @@ defmodule ReviewProject.Rooms.Timeline do
                next
                | video_id: id,
                  video_source: %{kind: "youtube", id: id},
+                 muted: true,
                  playing: false,
                  position: 0.0
              }},

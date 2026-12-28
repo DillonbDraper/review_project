@@ -1,6 +1,9 @@
+import {speakerMonitor} from "./conference_speakers.mjs";
+
 // Scoped browser handles only. Conference policy and API sequencing live in Elixir.
 // Do not pass native objects through Hologram's permanent NativeValue registry.
 function bridge() {
+  const speakers = speakerMonitor();
   let generation = 0, sequence = 0;
   const groups = new Map(), objects = new Map(), identities = new WeakMap();
   const dispatch = params => globalThis.Hologram?.dispatchAction("native_result", "conference-panel", params);
@@ -84,6 +87,7 @@ function bridge() {
     const group = groups.get(name);
     if (!group) return;
     groups.delete(name);
+    speakers.remove(group);
     for (const timer of group.timers.values()) clearTimeout(timer);
     for (const [object, event, callback] of group.listeners) object.removeEventListener(event, callback);
     // Streams may contain tracks owned by another group. Stop only owned tracks;
@@ -103,16 +107,25 @@ function bridge() {
   };
   return {
     reset, close,
-    // Read only the current conference handles. Capture never owns these tracks.
-    restrict(name, audio, video) {
+    monitor(name, stream, active, metadata) {
       const group = groups.get(name);
       if (!group) return;
-      group.allowed = {audio, video};
+      const track = active && objects.get(stream)?.getAudioTracks()[0];
+      speakers.watch(group, track || undefined, result => {
+        if (groups.get(name) === group) {
+          dispatch({generation, group: name, event: "speaking", result, ...metadata});
+        }
+      });
+    },
+    restrict(name, audio) {
+      const group = groups.get(name);
+      if (!group) return;
+      group.allowed = audio;
       for (const id of group.objects) {
         const pc = objects.get(id);
         if (instance(pc, "RTCPeerConnection")) {
           for (const {track} of pc.getReceivers()) {
-            if (track) track.enabled = group.allowed[track.kind] !== false;
+            if (track) track.enabled = track.kind === "audio" && audio;
           }
         }
       }
@@ -181,7 +194,7 @@ function bridge() {
       const group = groupFor(name), object = receiver(ref);
       const callback = nativeEvent => {
         if (value !== generation || groups.get(name) !== group) return;
-        if (nativeEvent.track && group.allowed) nativeEvent.track.enabled = group.allowed[nativeEvent.track.kind] !== false;
+        if (nativeEvent.track) nativeEvent.track.enabled = nativeEvent.track.kind === "audio" && group.allowed !== false;
         const result = Object.fromEntries(fields.map(field => [field, pack(nativeEvent[field], group)]));
         dispatch({generation: value, group: name, ...metadata, status: "ok", result});
       };

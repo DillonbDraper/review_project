@@ -18,6 +18,9 @@ defmodule ReviewProjectWeb.Hologram.PlaybackInteractionTest do
           position: 10,
           playing: playing,
           revision: 7,
+          volume: 80,
+          muted: false,
+          volume_revision: 0,
           epoch: "epoch",
           authority_revision: 1,
           controller_id: "host",
@@ -201,7 +204,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackInteractionTest do
         revision: 8
     }
 
-    {state, [{:load, "aqz-KE-bpKQ"}]} =
+    {state, [{:load, "aqz-KE-bpKQ", false}]} =
       Playback.event(state, :room_snapshot, %{
         room_generation: -1,
         snapshot: snapshot
@@ -214,7 +217,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackInteractionTest do
     {state, _} = sample(settled(), 10_100, 1, 40)
     {state, _} = Playback.event(state, :select, %{source: "M7lc1UVf-VE"})
 
-    {state, _} =
+    {state, [{:load, "M7lc1UVf-VE", true}]} =
       Playback.event(state, :resolved, %{request: state.source_request, video_id: "M7lc1UVf-VE"})
 
     {state, effects} = sample(state, 10_200, 1, 40.1)

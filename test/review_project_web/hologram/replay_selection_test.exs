@@ -34,7 +34,10 @@ defmodule ReviewProjectWeb.Hologram.ReplaySelectionTest do
       ReplaySelectionState.event(state, :result, %{playback: playback, result: result})
 
     refute next.open
-    {playback, [{:load, _}]} = PlaybackState.event(playback, :local_replay, %{source: source})
+
+    {playback, [{:load, _, false}]} =
+      PlaybackState.event(playback, :local_replay, %{source: source})
+
     refute playback.desired.playing
     assert playback.desired.position == 0
     assert playback.enabled

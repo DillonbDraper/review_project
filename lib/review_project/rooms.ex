@@ -19,11 +19,27 @@ defmodule ReviewProject.Rooms do
 
   @doc "Replaces the shared invitation. Existing joined guests retain their seats."
   def rotate_invitation(current_scope, room_id) do
-    with {:ok, token} <- Store.rotate_invitation(current_scope, room_id, DateTime.utc_now()) do
+    with {:ok, %{token: token}} <- rotate_invitation_with_id(current_scope, room_id),
+         do: {:ok, token}
+  end
+
+  def rotate_invitation_with_id(current_scope, room_id) do
+    notify_invitation_change(
+      room_id,
+      Store.rotate_invitation_with_id(current_scope, room_id, DateTime.utc_now())
+    )
+  end
+
+  def lock_room(current_scope, room_id) do
+    notify_invitation_change(room_id, Store.lock_room(current_scope, room_id, DateTime.utc_now()))
+  end
+
+  defp notify_invitation_change(room_id, result) do
+    with {:ok, invitation} <- result do
       for {pid, _} <- Registry.lookup(ReviewProject.Rooms.Registry, room_id),
           do: GenServer.cast(pid, :invitation_changed)
 
-      {:ok, token}
+      {:ok, invitation}
     end
   end
 

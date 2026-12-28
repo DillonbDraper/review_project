@@ -4,8 +4,29 @@ defmodule ReviewProjectWeb.Hologram.RoomPanelTest do
   import ReviewProject.AccountsFixtures
   import ReviewProject.RoomsFixtures
   alias Hologram.{Component, Server}
+  alias Hologram.Template.Renderer
   alias ReviewProject.{Accounts, Rooms}
   alias ReviewProjectWeb.Hologram.{ConferencePanel, RoomPanel, RoomUI, UserAuth}
+
+  test "only lock and invitation dialogs opt into backdrop dismissal" do
+    {html, _, _} =
+      Renderer.render_dom(
+        RoomPanel.template().(joined_component().state),
+        %Renderer.Env{},
+        %Server{}
+      )
+
+    doc = LazyHTML.from_fragment(html)
+    assert Enum.count(LazyHTML.query(doc, "dialog [data-backdrop-dismiss]")) == 2
+
+    assert Enum.count(
+             LazyHTML.query(doc, "#lock-room-dialog #cancel-lock-room[data-backdrop-dismiss]")
+           ) == 1
+
+    assert Enum.count(
+             LazyHTML.query(doc, "#invitation-dialog #close-invitation[data-backdrop-dismiss]")
+           ) == 1
+  end
 
   test "expired rooms explain abandonment rather than attributing closure to the host" do
     assert RoomUI.error(%{reason: "room_expired"}) ==
@@ -85,14 +106,31 @@ defmodule ReviewProjectWeb.Hologram.RoomPanelTest do
 
     assert accepted.name == :invitation_replaced
     refute accepted.params.invitation == fixture.invitation_token
+    assert accepted.params.invitation_id == Rooms.Store.active_invitation(fixture.room.id)
+  end
+
+  test "a roster confirming the replacement keeps the link until it is revoked" do
+    component = Component.put_state(joined_component(), invitation_id: "previous")
+    pending = RoomPanel.action(:replace_invitation, %{}, component)
+    params = Map.merge(pending.next_action.params, %{invitation: "fresh", invitation_id: "new"})
+    replaced = RoomPanel.action(:invitation_replaced, params, pending)
+
+    roster = fn id ->
+      %{generation: 2, type: "room_state", result: Map.put(snapshot(), :invitation_id, id)}
+    end
+
+    confirmed = RoomPanel.action(:transport, roster.("new"), replaced)
+    assert confirmed.state.invitation_url =~ "#invitation=fresh"
+    revoked = RoomPanel.action(:transport, roster.(nil), confirmed)
+    assert revoked.state.invitation_url == ""
   end
 
   test "an earlier request timeout cannot affect a later invitation operation" do
     first = RoomPanel.action(:replace_invitation, %{}, joined_component())
     old_timeout = first.next_action.params
 
-    done =
-      RoomPanel.action(:invitation_replaced, Map.put(old_timeout, :invitation, "first"), first)
+    result = Map.merge(old_timeout, %{invitation: "first", invitation_id: "id"})
+    done = RoomPanel.action(:invitation_replaced, result, first)
 
     next = RoomPanel.action(:replace_invitation, %{}, done)
     stale = RoomPanel.action(:operation_timeout, old_timeout, next)
@@ -132,6 +170,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanelTest do
     refute disconnected.state.joined
     assert disconnected.state.busy
     assert disconnected.state.recovering
+    assert disconnected.state.status =~ "Reconnecting"
     assert disconnected.next_action.name == :stopped
     assert disconnected.next_action.target == "conference-panel"
     assert disconnected.next_action.params.mode == "recover"
@@ -251,6 +290,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanelTest do
       )
 
     assert joined.state.joined
+    assert joined.state.status == ""
     refute joined.state.recovering
     action = joined.next_action
     assert action.target == "conference-panel"
@@ -310,6 +350,117 @@ defmodule ReviewProjectWeb.Hologram.RoomPanelTest do
     assert poll.target == "room-controls"
     assert poll.delay == 15_000
     assert poll.params.generation == updated.state.generation
+  end
+
+  describe "permission toasts" do
+    @defaults %{microphone: true, playback: false, drawing: false, source: false}
+
+    test "only the local guest's effective grants and revocations produce notices" do
+      for {key, initial} <- @defaults do
+        joined = join_guest(@defaults)
+        assert joined.state.toasts == []
+        changed = guest_snapshot(1, Map.put(@defaults, key, not initial))
+        updated = roster(joined, changed)
+        assert [toast] = updated.state.toasts
+        assert toast.permission == key
+        assert toast.variant == if(initial, do: "revoked", else: "granted")
+
+        reverted = roster(updated, guest_snapshot(2, @defaults))
+        assert [replacement] = reverted.state.toasts
+        assert replacement.permission == key
+        assert replacement.variant != toast.variant
+        assert replacement.message != toast.message
+        assert replacement.id != toast.id
+        stale = RoomPanel.action(:dismiss_toast, %{id: toast.id}, reverted)
+        assert stale.state.toasts == [replacement]
+      end
+    end
+
+    test "room switches, overrides and controller changes only notify guests whose access changed" do
+      guest = join_guest(%{@defaults | drawing: true})
+      all = guest_snapshot(1, %{@defaults | drawing: true})
+      switched = %{all | guest_permissions: %{@defaults | drawing: true}, controller_id: "guest"}
+      assert roster(guest, switched).state.toasts == []
+      revoked = guest_snapshot(2, @defaults)
+      assert [%{permission: :drawing, variant: "revoked"}] = roster(guest, revoked).state.toasts
+      host = joined_component() |> roster(switched) |> roster(revoked)
+      assert host.state.toasts == []
+    end
+
+    test "polls and broadcasts share a baseline and dismissed changes stay dismissed" do
+      guest = join_guest(@defaults)
+      snapshot = guest_snapshot(2, %{@defaults | playback: true, source: true})
+      poll = %{generation: guest.state.generation, status: "ok", result: snapshot}
+      updated = RoomPanel.action(:snapshot, poll, guest)
+      assert [first, second] = updated.state.toasts
+      assert first.permission == :playback
+      assert second.permission == :source
+      dismissed = RoomPanel.action(:dismiss_toast, %{id: first.id}, updated)
+      repeated = dismissed |> roster(snapshot) |> roster(guest_snapshot(1, @defaults))
+      assert repeated.state.toasts == [second]
+      next = roster(repeated, %{snapshot | permission_revision: 3})
+      assert next.state.toasts == [second]
+    end
+
+    test "disconnect clears toasts and a new connection silently establishes its own baseline" do
+      guest = join_guest(@defaults) |> roster(guest_snapshot(1, %{@defaults | source: true}))
+      assert [_] = guest.state.toasts
+      lost = %{generation: guest.state.generation, type: "lost", result: %{}}
+      disconnected = RoomPanel.action(:transport, lost, guest)
+      assert disconnected.state.toasts == []
+      rejoined = join_guest(@defaults, disconnected)
+      assert rejoined.state.toasts == []
+
+      assert [%{permission: :source}] =
+               roster(rejoined, guest_snapshot(1, %{@defaults | source: true})).state.toasts
+    end
+
+    defp join_guest(permissions, component \\ joined_component()) do
+      result = %{
+        self_id: "guest",
+        connection_generation: 1,
+        snapshot: guest_snapshot(0, permissions),
+        messages: []
+      }
+
+      RoomPanel.action(
+        :transport,
+        %{generation: component.state.generation, type: "joined", result: result},
+        component
+      )
+    end
+
+    defp roster(component, snapshot) do
+      RoomPanel.action(
+        :transport,
+        %{generation: component.state.generation, type: "room_state", result: snapshot},
+        component
+      )
+    end
+
+    defp guest_snapshot(revision, permissions) do
+      guest = %{
+        id: "guest",
+        role: "guest",
+        connected: true,
+        permissions: permissions,
+        connection_generation: 1
+      }
+
+      host = %{
+        guest
+        | id: "host",
+          role: "owner",
+          permissions: %{microphone: true, drawing: true, source: true, playback: true}
+      }
+
+      %{
+        snapshot()
+        | permission_revision: revision,
+          seats: [host, guest],
+          guest_permissions: @defaults
+      }
+    end
   end
 
   test "leaving waits for the drawing save barrier before releasing the conference" do
@@ -384,16 +535,20 @@ defmodule ReviewProjectWeb.Hologram.RoomPanelTest do
   defp conference_continuation(action) do
     component = ConferencePanel.init(%{}, %Component{}, %Server{})
     updated = ConferencePanel.action(action.name, action.params, component)
-    assert updated.next_action.name == :sync_tiles
+    assert updated.next_action.name == :sync_audio
     next = updated.next_action
     continuation = ConferencePanel.action(next.name, next.params, updated).next_action
+    assert continuation.target == "microphone-control"
+    module = ReviewProjectWeb.Hologram.MicrophoneControl
+    mic = module.init(%{}, %Component{}, %Server{})
+    continuation = module.action(continuation.name, continuation.params, mic).next_action
     assert continuation.target == "video-panel"
     video = ReviewProjectWeb.Hologram.VideoPanel.init(%{room_id: "room"}, %Component{}, %Server{})
 
     context =
       ReviewProjectWeb.Hologram.VideoPanel.action(continuation.name, continuation.params, video).next_action
 
-    assert context.name == :drawing_context
+    assert context.name == :media_context
     assert context.target == "chat-panel"
     chat = ReviewProjectWeb.Hologram.ChatPanel.init(%{}, %Component{}, %Server{})
 

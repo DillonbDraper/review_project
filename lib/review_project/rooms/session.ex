@@ -7,6 +7,8 @@ defmodule ReviewProject.Rooms.Session do
   """
   use GenServer, restart: :transient
 
+  alias ReviewProject.ReplayTimeline
+
   alias ReviewProject.Rooms.{
     Conference,
     DrawingSession,
@@ -381,7 +383,9 @@ defmodule ReviewProject.Rooms.Session do
   end
 
   defp operate({:chat, attrs}, id, member, state) when is_map(attrs) do
-    case Store.append_message(state.room.id, id, member.seat.connection_generation, attrs) do
+    media = chat_media(state)
+
+    case Store.append_message(state.room.id, id, member.seat.connection_generation, attrs, media) do
       {:ok, message} ->
         payload = public_message(message)
         notify(state, :room_chat_message, payload)
@@ -412,7 +416,8 @@ defmodule ReviewProject.Rooms.Session do
               do: release_replay(state),
               else: state
 
-          state = touch_share(%{cancel_replay_selection(state) | timeline: timeline})
+          state = if command["op"] == "volume", do: state, else: cancel_replay_selection(state)
+          state = touch_share(%{state | timeline: timeline})
           broadcast(state)
           {:reply, {:ok, snapshot(state)}, state}
 
@@ -437,7 +442,7 @@ defmodule ReviewProject.Rooms.Session do
 
   defp operate({:replay_select, params}, id, member, state) do
     with :ok <- current_connection(params, member, state),
-         :ok <- authorize_control(state, id, params),
+         :ok <- authorize_source(state, id, params),
          {:ok, selection} <- Ecto.UUID.cast(params["selection"]) do
       state = cancel_replay_selection(state)
       state = %{state | replay_selection: %{id: selection, seat: id}}
@@ -470,7 +475,7 @@ defmodule ReviewProject.Rooms.Session do
 
   defp operate({:replay_authorize, guards}, id, member, state) do
     with :ok <- current_connection(guards, member, state),
-         :ok <- authorize_control(state, id, guards),
+         :ok <- authorize_source(state, id, guards),
          true <- state.replay_selection == %{id: guards["selection"], seat: id} do
       {:reply, {:ok, %{coordinator: self()}}, state}
     else
@@ -481,7 +486,7 @@ defmodule ReviewProject.Rooms.Session do
 
   defp operate({:replay_commit, guards, source, token}, id, member, state) do
     with :ok <- current_connection(guards, member, state),
-         :ok <- authorize_control(state, id, guards),
+         :ok <- authorize_source(state, id, guards),
          true <- state.replay_selection == %{id: guards["selection"], seat: id},
          {:ok, owned_path} <- ReviewProject.Replays.Storage.accept(token) do
       case DrawingSession.save_and_hide(state) do
@@ -510,7 +515,7 @@ defmodule ReviewProject.Rooms.Session do
 
   defp operate({:file_offer, params}, id, member, state) when is_map(params) do
     with :ok <- current_connection(params, member, state),
-         :ok <- authorize_control(state, id, params),
+         :ok <- authorize_source(state, id, params),
          {:ok, member} <- consume(member, :file_offer, 6, state.clock.()),
          {:ok, source, page_id} <- LocalFile.descriptor(params, id, state.file_generation + 1),
          {:ok, state} <- DrawingSession.save_and_hide(state) do
@@ -667,7 +672,7 @@ defmodule ReviewProject.Rooms.Session do
     with :ok <- current_connection(params, member, state),
          {:ok, target} <- conference_target(params, id, member, state),
          true <- params["peer_generation"] == peer_generation(state, member, target),
-         true <- Conference.valid_signal?(data),
+         true <- Conference.valid_call_signal?(data),
          {:ok, member} <- consume_signal(member, state.clock.()) do
       payload = %{
         from: id,
@@ -735,8 +740,7 @@ defmodule ReviewProject.Rooms.Session do
 
     %{
       conference
-      | microphone: conference.microphone and p["microphone"],
-        camera: conference.camera and p["camera"]
+      | microphone: conference.microphone and p["microphone"]
     }
   end
 
@@ -882,13 +886,22 @@ defmodule ReviewProject.Rooms.Session do
   defp change_recording(_, _, _), do: {:error, :recording_conflict}
 
   defp authorize_playback(state, id, %{"op" => op} = command)
-       when op in ["play", "pause", "seek", "set_playback"] do
+       when op in ["play", "pause", "seek", "set_playback", "volume"] do
     if Permissions.for_seat(state.room, state.members[id].seat)["playback"],
       do: validate_timeline(state, command),
       else: authorize_control(state, id, command)
   end
 
+  defp authorize_playback(state, id, %{"op" => "video"} = command),
+    do: authorize_source(state, id, command)
+
   defp authorize_playback(state, id, command), do: authorize_control(state, id, command)
+
+  defp authorize_source(state, id, command) do
+    if Permissions.for_seat(state.room, state.members[id].seat)["source"],
+      do: validate_timeline(state, command),
+      else: authorize_control(state, id, command)
+  end
 
   defp authorize_control(state, id, command) do
     if state.controller_id == id,
@@ -1042,6 +1055,7 @@ defmodule ReviewProject.Rooms.Session do
       |> Enum.map(fn member ->
         %{
           id: member.seat.id,
+          slot: member.seat.slot,
           display_name: member.seat.display_name,
           permissions: Permissions.for_seat(state.room, member.seat),
           role: if(member.seat.slot == 0, do: :owner, else: :guest),
@@ -1068,6 +1082,19 @@ defmodule ReviewProject.Rooms.Session do
       seat_count: length(seats),
       connected_count: Enum.count(seats, & &1.connected)
     })
+  end
+
+  defp chat_media(%{timeline: %{video_id: nil}}), do: nil
+
+  defp chat_media(state) do
+    timeline = Timeline.snapshot(state.timeline, state.clock.())
+    source = timeline.video_source
+    position = min(timeline.position, Map.get(source, :duration, timeline.position))
+
+    frame =
+      if source.kind == "slippi_replay", do: ReplayTimeline.frame_at(position, source.duration)
+
+    %{epoch: state.epoch, video_id: timeline.video_id, position: position, frame_index: frame}
   end
 
   defp public_message(message) do

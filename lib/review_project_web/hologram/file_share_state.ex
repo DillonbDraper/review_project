@@ -116,6 +116,15 @@ defmodule ReviewProjectWeb.Hologram.FileShareState do
   end
 
   def controller?(state), do: state.connected and state.controller_id == state.self_id
+
+  def can_select_source?(state) do
+    state.connected and
+      (state.controller_id == state.self_id or
+         Enum.any?(state.seats, fn seat ->
+           seat.id == state.self_id and get_in(seat, [:permissions, :source]) == true
+         end))
+  end
+
   def supplier?(state), do: state.source != nil and state.source.seat_id == state.self_id
 
   def owns?(state),
@@ -127,7 +136,7 @@ defmodule ReviewProjectWeb.Hologram.FileShareState do
   defp handle(state, :snapshot, %{snapshot: incoming}), do: snapshot(state, incoming)
 
   defp handle(state, :open, params) do
-    if Map.get(params, :solo, false) or controller?(state),
+    if Map.get(params, :solo, false) or can_select_source?(state),
       do:
         {%{state | open: true, message: "Choose a file to share directly from this device."}, []},
       else: {state, []}
@@ -144,7 +153,7 @@ defmodule ReviewProjectWeb.Hologram.FileShareState do
   end
 
   defp handle(state, :choose, params) do
-    if controller?(state) and state.selection == nil do
+    if can_select_source?(state) and state.selection == nil do
       request = state.selection_serial + 1
       {%{state | selection_serial: request}, [{:choose_file, request, Map.get(params, :picked)}]}
     else
@@ -154,7 +163,7 @@ defmodule ReviewProjectWeb.Hologram.FileShareState do
 
   defp handle(state, :chosen, params) do
     cond do
-      not controller?(state) or not state.open or params.request != state.selection_serial or
+      not can_select_source?(state) or not state.open or params.request != state.selection_serial or
           state.selection != nil ->
         {state, [{:release_file, params.handle}]}
 
@@ -210,7 +219,7 @@ defmodule ReviewProjectWeb.Hologram.FileShareState do
         not params.supported ->
           selection_failed(state, "This browser cannot decode the selected file.")
 
-        not controller?(state) or state.selection.guards != selection_guards(state) ->
+        not can_select_source?(state) or state.selection.guards != selection_guards(state) ->
           selection_failed(state, "Playback changed during preparation. Choose the file again.")
 
         true ->
@@ -498,11 +507,12 @@ defmodule ReviewProjectWeb.Hologram.FileShareState do
       }
 
       {state, selection_effects} =
-        if (not controller?(state) and state.selection) && state.selection.phase != :publishing,
-          do: cancel_selection(state),
-          else: {state, []}
+        if (not can_select_source?(state) and state.selection) &&
+             state.selection.phase != :publishing,
+           do: cancel_selection(state),
+           else: {state, []}
 
-      state = if not controller?(state), do: %{state | open: false}, else: state
+      state = if not can_select_source?(state), do: %{state | open: false}, else: state
 
       {state, effects} =
         if changed do

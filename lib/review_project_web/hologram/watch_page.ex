@@ -3,12 +3,12 @@ defmodule ReviewProjectWeb.Hologram.WatchPage do
   use Hologram.Page
 
   alias ReviewProjectWeb.Hologram.{
-    AccountMenu,
     ChatPanel,
     ConferencePanel,
     RoomPanel,
     UserAuth,
     VideoPanel,
+    WorkspaceHeader,
     WorkspaceLayout
   }
 
@@ -23,14 +23,7 @@ defmodule ReviewProjectWeb.Hologram.WatchPage do
   @impl Page
   def template do
     ~HOLO"""
-    <header class="workspace-header">
-      <div class="workspace-shell flex items-center justify-between gap-4">
-          <span class="brand-mark" aria-hidden="true">r</span>
-        <div class="workspace-header-actions">
-          <AccountMenu cid="account-menu" />
-        </div>
-      </div>
-    </header>
+    <WorkspaceHeader />
 
     <main id="workspace" class="workspace-shell">
       <RoomPanel cid="room-controls" room_id={@room_id} />
@@ -38,7 +31,7 @@ defmodule ReviewProjectWeb.Hologram.WatchPage do
       <div class="workspace-grid">
         <ConferencePanel cid="conference-panel" />
         <VideoPanel cid="video-panel" room_id={@room_id} />
-        <ChatPanel cid="chat-panel" />
+        <ChatPanel cid="chat-panel" room_id={@room_id} />
         <ReviewProjectWeb.Hologram.HostControls cid="host-controls" />
       </div>
 

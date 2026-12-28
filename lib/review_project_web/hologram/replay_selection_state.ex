@@ -8,13 +8,13 @@ defmodule ReviewProjectWeb.Hologram.ReplaySelectionState do
     do: %{replay_open: state.open, replay_busy: state.busy, replay_message: state.message}
 
   def event(state, :open, %{playback: playback}) do
-    if PlaybackState.controller?(playback),
+    if PlaybackState.can_select_source?(playback),
       do: {%{state | open: true, message: ""}, []},
       else: {state, []}
   end
 
   def event(state, :choose, %{playback: playback} = choice) do
-    if state.open and not state.busy and PlaybackState.controller?(playback) do
+    if state.open and not state.busy and PlaybackState.can_select_source?(playback) do
       request = state.request + 1
       solo = PlaybackState.solo?(playback)
       seat = if not solo, do: Enum.find(playback.desired.seats, &(&1.id == playback.self_id))

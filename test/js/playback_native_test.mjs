@@ -3,6 +3,8 @@ import { test } from "node:test";
 import { createPlaybackNative } from "../../assets/js/playback_native.mjs";
 
 test("adapter cues before readiness and isolates replaced, suspended and disposed players", async (t) => {
+  let now = 100, tick;
+  t.mock.method(globalThis, "setInterval", callback => { tick = callback; });
   const prior = globalThis.YT;
   t.after(() => (globalThis.YT = prior));
   const players = [],
@@ -88,7 +90,7 @@ test("adapter cues before readiness and isolates replaced, suspended and dispose
     CustomEvent,
     dispatchEvent: event => nativeEvents.push(event),
     location: { origin: "https://example.test" },
-    performance: { now: () => 100 },
+    performance: { now: () => now },
     Hologram: {
       dispatchAction: (action, target, params) =>
         events.push({ action, target, ...params }),
@@ -103,7 +105,7 @@ test("adapter cues before readiness and isolates replaced, suspended and dispose
   const bridge = createPlaybackNative(env);
   t.after(() => bridge.stop());
   const gen = bridge.start(true);
-  await bridge.load(gen, "M7lc1UVf-VE");
+  await bridge.load(gen, "M7lc1UVf-VE", null, null, null, null, true);
   players[0].events.onReady();
   assert.equal(
     events.at(-1).ready,
@@ -122,7 +124,8 @@ test("adapter cues before readiness and isolates replaced, suspended and dispose
     80,
     "undefined SDK audio readings use primitive defaults",
   );
-  assert.equal(events.at(-1).muted, false);
+  assert.equal(events.at(-1).muted, true);
+  assert.deepEqual(calls.slice(-2), [["mute"], ["cue", "M7lc1UVf-VE", 0]]);
   assert.equal(
     host.children[0].referrerPolicy,
     "strict-origin-when-cross-origin",
@@ -134,13 +137,38 @@ test("adapter cues before readiness and isolates replaced, suspended and dispose
   bridge.command(gen, "seek", 30);
   bridge.command(gen, "volume", 25);
   assert.ok(calls.some((c) => c[0] === "seek" && c[1] === 30));
+  bridge.command(gen, "mute", false);
+  assert.equal(bridge.read().muted, false);
   const frame = host.children[0];
-  bridge.load(gen, "aqz-KE-bpKQ");
+  bridge.load(gen, "M7lc1UVf-VE");
+  assert.deepEqual(calls.at(-2), ["unmute"], "without an override the player retains its audio state");
+  bridge.load(gen, "aqz-KE-bpKQ", null, null, null, 0, true);
+  assert.deepEqual(calls.at(-3), ["volume", 0], "use the room level when reusing the iframe");
+  assert.deepEqual(calls.at(-2), ["mute"], "a new selection starts muted on the reused iframe");
   assert.equal(host.children[0], frame, "source changes preserve the iframe");
   assert.equal(events.at(-1).ready, false, "replacement must finish cueing");
   players[0].events.onStateChange();
   assert.equal(events.at(-1).ready, true);
   assert.equal(events.at(-1).video_id, "aqz-KE-bpKQ");
+  bridge.command(gen, "play");
+  players[0].events.onAutoplayBlocked();
+  assert.equal(bridge.read().blocked, true);
+  bridge.command(gen, "play");
+  players[0].state = 1;
+  players[0].events.onStateChange();
+  assert.equal(bridge.read().blocked, false);
+  players[0].isMuted = () => true;
+  now += 300;
+  tick();
+  assert.deepEqual(calls.at(-1), ["mute"], "refresh the muted speaker once after playback starts");
+  bridge.command(gen, "volume", 80);
+  assert.deepEqual(calls.slice(-2), [["volume", 80], ["mute"]]);
+  players[0].events.onStateChange();
+  players[0].isMuted = () => false;
+  const beforeUnmute = calls.length;
+  now += 300;
+  tick();
+  assert.equal(calls.length, beforeUnmute, "a native unmute cancels the speaker refresh");
   bridge.suspend();
   assert.equal(nativeEvents.at(-1).type, "review:player-reset");
   const count = events.length;
@@ -154,11 +182,13 @@ test("adapter cues before readiness and isolates replaced, suspended and dispose
   const replacement = bridge.start(true);
   bridge.command(gen, "play");
   assert.deepEqual(calls.at(-1), ["destroy"]);
-  await bridge.load(replacement, "aqz-KE-bpKQ");
+  await bridge.load(replacement, "aqz-KE-bpKQ", null, null, null, 37, false);
   players[0].events.onReady();
   assert.equal(events.length, count);
   players[1].events.onReady();
   players[1].events.onStateChange();
+  assert.equal(bridge.read().muted, false, "a late join honors a room unmute");
+  assert.deepEqual(calls.at(-2), ["unmute"]);
   assert.equal(events.at(-1).video_id, "aqz-KE-bpKQ");
   const recoveredId = "aqz-KE-bpKQ";
   await bridge.load(replacement, recoveredId, null, null, {playing: true, position: 82.3});
@@ -176,11 +206,11 @@ test("adapter cues before readiness and isolates replaced, suspended and dispose
   assert.equal(bridge.read().error, "");
   recovering.events.onError({data: 5});
   assert.equal(bridge.read().youtube_error_code, 5);
-  await bridge.load(replacement, recoveredId, null, null, {playing: false, position: 125});
+  await bridge.load(replacement, recoveredId, null, null, {playing: false, position: 125}, 37);
   const paused = players.at(-1);
   assert.equal(new URL(paused.frame.src).searchParams.get("start"), "125");
   paused.events.onReady();
-  assert.deepEqual(calls.slice(-2), [["mute"], ["play"]]);
+  assert.deepEqual(calls.slice(-3), [["volume", 37], ["mute"], ["play"]]);
   paused.id = recoveredId;
   paused.state = 1;
   paused.events.onStateChange();

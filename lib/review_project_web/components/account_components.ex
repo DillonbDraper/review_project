@@ -1,7 +1,7 @@
 defmodule ReviewProjectWeb.AccountComponents do
   use ReviewProjectWeb, :html
 
-  attr :email, :string, required: true
+  attr :label, :string, required: true
 
   def profile_menu(assigns) do
     ~H"""
@@ -10,10 +10,14 @@ defmodule ReviewProjectWeb.AccountComponents do
         <span class="profile-avatar">
           <img src={~p"/images/user_silhoutte.svg"} alt="" width="16" height="16" />
         </span>
-        <span id="account-email" class="account-email">{@email}</span>
+        <span id="account-email" class="account-email">{@label}</span>
       </summary>
       <div id="profile-menu-popover" class="profile-popover">
-        <.link id="account-settings" class="profile-item" href={~p"/users/settings"}>
+        <.link
+          id="account-settings"
+          class="profile-item"
+          href={ReviewProjectWeb.Hologram.SettingsPage.path()}
+        >
           User settings
         </.link>
         <.form for={%{}} id="log-out-form" action={~p"/users/log-out"} method="delete">

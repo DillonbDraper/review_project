@@ -27,26 +27,26 @@ defmodule ReviewProjectWeb.UserSessionControllerTest do
       assert redirected_to(conn) == ~p"/users/log-in"
 
       assert get_session(conn, :user_return_to) ==
-               ~p"/users/settings"
+               "/users/settings"
 
       failed =
         post(recycle(conn), ~p"/users/log-in", user: %{email: user.email, password: "wrong"})
 
       assert get_session(failed, :user_return_to) ==
-               ~p"/users/settings"
+               "/users/settings"
 
       logged_in =
         post(recycle(failed), ~p"/users/log-in",
           user: %{email: user.email, password: valid_user_password()}
         )
 
-      assert redirected_to(logged_in) == ~p"/users/settings"
+      assert redirected_to(logged_in) == "/users/settings"
       refute get_session(logged_in, :user_return_to)
     end
 
     test "recent authentication returns directly to settings", %{conn: conn, user: user} do
       conn = conn |> log_in_user(user) |> get(~p"/users/reauthenticate")
-      assert redirected_to(conn) == ~p"/users/settings"
+      assert redirected_to(conn) == "/users/settings"
       refute get_session(conn, :user_return_to)
     end
 
@@ -65,6 +65,45 @@ defmodule ReviewProjectWeb.UserSessionControllerTest do
         )
 
       assert redirected_to(conn) == ~p"/users/reauthenticate"
+      refute Accounts.get_user!(user.id).hashed_password
+    end
+  end
+
+  describe "POST /users/update-password" do
+    test "renews the session as the signed-in account, whatever email is posted", %{
+      conn: conn,
+      user: user
+    } do
+      password = valid_user_password()
+      conn = log_in_user(conn, user)
+
+      updated =
+        post(conn, ~p"/users/update-password",
+          user: %{email: "other@example.com", password: password, password_confirmation: password}
+        )
+
+      assert redirected_to(updated) == "/users/settings"
+      assert get_session(updated, :user_token) != get_session(conn, :user_token)
+      assert Phoenix.Flash.get(updated.assigns.flash, :info) =~ "Password updated successfully"
+      assert Accounts.get_user_by_email_and_password(user.email, password)
+    end
+
+    test "invalid params return to settings without changing the password", %{
+      conn: conn,
+      user: user
+    } do
+      conn =
+        conn
+        |> log_in_user(user)
+        |> post(~p"/users/update-password",
+          user: %{email: user.email, password: "too short", password_confirmation: "too short"}
+        )
+
+      assert redirected_to(conn) == "/users/settings"
+
+      assert Phoenix.Flash.get(conn.assigns.flash, :error) ==
+               "Password not updated: password should be at least 12 character(s)."
+
       refute Accounts.get_user!(user.id).hashed_password
     end
   end

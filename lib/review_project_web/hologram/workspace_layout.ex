@@ -4,6 +4,10 @@ defmodule ReviewProjectWeb.Hologram.WorkspaceLayout do
 
   alias ReviewProjectWeb.Hologram.{FlashGroup, UserAuth}
 
+  prop :title, :string, default: "Video workspace · Review"
+  prop :skip_href, :string, default: "#workspace"
+  prop :skip_label, :string, default: "Skip to workspace"
+
   @impl Component
   def init(_props, component, server) do
     # Follow Phoenix's manifest configuration instead of Hologram's preference
@@ -32,7 +36,7 @@ defmodule ReviewProjectWeb.Hologram.WorkspaceLayout do
         <meta name="csrf-token" content={@csrf_token} />
         <meta name="description" content="A focused workspace for watching videos, collecting thoughts, and making room for ideas." />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
-        <title>Video workspace · Review</title>
+        <title>{@title}</title>
         <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href={@favicon_fallback_path} />
         <link rel="icon" type="image/svg+xml" sizes="any" href={@favicon_path} />
         <link rel="stylesheet" href={@stylesheet_path} />
@@ -40,7 +44,7 @@ defmodule ReviewProjectWeb.Hologram.WorkspaceLayout do
         <Hologram.UI.Runtime />
       </head>
       <body class="review-workspace">
-        <a href="#workspace" class="skip-link">Skip to workspace</a>
+        <a href={@skip_href} class="skip-link">{@skip_label}</a>
         <FlashGroup cid="flash-group" />
         <slot />
       </body>

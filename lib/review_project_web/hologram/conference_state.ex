@@ -12,10 +12,9 @@ defmodule ReviewProjectWeb.Hologram.ConferenceState do
       connection_generation: nil,
       own: nil,
       seats: [],
-      views: %{},
       roster_revision: -1,
       serial: 0,
-      devices: Map.new(["audio", "video"], &{&1, device()}),
+      microphone: device(),
       peers: %{},
       publishing: false,
       publish_dirty: false,
@@ -34,12 +33,9 @@ defmodule ReviewProjectWeb.Hologram.ConferenceState do
     %{
       connected: state.connected,
       supported: state.supported,
-      microphone_allowed: allowed?(state.own, "audio"),
-      camera_allowed: allowed?(state.own, "video"),
-      microphone: status(state.devices["audio"]),
-      camera: status(state.devices["video"]),
-      microphone_error: state.devices["audio"].error,
-      camera_error: state.devices["video"].error,
+      microphone_allowed: allowed?(state.own),
+      microphone: status(state.microphone),
+      microphone_error: state.microphone.error,
       error: state.error,
       ice_error: state.ice_error,
       retry_available:
@@ -67,12 +63,13 @@ defmodule ReviewProjectWeb.Hologram.ConferenceState do
 
       {state, effects} = roster(state, params.snapshot)
       {state, ice_effects} = if state.supported, do: request_ice(state), else: {state, []}
-      kinds = if resume && resume.self_id == state.self_id, do: resume.kinds, else: []
 
-      Enum.reduce(kinds, {state, effects ++ ice_effects}, fn kind, {state, effects} ->
-        {state, next} = handle(state, :toggle, %{kind: kind})
-        {state, effects ++ next}
-      end)
+      if resume != nil and resume == state.self_id do
+        {state, next} = handle(state, :toggle, %{})
+        {state, effects ++ ice_effects ++ next}
+      else
+        {state, effects ++ ice_effects}
+      end
     else
       {state, []}
     end
@@ -83,10 +80,7 @@ defmodule ReviewProjectWeb.Hologram.ConferenceState do
       resume =
         case Map.get(params, :mode, "stop") do
           "recover" when state.connected ->
-            %{
-              self_id: state.self_id,
-              kinds: Enum.filter(["audio", "video"], &(state.devices[&1].track != nil))
-            }
+            if state.microphone.track != nil, do: state.self_id
 
           mode when mode in ["recover", "continue"] ->
             state.resume
@@ -159,23 +153,20 @@ defmodule ReviewProjectWeb.Hologram.ConferenceState do
     end)
   end
 
-  defp handle(state, :toggle, %{kind: kind}) when kind in ["audio", "video"] do
-    device = state.devices[kind]
+  defp handle(state, :toggle, _) do
+    mic = state.microphone
 
     cond do
-      not state.supported or not allowed?(state.own, kind) ->
+      not state.supported or not allowed?(state.own) ->
         {state, []}
 
-      device.pending or device.track != nil ->
-        {state, effects} = tracks_changed(put_device(state, kind, device()))
-        {state, [{:close, device.group} | effects]}
+      mic.pending or mic.track != nil ->
+        stop_microphone(state)
 
       true ->
         serial = state.serial + 1
-        group = "device:#{kind}:#{serial}"
-        next = %{device | pending: true, error: "", group: group}
-        state = put_device(%{state | serial: serial}, kind, next)
-        {state, [{:capture, kind, next}]}
+        next = %{mic | pending: true, error: "", group: "device:audio:#{serial}"}
+        {%{state | serial: serial, microphone: next}, [{:capture, next}]}
     end
   end
 
@@ -257,17 +248,6 @@ defmodule ReviewProjectWeb.Hologram.ConferenceState do
     end
   end
 
-  defp handle(state, :native_result, %{event: event, kind: kind} = params)
-       when event in ["capture", "device_ready", "ended", "device_status", "mute", "unmute"] do
-    device = state.devices[kind]
-
-    if device.group != params.group do
-      {state, []}
-    else
-      device_result(state, kind, device, event, params)
-    end
-  end
-
   defp handle(state, :native_result, %{peer: id} = params) do
     peer = state.peers[id]
 
@@ -278,45 +258,44 @@ defmodule ReviewProjectWeb.Hologram.ConferenceState do
     end
   end
 
-  defp handle(state, :native_result, %{event: "video_play"}), do: {state, []}
+  defp handle(state, :native_result, %{event: event, group: group} = params) do
+    mic = state.microphone
 
-  defp device_result(state, kind, device, "capture", %{status: "ok", result: stream}) do
-    {state, [{:adopt_capture, kind, device, stream}]}
+    if mic.group != nil and mic.group == group,
+      do: device_result(state, mic, event, params),
+      else: {state, []}
   end
 
-  defp device_result(state, kind, device, "device_ready", %{status: "ok", result: result}) do
+  defp device_result(state, mic, "capture", %{status: "ok", result: stream}),
+    do: {state, [{:adopt_capture, mic, stream}]}
+
+  defp device_result(state, mic, "device_ready", %{status: "ok", result: result}) do
     next = %{
-      device
+      mic
       | pending: false,
         stream: result.stream,
         track: result.track,
         active: result.active
     }
 
-    tracks_changed(put_device(state, kind, next))
+    tracks_changed(%{state | microphone: next})
   end
 
-  defp device_result(state, kind, device, "ended", _params) do
-    next = %{
-      device()
-      | error: "#{device_name(kind)} disconnected. You can retry."
-    }
+  defp device_result(state, _mic, "ended", _),
+    do: stop_microphone(state, "Microphone disconnected. You can retry.")
 
-    {state, effects} = tracks_changed(put_device(state, kind, next))
-    {state, [{:close, device.group} | effects]}
-  end
+  defp device_result(state, mic, event, _) when event in ["mute", "unmute"],
+    do: {state, [{:device_status, mic}]}
 
-  defp device_result(state, kind, device, event, _params) when event in ["mute", "unmute"] do
-    {state, [{:device_status, kind, device}]}
-  end
+  defp device_result(state, mic, "device_status", %{result: active}),
+    do: publish(%{state | microphone: %{mic | active: active, speaking: active and mic.speaking}})
 
-  defp device_result(state, kind, device, "device_status", %{result: active}) do
-    publish(put_device(state, kind, %{device | active: active}))
-  end
+  defp device_result(state, mic, "speaking", %{result: speaking}),
+    do: {%{state | microphone: %{mic | speaking: mic.active and speaking}}, []}
 
-  defp device_result(state, kind, device, _event, params) do
-    next = %{device() | error: device_error(kind, params.name)}
-    {put_device(state, kind, next), [{:close, device.group}]}
+  defp device_result(state, mic, _event, params) do
+    next = %{device() | error: device_error(params.name)}
+    {%{state | microphone: next}, [{:close, mic.group}]}
   end
 
   defp peer_result(state, peer, %{event: "operation", token: token} = params) do
@@ -369,16 +348,8 @@ defmodule ReviewProjectWeb.Hologram.ConferenceState do
     update_peer(state, peer, ConferenceRecovery.changed(peer, status))
   end
 
-  defp peer_result(state, peer, %{event: "video_track", result: track}),
-    do:
-      {%{state | peers: Map.put(state.peers, peer.id, %{peer | video_track: track})},
-       [{:video_status, peer.id}]}
-
-  defp peer_result(state, peer, %{event: "video_changed"}),
-    do: {state, [{:video_status, peer.id}]}
-
-  defp peer_result(state, peer, %{event: "video_status", result: active}),
-    do: update_peer(state, peer, {%{peer | video_active: active}, []})
+  defp peer_result(state, peer, %{event: "speaking", result: speaking}),
+    do: update_peer(state, peer, {%{peer | speaking: peer.connected and speaking}, []})
 
   defp roster(state, snapshot) do
     own = Enum.find(snapshot.seats, &(&1.id == state.self_id))
@@ -419,16 +390,12 @@ defmodule ReviewProjectWeb.Hologram.ConferenceState do
       state = %{state | peers: peers}
 
       {state, effects} =
-        Enum.reduce(["audio", "video"], {state, effects}, fn kind, {state, effects} ->
-          d = state.devices[kind]
-
-          if not allowed?(own, kind) and (d.pending or d.track != nil) do
-            {state, next} = tracks_changed(put_device(state, kind, device()))
-            {state, [{:close, d.group} | effects] ++ next}
-          else
-            {state, effects}
-          end
-        end)
+        if not allowed?(own) and (state.microphone.pending or state.microphone.track != nil) do
+          {state, next} = stop_microphone(state)
+          {state, effects ++ next}
+        else
+          {state, effects}
+        end
 
       if own.conference.ready and state.supported and state.ice_ready do
         Enum.reduce(wanted, {state, effects}, fn {id, seat}, {state, effects} ->
@@ -447,11 +414,13 @@ defmodule ReviewProjectWeb.Hologram.ConferenceState do
     end
   end
 
-  def allowed?(nil, _), do: true
+  def allowed?(nil), do: true
+  def allowed?(seat), do: Map.get(Map.get(seat, :permissions, %{}), :microphone, true)
 
-  def allowed?(seat, kind) do
-    key = if kind == "audio", do: :microphone, else: :camera
-    Map.get(Map.get(seat, :permissions, %{}), key, true)
+  defp stop_microphone(state, error \\ "") do
+    group = state.microphone.group
+    {state, effects} = tracks_changed(%{state | microphone: %{device() | error: error}})
+    {state, [{:close, group} | effects]}
   end
 
   defp tracks_changed(state) do
@@ -473,8 +442,7 @@ defmodule ReviewProjectWeb.Hologram.ConferenceState do
       epoch: state.epoch,
       connection_generation: state.connection_generation,
       ready: true,
-      microphone: state.devices["audio"].active,
-      camera: state.devices["video"].active
+      microphone: state.microphone.active
     }
 
     {%{state | publishing: true, publish_dirty: false}, [{:publish, payload}]}
@@ -529,14 +497,12 @@ defmodule ReviewProjectWeb.Hologram.ConferenceState do
     {%{state | peers: Map.put(state.peers, old.id, peer), error: error}, effects}
   end
 
-  defp put_device(state, kind, device),
-    do: %{state | devices: Map.put(state.devices, kind, device)}
-
   defp device,
     do: %{
       track: nil,
       stream: nil,
       group: nil,
+      speaking: false,
       pending: false,
       active: false,
       error: ""
@@ -545,10 +511,8 @@ defmodule ReviewProjectWeb.Hologram.ConferenceState do
   defp status(%{pending: true}), do: "starting"
   defp status(%{track: nil}), do: "off"
   defp status(_), do: "on"
-  defp device_name("audio"), do: "Microphone"
-  defp device_name("video"), do: "Camera"
 
-  defp device_error(kind, name) do
+  defp device_error(name) do
     reason =
       case name do
         "NotAllowedError" ->
@@ -570,6 +534,6 @@ defmodule ReviewProjectWeb.Hologram.ConferenceState do
           "could not be started. Check the device and retry."
       end
 
-    "#{device_name(kind)} #{reason}"
+    "Microphone #{reason}"
   end
 end

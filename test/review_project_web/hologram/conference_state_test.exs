@@ -12,8 +12,7 @@ defmodule ReviewProjectWeb.Hologram.ConferenceStateTest do
               epoch: "epoch",
               connection_generation: 1,
               ready: true,
-              microphone: false,
-              camera: false
+              microphone: false
             }} in effects
   end
 
@@ -24,78 +23,67 @@ defmodule ReviewProjectWeb.Hologram.ConferenceStateTest do
     assert effects == []
   end
 
-  test "pending microphone capture does not block independent camera capture or cancellation" do
+  test "pending microphone can be cancelled, including by host revocation" do
     {state, _} = joined()
-    {state, [{:capture, "audio", microphone}]} = event(state, :toggle, %{kind: "audio"})
-    {state, [{:capture, "video", camera}]} = event(state, :toggle, %{kind: "video"})
-    assert microphone.pending and camera.pending
+    {pending, [{:capture, mic}]} = event(state, :toggle, %{})
+    assert ConferenceState.view(pending).microphone == "starting"
+    {cancelled, effects} = event(pending, :toggle, %{})
+    assert {:close, mic.group} in effects
+    assert ConferenceState.view(cancelled).microphone == "off"
+    assert {^cancelled, []} = native(cancelled, mic.group, "capture", "late")
 
-    {state, _} =
-      native(state, "video", camera.group, "device_ready", %{
-        stream: "camera-stream",
-        track: "camera-track",
-        active: true
-      })
-
-    assert ConferenceState.view(state).microphone == "starting"
-    assert ConferenceState.view(state).camera == "on"
-    {state, effects} = event(state, :toggle, %{kind: "audio"})
-    assert {:close, microphone.group} in effects
-    assert ConferenceState.view(state).microphone == "off"
-    {late, []} = native(state, "audio", microphone.group, "capture", "old-stream")
-    assert late == state
+    roster = snapshot(1, false)
+    locked = Map.put(hd(roster.seats), :permissions, %{microphone: false})
+    {revoked, effects} = event(pending, :roster, %{snapshot: %{roster | seats: [locked]}})
+    assert {:close, mic.group} in effects
+    assert {^revoked, []} = native(revoked, mic.group, "capture", "late")
+    assert {^revoked, []} = event(revoked, :toggle, %{})
+    {restored, []} = event(revoked, :roster, %{snapshot: snapshot(2, false)})
+    assert ConferenceState.view(restored).microphone == "off"
   end
 
-  test "denied devices provide independent errors while remaining joined" do
+  test "denied microphone provides feedback while remaining joined" do
     {state, _} = joined()
+    {state, [{:capture, device}]} = event(state, :toggle, %{})
 
-    state =
-      Enum.reduce(["audio", "video"], state, fn kind, state ->
-        {state, [{:capture, ^kind, device}]} = event(state, :toggle, %{kind: kind})
-
-        {state, [{:close, _}]} =
-          event(state, :native_result, %{
-            event: "capture",
-            kind: kind,
-            group: device.group,
-            status: "error",
-            name: "NotAllowedError"
-          })
-
-        state
-      end)
+    {state, [{:close, _}]} =
+      event(state, :native_result, %{
+        event: "capture",
+        group: device.group,
+        status: "error",
+        name: "NotAllowedError"
+      })
 
     view = ConferenceState.view(state)
     assert view.connected
     assert view.microphone_error =~ "denied"
-    assert view.camera_error =~ "denied"
   end
 
   test "device loss releases only that device and permits retry" do
     {state, _} = joined()
-    {state, [{:capture, "video", device}]} = event(state, :toggle, %{kind: "video"})
+    {state, [{:capture, device}]} = event(state, :toggle, %{})
 
     {state, _} =
-      native(state, "video", device.group, "device_ready", %{
+      native(state, device.group, "device_ready", %{
         stream: "stream",
         track: "track",
         active: true
       })
 
-    {state, effects} = native(state, "video", device.group, "ended", %{})
+    {state, effects} = native(state, device.group, "ended", %{})
     assert {:close, device.group} in effects
-    assert ConferenceState.view(state).camera_error =~ "disconnected"
-    {state, [{:capture, "video", replacement}]} = event(state, :toggle, %{kind: "video"})
+    assert ConferenceState.view(state).microphone_error =~ "disconnected"
+    {state, [{:capture, replacement}]} = event(state, :toggle, %{})
     assert replacement.group != device.group
-    assert state.devices["audio"].track == nil
+    assert state.microphone.track == nil
   end
 
   test "state publication is serialized and coalesces concurrent device changes" do
     {state, _} = joined()
-    {state, [{:capture, "audio", audio}]} = event(state, :toggle, %{kind: "audio"})
+    {state, [{:capture, audio}]} = event(state, :toggle, %{})
 
     {state, []} =
-      native(state, "audio", audio.group, "device_ready", %{
+      native(state, audio.group, "device_ready", %{
         stream: "stream",
         track: "track",
         active: true
@@ -103,7 +91,7 @@ defmodule ReviewProjectWeb.Hologram.ConferenceStateTest do
 
     assert state.publish_dirty
     {state, effects} = event(state, :published, %{status: "ok", result: snapshot(1, true)})
-    assert [{:publish, %{microphone: true, camera: false}}] = effects
+    assert [{:publish, %{microphone: true}}] = effects
     assert state.publishing
     refute state.publish_dirty
   end
@@ -208,10 +196,9 @@ defmodule ReviewProjectWeb.Hologram.ConferenceStateTest do
     assert peer.candidates == []
   end
 
-  test "polite rollback rebinds video only after the native answer commits" do
+  test "polite peer syncs its microphone and signals the answer after rollback" do
     {context, peer} = peer_context(true)
-    context = put_in(context.devices["video"], %{track: "video-track", stream: "stream"})
-    peer = %{peer | senders: %{"video" => "sender"}}
+    context = put_in(context.microphone.track, "mic-track")
 
     data = %{
       type: "description",
@@ -224,10 +211,7 @@ defmodule ReviewProjectWeb.Hologram.ConferenceStateTest do
     {peer, [{:peer_native, _, _, :set_remote, _}]} =
       ConferencePeer.complete(peer, ok(%{remote: true, signaling: "have-local-offer"}), context)
 
-    {peer, [{:peer_native, _, _, :sync_track, %{kind: "audio"}}]} =
-      ConferencePeer.complete(peer, ok(nil), context)
-
-    {peer, [{:peer_native, _, _, :sync_track, %{kind: "video"}}]} =
+    {peer, [{:peer_native, _, _, :sync_track, %{track: "mic-track"}}]} =
       ConferencePeer.complete(peer, ok(nil), context)
 
     {peer, [{:peer_native, _, _, :set_local, _}]} =
@@ -236,17 +220,8 @@ defmodule ReviewProjectWeb.Hologram.ConferenceStateTest do
     {peer, [{:peer_native, _, _, :description, _}]} =
       ConferencePeer.complete(peer, ok(nil), context)
 
-    {peer, [{:peer_native, _, _, :video_sender, _}]} =
-      ConferencePeer.complete(peer, ok(%{type: "answer", sdp: "a=ice-ufrag:answer\r\n"}), context)
-
-    {peer, [{:peer_native, _, _, :replace_track, %{track: nil}}]} =
-      ConferencePeer.complete(peer, ok("sender"), context)
-
-    {peer, [{:peer_native, _, _, :replace_track, %{track: "video-track"}}]} =
-      ConferencePeer.complete(peer, ok(nil), context)
-
     {peer, [{:signal, _, %{negotiation_id: "collision"}}]} =
-      ConferencePeer.complete(peer, ok(nil), context)
+      ConferencePeer.complete(peer, ok(%{type: "answer", sdp: "a=ice-ufrag:answer\r\n"}), context)
 
     assert peer.phase == :idle
 
@@ -275,19 +250,18 @@ defmodule ReviewProjectWeb.Hologram.ConferenceStateTest do
 
   test "same-page recovery remembers enabled devices, clears capture, and consumes the preference once" do
     {state, _} = joined()
-    {state, [{:capture, "video", camera}]} = event(state, :toggle, %{kind: "video"})
+    {state, [{:capture, mic}]} = event(state, :toggle, %{})
 
     {state, _} =
-      native(state, "video", camera.group, "device_ready", %{
+      native(state, mic.group, "device_ready", %{
         stream: "s",
         track: "t",
         active: true
       })
 
-    {state, _} = event(state, :toggle, %{kind: "audio"})
     {stopped, []} = ConferenceState.event(state, :stopped, %{generation: 2, mode: "recover"})
-    assert stopped.devices["video"].track == nil
-    assert stopped.resume.kinds == ["video"]
+    assert stopped.microphone.track == nil
+    assert stopped.resume == "self"
     {stopped, []} = ConferenceState.event(stopped, :stopped, %{generation: 3, mode: "continue"})
 
     {resumed, effects} =
@@ -300,8 +274,7 @@ defmodule ReviewProjectWeb.Hologram.ConferenceStateTest do
         snapshot: snapshot(0, false)
       })
 
-    assert Enum.any?(effects, &match?({:capture, "video", _}, &1))
-    refute Enum.any?(effects, &match?({:capture, "audio", _}, &1))
+    assert Enum.any?(effects, &match?({:capture, _}, &1))
     assert resumed.resume == nil
 
     for mode <- ["stop", "pagehide"] do
@@ -437,11 +410,10 @@ defmodule ReviewProjectWeb.Hologram.ConferenceStateTest do
   defp event(state, event, params),
     do: ConferenceState.event(state, event, Map.put(params, :generation, 1))
 
-  defp native(state, kind, group, event, result),
+  defp native(state, group, event, result),
     do:
       event(state, :native_result, %{
         event: event,
-        kind: kind,
         group: group,
         status: "ok",
         result: result

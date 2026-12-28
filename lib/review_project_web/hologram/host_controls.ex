@@ -223,12 +223,14 @@ defmodule ReviewProjectWeb.Hologram.HostControls do
 
   defp items(permissions, seat) do
     for {key, label, description} <- [
+          {:microphone, if(seat, do: "Mic", else: "Microphone"),
+           "Allow guests to enable their microphone and speak in the room."},
           {:playback, if(seat, do: "Playback", else: "Playback Control"),
-           "Allow guests to play, pause and seek for everyone."},
+           "Allow guests to play, pause, seek, mute, unmute and adjust video volume for everyone."},
           {:drawing, "Drawing",
            "Allow guests to pause and draw together on shared files and Slippi replays."},
-          {:microphone, if(seat, do: "Mic", else: "Microphone"), ""},
-          {:camera, "Video", ""}
+          {:source, if(seat, do: "Source", else: "Source Control"),
+           "Allow guests to load YouTube videos, shared files and Slippi replays."}
         ] do
       name = Atom.to_string(key)
 

@@ -9,29 +9,171 @@ defmodule ReviewProjectWeb.Hologram.ChatPanelTest do
     %{component: ChatPanel.init(%{}, %Component{}, %Server{})}
   end
 
+  @context %{
+    epoch: "room-epoch",
+    video_id: "local_file:one",
+    source_id: "one",
+    owner: false,
+    can_play: true,
+    available: true,
+    ready: true
+  }
+
+  defp media_context(component, context) do
+    ChatPanel.action(:media_context, %{context: context, next_action: nil}, component)
+  end
+
+  test "chat and older drawing entries truncate seconds only for display", %{component: component} do
+    media = %{
+      epoch: @context.epoch,
+      video_id: @context.video_id,
+      position: 154.9999,
+      frame_index: nil
+    }
+
+    drawing = %{epoch: @context.epoch, source_id: "one", position: 154.9999, id: "drawing"}
+
+    messages = [
+      message(1),
+      Map.put(message(2, "Here"), :media, media),
+      Map.put(message(3, "Drawing at 02:35.000"), :drawing, drawing)
+    ]
+
+    guest = component |> activate(messages) |> media_context(@context)
+    doc = document(guest)
+    assert count(guest, "#chat-message-message-1 .chat-time-link") == 0
+    assert count(guest, ".message-meta .chat-time-link") == 0
+    assert count(guest, ".message-bubble > #chat-timestamp-message-2:enabled + p") == 1
+    assert LazyHTML.text(LazyHTML.query(doc, "#chat-timestamp-message-2:enabled")) == "02:34"
+    assert LazyHTML.text(LazyHTML.query(doc, "#chat-message-message-2 p")) == "Here"
+
+    assert LazyHTML.text(LazyHTML.query(doc, "#drawing-reference-message-3[disabled]")) ==
+             "Drawing at 02:34"
+
+    assert count(guest, ".message-meta time") == 3
+
+    assert %{target: "video-panel", name: :seek_message, params: %{media: ^media}} =
+             ChatPanel.action(:seek_message, %{id: "message-2"}, guest).next_action
+
+    assert ChatPanel.action(:reopen_drawing, %{id: "drawing"}, guest) == guest
+
+    host = media_context(guest, %{@context | owner: true})
+    assert count(host, "#drawing-reference-message-3:enabled") == 1
+
+    assert ChatPanel.action(:reopen_drawing, %{id: "drawing"}, host).next_action.name ==
+             :drawing_reopen
+  end
+
+  test "eligibility follows the current viewer and selection through refresh and disconnect", %{
+    component: component
+  } do
+    media = %{epoch: @context.epoch, video_id: @context.video_id, position: 0.0}
+    raw = Map.put(message(1), :media, media)
+    connected = component |> activate() |> media_context(@context)
+    received = ChatPanel.action(:received, %{message: raw}, connected)
+    refreshed = history_result(received, [raw])
+    assert count(refreshed, "#chat-timestamp-message-1:enabled") == 1
+
+    for ctx <- [
+          %{@context | ready: false},
+          %{@context | can_play: false},
+          %{@context | epoch: "new"},
+          %{@context | video_id: "local_file:two"}
+        ] do
+      inactive = media_context(refreshed, ctx)
+      assert count(inactive, ".message-bubble > #chat-timestamp-message-1[disabled] + p") == 1
+      assert ChatPanel.action(:seek_message, %{id: "message-1"}, inactive) == inactive
+      assert count(media_context(inactive, @context), "#chat-timestamp-message-1:enabled") == 1
+    end
+
+    offline = ChatPanel.action(:disconnected, %{}, refreshed)
+    assert count(offline, "#chat-timestamp-message-1[disabled]") == 1
+  end
+
+  test "only timestamped user messages explain a missing playback grant", %{component: component} do
+    media = %{epoch: @context.epoch, video_id: @context.video_id, position: 1.0}
+    drawing = %{epoch: @context.epoch, source_id: "one", position: 1.0, id: "drawing"}
+
+    messages = [
+      message(1),
+      Map.put(message(2), :media, media),
+      Map.put(message(3), :drawing, drawing)
+    ]
+
+    guest = component |> activate(messages) |> media_context(%{@context | can_play: false})
+    trigger = ~s([aria-describedby="chat-seek-hint"])
+
+    assert count(guest, "#chat-messages[data-hint-delay-ms='300'] " <> trigger) == 1
+    assert count(guest, "#chat-message-message-2 .message-bubble[tabindex='0']" <> trigger) == 1
+
+    assert LazyHTML.text(LazyHTML.query(document(guest), "#chat-seek-hint[role=tooltip]")) ==
+             "Only users permitted to control playback may seek with timestamps"
+
+    for state <- [
+          media_context(guest, @context),
+          media_context(guest, %{@context | video_id: "other"}),
+          ChatPanel.action(:disconnected, %{}, guest)
+        ] do
+      assert count(state, trigger) == 0
+      assert count(state, "#chat-seek-hint") == 0
+    end
+  end
+
+  test "unavailable sources take precedence over playback permissions for all viewers", %{
+    component: component
+  } do
+    media = %{epoch: @context.epoch, video_id: @context.video_id, position: 1.0}
+
+    drawing = %{
+      epoch: @context.epoch,
+      source_id: @context.source_id,
+      position: 1.0,
+      id: "drawing"
+    }
+
+    chat =
+      activate(component, [
+        message(1),
+        Map.put(message(2), :media, media),
+        Map.put(message(3), :drawing, drawing)
+      ])
+
+    trigger = ~s([aria-describedby="chat-media-hint"][tabindex="0"])
+
+    for viewer <- [%{@context | owner: true}, @context, %{@context | can_play: false}] do
+      for unavailable <- [
+            %{viewer | video_id: "another", source_id: "another"},
+            %{viewer | epoch: "restarted"},
+            %{viewer | available: false, ready: false},
+            %{viewer | video_id: nil, source_id: nil, available: false, ready: false}
+          ] do
+        panel = media_context(chat, unavailable)
+        assert count(panel, trigger) == 2
+        assert count(panel, trigger <> " > #chat-timestamp-message-2[disabled]") == 1
+        assert count(panel, trigger <> " > #drawing-reference-message-3[disabled]") == 1
+        assert count(panel, ~s([aria-describedby="chat-seek-hint"])) == 0
+        assert count(media_context(panel, viewer), trigger) == 0
+      end
+
+      assert count(media_context(chat, %{viewer | ready: false}), trigger) == 0
+    end
+  end
+
   test "the composer is disabled until membership is connected", %{component: component} do
-    assert count(component, "#chat-draft[disabled]") == 1
+    assert count(component, "#chat-draft[disabled][data-submit-on-enter='send-message']") == 1
     assert count(component, "#send-message[disabled]") == 1
     assert count(activate(component), "#send-message[disabled]") == 0
   end
 
-  test "the status banner gives way to messages while connected and returns on disconnect", %{
-    component: component
-  } do
+  test "only the home workspace shows the chat joining hint", %{component: component} do
     assert count(component, ".chat-session-note #chat-status") == 1
+    room = ChatPanel.init(%{room_id: "room"}, %Component{}, %Server{})
+    connected = activate(room)
+    offline = ChatPanel.action(:disconnected, %{}, connected)
 
-    connected = activate(component)
-    assert count(connected, ".chat-session-note") == 0
-    assert count(connected, ".sr-only #chat-status[role=status]") == 1
-
-    offline = ChatPanel.action(:disconnected, %{status: "Reconnecting"}, connected)
-
-    assert document(offline)
-           |> LazyHTML.query(".chat-session-note #chat-status")
-           |> LazyHTML.text() ==
-             "Reconnecting"
-
-    assert count(activate(offline), ".chat-session-note") == 0
+    for state <- [room, connected, offline, ChatPanel.action(:reset, %{}, offline)] do
+      assert count(state, "#chat-status") == 0
+    end
   end
 
   test "acknowledgement and broadcast produce one message and clear only the sent draft", %{
@@ -58,7 +200,7 @@ defmodule ReviewProjectWeb.Hologram.ChatPanelTest do
     component: component
   } do
     component = component |> activate() |> draft("Unconfirmed") |> send_message("Unconfirmed")
-    component = ChatPanel.action(:disconnected, %{status: "Reconnecting"}, component)
+    component = ChatPanel.action(:disconnected, %{}, component)
     assert component.state.draft == "Unconfirmed"
     assert component.state.uncertain
     assert count(component, "#chat-draft[disabled]") == 1
@@ -145,7 +287,7 @@ defmodule ReviewProjectWeb.Hologram.ChatPanelTest do
     stale = result_params(pending, "ok", message(4), "Unconfirmed")
 
     next =
-      ChatPanel.action(:disconnected, %{status: "Reconnecting"}, pending)
+      ChatPanel.action(:disconnected, %{}, pending)
       |> activate([message(2), message(3)])
 
     next = ChatPanel.action(:send_result, stale, next)
@@ -178,7 +320,7 @@ defmodule ReviewProjectWeb.Hologram.ChatPanelTest do
 
     component = ChatPanel.action(:history_result, stale, component)
     assert length(component.state.messages) == 301
-    assert component.state.delivery_status == "Sent"
+    assert component.state.delivery_status == ""
   end
 
   test "a refresh retains broadcasts that arrived after its database snapshot", %{

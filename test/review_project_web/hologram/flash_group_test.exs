@@ -47,7 +47,7 @@ defmodule ReviewProjectWeb.Hologram.FlashGroupTest do
     document = conn |> html_response(200) |> LazyHTML.from_document()
     assert document |> LazyHTML.query("#flash-info") |> LazyHTML.text() =~ "Welcome back!"
 
-    conn = get(conn, ~p"/users/settings")
+    conn = get(conn, "/users/settings")
     refute html_response(conn, 200) =~ "Welcome back!"
   end
 

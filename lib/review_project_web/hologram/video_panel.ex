@@ -11,6 +11,7 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
     DrawingPresentation,
     DrawingState,
     PlaybackState,
+    RoomUI,
     FileShareBrowser,
     FileShareState,
     ReplaySelectionState,
@@ -58,7 +59,8 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
     <section id="video-panel" class="workspace-card" aria-label="Video player" data-connected={@connected} data-controller={@can_control} data-playing={@playing} data-position={@position} data-timeline-at={@timeline_at} data-rtt={@rtt}>
       <header class="video-header">
         <div class="video-source-controls">
-          <button id="select-source" type="button" class="secondary-button" $click="open_switch" disabled={!@can_control || @loading? || @busy} aria-label="Select a video source" title="Select a video source" aria-haspopup="dialog" aria-controls="switch-video-dialog"><span class="phosphor-icon phosphor-video" aria-hidden="true"></span></button>
+          <ReviewProjectWeb.Hologram.MicrophoneControl cid="microphone-control" />
+          {%if @can_control}<button id="select-source" type="button" class="secondary-button" $click="open_switch" disabled={@loading? || @busy} aria-label="Select a video source" title="Select a video source" aria-haspopup="dialog" aria-controls="switch-video-dialog"><span class="phosphor-icon phosphor-video" aria-hidden="true"></span></button>{/if}
           {%if @video_id}
             <div id="current-video-source">
               <span class="source-badge">{%if @replay_source}Slippi{%else}{%if @file_source}Shared video{%else}YouTube{/if}{/if}</span>
@@ -78,8 +80,6 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
             <button type="button" id="toggle-host-controls" aria-controls="host-controls" aria-label="Host Controls" title="Host Controls" class="secondary-button" $click="toggle_host_controls"><ReviewProjectWeb.Hologram.Icon id="host-lock-icon" name="lock-key" /></button>
           {/if}
         </div>
-        <p id="share-availability" class="field-hint" hidden={@solo || (@connected && @can_control)}>{%if !@connected}Join or reconnect to the room to share a video.{%else}Only the current playback controller can share videos.{/if}</p>
-        <p id="replay-availability" class="field-hint" hidden={@solo || (@connected && @can_control)}>{%if !@connected}Rejoin the room to upload a replay.{%else}Only the current playback controller can upload a replay.{/if}</p>
         <p hidden={@share_metrics == ""} id="share-transfer-status" class="field-hint" role="status">{@share_metrics}</p>
         <p id="video-error" role="status" class="field-error" hidden={@switch_open}>{@playback_error}</p>
       </header>
@@ -90,8 +90,9 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
           <div id="video-empty" class="video-empty">
             <span class="video-orbit" aria-hidden="true"><span class="play-shape"></span></span>
             <span class="video-empty-kicker">GOOD IDEAS START WITH A CLOSER LOOK</span>
-            <h3>Something worth watching.</h3>
-            <p>{%if @can_control}Paste a YouTube link, share a video, or open a Slippi replay.{%else}Join the room and follow the selected video.{/if}</p>
+            {%if @connected}
+              <p>{%if @can_control}Paste a YouTube link or share a video to get started.{%else}Join the room and follow the selected video.{/if}</p>
+            {/if}
           </div>
         {/if}
       </div>
@@ -239,18 +240,7 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
         ])
       end
 
-      drawing = component.state.drawing
-
-      put_action(component,
-        name: :drawing_context,
-        target: "chat-panel",
-        params: %{
-          owner: drawing.owner,
-          epoch: drawing.epoch,
-          source_id: drawing.source_id,
-          next_action: Map.get(params, :next_action)
-        }
-      )
+      sync_chat(component, Map.get(params, :next_action))
     else
       %{component | next_action: Map.get(params, :next_action)}
     end
@@ -635,6 +625,19 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
   def action(:seek, %{event: %{value: raw}} = params, component),
     do: numeric(component, :seek, :position, raw, params)
 
+  def action(:seek_message, %{media: media}, component) do
+    if RoomUI.can_seek_message?(media, chat_context(component)) do
+      transition(component, :seek, %{
+        generation: component.state.player_generation,
+        authority_revision: component.state.authority_revision,
+        revision: component.state.playback_revision,
+        position: media.position
+      })
+    else
+      component
+    end
+  end
+
   def action(:volume, %{event: %{value: raw}}, component),
     do: numeric(component, :volume, :volume, raw)
 
@@ -763,6 +766,7 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
   end
 
   defp transition_now(component, event, params) do
+    before = component
     previous = component.state.playback
 
     if event in [:source, :select, :toggle, :seek, :volume, :mute, :enable],
@@ -794,7 +798,41 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
         perform(component, state, effect)
       end)
 
-    drawing_render(component)
+    updated = drawing_render(component)
+
+    # Player samples arrive frequently. Only notify chat when link eligibility changes.
+    if not PlaybackState.solo?(state) and chat_context(updated) != chat_context(before) do
+      sync_chat(updated, updated.next_action)
+    else
+      updated
+    end
+  end
+
+  defp chat_context(component) do
+    state = component.state
+    sample = state.playback.sample
+    available = get_in(state.playback.desired || %{}, [:video_source, :available]) != false
+
+    %{
+      epoch: state.drawing.epoch,
+      video_id: state.video_id,
+      source_id: state.drawing.source_id,
+      owner: state.host_controls,
+      can_play: state.can_play,
+      available: state.video_id != nil and available,
+      ready:
+        state.connected and state.video_id != nil and sample.video_id == state.video_id and
+          available and sample.ready and sample.duration > 0 and not sample.live and
+          sample.error == "" and not state.busy
+    }
+  end
+
+  defp sync_chat(component, next_action) do
+    put_action(component,
+      name: :media_context,
+      target: "chat-panel",
+      params: %{context: chat_context(component), next_action: next_action}
+    )
   end
 
   defp drawing_flush(component) do
@@ -951,14 +989,17 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
     component
   end
 
-  defp perform(component, state, {:load, id}) do
+  defp perform(component, state, {:load, id, muted}) do
     DrawingBrowser.reset()
 
     JS.call(:Player, :load, [
       state.generation,
       id,
       state.desired && Map.get(state.desired, :video_source),
-      &ReplayTimeline.frame_at/2
+      &ReplayTimeline.frame_at/2,
+      nil,
+      Map.get(state.desired, :volume),
+      muted
     ])
 
     component
@@ -970,7 +1011,16 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
   end
 
   defp perform(component, state, {:recover_youtube, id, resume}) do
-    JS.call(:Player, :load, [state.generation, id, nil, nil, resume])
+    JS.call(:Player, :load, [
+      state.generation,
+      id,
+      nil,
+      nil,
+      resume,
+      Map.get(state.desired, :volume),
+      Map.get(state.desired, :muted)
+    ])
+
     component
   end
 

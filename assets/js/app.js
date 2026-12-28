@@ -22,6 +22,7 @@ import "phoenix_html"
 import "./profile_menu.js"
 import "./recording/workspace.mjs"
 import "./room_browser.mjs"
+import "./chat_dom.js"
 // Establish Phoenix Socket and LiveView configuration.
 import {Socket} from "phoenix"
 import {LiveSocket} from "phoenix_live_view"
@@ -39,6 +40,13 @@ const liveSocket = new LiveSocket("/live", Socket, {
     Capture: createCaptureHook(iceServers),
     Player: createPlayerHook(iceServers),
   },
+})
+
+// Hologram has no native animationend binding. Ignore expired animations from a previous variant.
+document.addEventListener("animationend", ({target, animationName}) => {
+  if (!target.matches(".workspace-toast[data-dismiss-target]")) return
+  if (animationName !== getComputedStyle(target).animationName) return
+  window.Hologram?.dispatchAction("dismiss_toast", target.dataset.dismissTarget, {id: target.id})
 })
 
 // Show progress bar on live navigation and form submits

@@ -46,7 +46,7 @@ defmodule ReviewProjectWeb.RoomControllerTest do
     response = get(conn, "/rooms/#{fixture.room.id}")
     document = response |> html_response(200) |> LazyHTML.from_document()
     assert document |> LazyHTML.query("#join-room-form") |> Enum.count() == 1
-    assert document |> LazyHTML.query("#room-participants") |> Enum.empty?()
+    assert document |> LazyHTML.query(".conference-tile") |> Enum.empty?()
     assert document |> LazyHTML.query("#room-name") |> LazyHTML.text() == "Your room"
   end
 end

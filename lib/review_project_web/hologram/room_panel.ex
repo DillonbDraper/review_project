@@ -5,7 +5,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
 
   alias ReviewProject.Rooms
   alias ReviewProjectWeb.RoomErrors
-  alias ReviewProjectWeb.Hologram.{ConferenceBrowser, RecordingBrowser, RoomUI, UserAuth}
+  alias ReviewProjectWeb.Hologram.{ConferenceBrowser, RecordingBrowser, RoomUI, Toast, UserAuth}
 
   middleware UserAuth, :mount_current_scope
 
@@ -44,8 +44,9 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
       invitation_id: nil,
       invitation_url: "",
       participants: [],
+      permission_snapshot: nil,
+      toasts: [],
       seat_count: 0,
-      connected_count: 0,
       status: "",
       error: "",
       copy_status: "",
@@ -66,6 +67,15 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
   def template do
     ~HOLO"""
     <section id="room-panel" data-room-id={@room_id} class="room-panel" aria-label="Room">
+      <div id="permission-toasts" class="toast-stack" aria-live="polite">
+        {%for toast <- RoomUI.toast_slots(@toasts)}
+          <div class="contents">
+            {%if toast}
+              <Toast id={toast.id} message={toast.message} variant={toast.variant} order={-toast.revision} target="room-controls" />
+            {/if}
+          </div>
+        {/for}
+      </div>
       {%if @room_id == ""}
         <div class="room-start-row">
           <div><p class="eyebrow">BETTER TOGETHER</p><p class="room-start-description">Make a room. Send a link. Bring everyone in.</p></div>
@@ -82,13 +92,15 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
       {%else}
         <div class="room-start-row">
           <div>
-            <p class="eyebrow">YOUR ROOM</p>
             <h2 id="room-name" class="room-name">{@room_name}</h2>
-            <p id="room-status" role="status" class="field-hint">{@status}</p>
+            <p hidden={@status == ""} id="room-status" role="status" class="field-hint">{@status}</p>
           </div>
           <div class="room-actions">
             {%if @joined}
+              {%if @owner}
               <button id="open-invitation" type="button" class="primary-button" $click="open_invitation">Invite people</button>
+              <button id="lock-room" type="button" class="primary-button lock-room-button" $click="open_lock" disabled={@busy || @invitation_id == nil}>{%if @invitation_id == nil}Room locked{%else}Lock Room{/if}</button>
+              {/if}
               <button id="leave-room" type="button" class="secondary-button" $click="leave" disabled={@busy}>{%if @busy}Leaving…{%else}Leave room{/if}</button>
             {%else}
               <button id="open-join-room" type="button" class="primary-button" $click="open_join" disabled={@busy}>Join room</button>
@@ -96,18 +108,6 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
             {/if}
           </div>
         </div>
-        {%if @joined}
-          <div id="room-participants" class="room-participants" aria-label="Participants">
-            <span class="room-capacity">{@connected_count} connected · {@seat_count}/5 seats</span>
-            {%for participant <- @participants}
-              <span class="participant-chip" data-connected={participant.connected}>
-                <span class="status-dot" aria-hidden="true"></span>{participant.display_name}
-                {%if participant.role == "owner"}<span class="participant-detail">Host</span>{/if}
-                {%if !participant.connected}<span class="participant-detail">Away</span>{/if}
-              </span>
-            {/for}
-          </div>
-        {/if}
       {/if}
       <p id="room-error" class="field-error" role="alert">{@error}</p>
 
@@ -147,7 +147,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
         <form id="join-room-form" $submit="join">
           {%if !@username}
           <label for="guest-name" class="field-label">Your display name</label>
-          <input id="guest-name" name="display_name" type="text" value={@display_name} class="workspace-input" placeholder="What should we call you?" maxlength="120" required autocomplete="nickname" autofocus />
+          <input id="guest-name" name="display_name" type="text" value={@display_name} $input="update_display_name" class="workspace-input" placeholder="What should we call you?" maxlength="120" required autocomplete="nickname" autofocus />
           {/if}
           <p class="field-hint">One seat per browser. Joining in another tab moves your seat there.</p>
           <p id="join-room-error" class="field-error" role="alert">{@error}</p>
@@ -156,10 +156,31 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
         {%if @signed_in}<p class="field-hint">Hosting this room? Your signed-in account lets you rejoin.</p>{/if}
       </dialog>
 
+      <dialog id="lock-room-dialog" class="room-dialog" aria-labelledby="lock-room-heading" aria-describedby="lock-room-description">
+        <h2 id="lock-room-heading">Lock Room</h2>
+        <p id="lock-room-description" class="room-dialog-description">Doing this will render all outstanding invitations inactive and make it impossible for new people to join, but creating a new invite will unlock the room. Proceed?</p>
+        <p class="field-error" role="alert">{@error}</p>
+        <div class="room-actions">
+          <button id="cancel-lock-room" data-backdrop-dismiss="true" type="button" class="secondary-button" autofocus $click="close_lock" disabled={@busy}>Cancel</button>
+          <button id="confirm-lock-room" type="button" class="primary-button lock-room-button" $click="lock_room" disabled={@busy || !@owner}>Lock Room</button>
+        </div>
+      </dialog>
+
       <dialog id="invitation-dialog" class="room-dialog" aria-labelledby="invitation-heading">
-        <div class="room-dialog-heading"><span class="eyebrow">THE MORE, THE MERRIER</span><button id="close-invitation" type="button" class="dialog-close" $click="close_invitation" aria-label="Close invitation">Close</button></div>
+        <div class="room-dialog-heading">
+          <span id="invitation-capacity" class="room-capacity" role="status">{@seat_count}/5 seats</span>
+          <button id="close-invitation" data-backdrop-dismiss="true" type="button" class="dialog-close" $click="close_invitation" aria-label="Close invitation">Close</button>
+        </div>
         <h2 id="invitation-heading">Send a little invitation.</h2>
-        <p class="room-dialog-description">Anyone with this link can join. Share it however you like — a message, an email, your group chat.</p>
+        {%if @invitation_id == nil}
+          <p class="room-dialog-description">This room is locked. Create a new invitation link to unlock it.</p>
+        {%else}
+          {%if @seat_count == 5}
+            <p class="room-dialog-description">The room is full. New guests can use this link when a seat opens up.</p>
+          {%else}
+            <p class="room-dialog-description">Anyone with this link can join. Share it however you like — a message, an email, your group chat.</p>
+          {/if}
+        {/if}
         {%if @invitation_url != ""}
           <label for="invitation-link" class="field-label">Invitation link</label>
           <input id="invitation-link" class="workspace-input invitation-link" type="text" value={@invitation_url} readonly />
@@ -172,7 +193,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
             <button id="replace-invitation" type="button" class="primary-button room-submit" $click="replace_invitation" disabled={@busy}>Create a new invitation link</button>
           {/if}
         {/if}
-        <p class="field-hint">Five people total, including the host. Guests don’t need to register.</p>
+        <p class="field-hint">The host counts toward the limit. Guests don’t need to register.</p>
         <p id="invitation-error" class="field-error" role="alert">{@error}</p>
       </dialog>
     </section>
@@ -211,6 +232,10 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
     |> stop_conference()
   end
 
+  def action(:dismiss_toast, %{id: id}, component) do
+    put_state(component, :toasts, Enum.reject(component.state.toasts, &(&1.id == id)))
+  end
+
   def action(:restore, _params, component) do
     cond do
       component.state.room_id == "" ->
@@ -230,27 +255,24 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
   end
 
   def action(name, _params, component)
-      when name in [:open_create, :open_join, :open_invitation] do
+      when name in [:open_create, :open_join, :open_invitation, :open_lock] do
     id =
       case name do
+        :open_lock -> "lock-room-dialog"
         :open_create -> "create-room-dialog"
         :open_join -> "join-room-dialog"
         :open_invitation -> "invitation-dialog"
       end
 
     dialog(id, true)
-    component = put_state(component, error: "", copy_status: "")
-
-    if name == :open_invitation and component.state.owner and component.state.invitation_id == nil and
-         component.state.invitation_url == "",
-       do: action(:replace_invitation, %{}, component),
-       else: component
+    put_state(component, error: "", copy_status: "")
   end
 
   def action(name, _params, component)
-      when name in [:close_create, :close_join, :close_invitation] do
+      when name in [:close_create, :close_join, :close_invitation, :close_lock] do
     id =
       case name do
+        :close_lock -> "lock-room-dialog"
         :close_create -> "create-room-dialog"
         :close_join -> "join-room-dialog"
         :close_invitation -> "invitation-dialog"
@@ -336,6 +358,10 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
     if current_operation?(component, params),
       do: put_state(component, busy: false, operation_pending: false, error: RoomUI.error(error)),
       else: component
+  end
+
+  def action(:update_display_name, %{event: %{value: name}}, component) do
+    put_state(component, display_name: name)
   end
 
   def action(:join, %{event: event}, component) do
@@ -507,7 +533,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
     )
   end
 
-  def action(:replace_invitation, _params, component) do
+  def action(operation, _params, component) when operation in [:lock_room, :replace_invitation] do
     if component.state.busy do
       component
     else
@@ -515,7 +541,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
 
       component
       |> put_state(busy: true, error: "", operation_id: operation_id, operation_pending: true)
-      |> put_command(:replace_invitation, %{
+      |> put_command(operation, %{
         room_id: component.state.room_id,
         generation: component.state.generation,
         operation_id: operation_id
@@ -528,6 +554,24 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
     end
   end
 
+  def action(:room_locked, params, component) do
+    if current_operation?(component, params) do
+      dialog("lock-room-dialog", false)
+      JS.call(:Browser, :save, [component.state.room_id, %{invitation: ""}])
+
+      put_state(component,
+        busy: false,
+        operation_pending: false,
+        invitation: "",
+        invitation_id: nil,
+        invitation_url: "",
+        copy_status: ""
+      )
+    else
+      component
+    end
+  end
+
   def action(:invitation_replaced, %{invitation: token} = params, component) do
     if current_operation?(component, params) do
       JS.call(:Browser, :save, [component.state.room_id, %{invitation: token}])
@@ -535,6 +579,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
       put_state(component,
         busy: false,
         invitation: token,
+        invitation_id: params.invitation_id,
         operation_pending: false,
         invitation_url:
           RoomUI.invitation_url(component.state.origin, component.state.room_id, token),
@@ -573,11 +618,22 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
     end
   end
 
+  def command(:lock_room, params, server) do
+    case Rooms.lock_room(get_stash(server, :current_scope), params.room_id) do
+      {:ok, nil} ->
+        put_action(server, :room_locked, Map.take(params, [:generation, :operation_id]))
+
+      {:error, reason} ->
+        command_error(server, params, reason)
+    end
+  end
+
   def command(:replace_invitation, params, server) do
-    case Rooms.rotate_invitation(get_stash(server, :current_scope), params.room_id) do
-      {:ok, token} ->
+    case Rooms.rotate_invitation_with_id(get_stash(server, :current_scope), params.room_id) do
+      {:ok, %{id: id, token: token}} ->
         put_action(server, :invitation_replaced, %{
           invitation: token,
+          invitation_id: id,
           generation: params.generation,
           operation_id: params.operation_id
         })
@@ -628,7 +684,8 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
     dialog("join-room-dialog", false)
     resume = component.state.recovering
 
-    if component.state.welcome do
+    if component.state.welcome and
+         Enum.any?(reply.snapshot.seats, &(&1.id == reply.self_id and &1.role == "owner")) do
       JS.call(:Browser, :save, [component.state.room_id, %{welcome: false}])
       dialog("invitation-dialog", true)
     end
@@ -639,6 +696,8 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
       invitation_url:
         if(Map.get(reply, :invitation_valid, true), do: component.state.invitation_url, else: ""),
       self_id: reply.self_id,
+      permission_snapshot: nil,
+      toasts: [],
       joined: true,
       recovering: false,
       welcome: false,
@@ -725,7 +784,9 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
         component
       end
 
-    put_state(component,
+    component
+    |> permission_changes(own, snapshot)
+    |> put_state(
       invitation_id: invitation_id,
       joined: true,
       busy: false,
@@ -733,11 +794,36 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
       owner: own != nil and own.role == "owner",
       room_name: snapshot.room_name || "Watch room",
       participants: snapshot.seats,
-      connected_count: snapshot.connected_count,
       seat_count: snapshot.seat_count,
-      status: "You’re connected. Invite someone to join you."
+      status: ""
     )
   end
+
+  defp permission_changes(component, %{role: "guest", connected: true} = own, snapshot) do
+    previous = component.state.permission_snapshot
+    current = %{revision: snapshot.permission_revision, permissions: own.permissions}
+
+    cond do
+      is_nil(previous) ->
+        put_state(component, :permission_snapshot, current)
+
+      current.revision <= previous.revision ->
+        component
+
+      true ->
+        changes =
+          RoomUI.permission_toasts(previous.permissions, current.permissions, current.revision)
+
+        remaining =
+          Enum.reject(component.state.toasts, fn toast ->
+            Enum.any?(changes, &(&1.permission == toast.permission))
+          end)
+
+        put_state(component, permission_snapshot: current, toasts: changes ++ remaining)
+    end
+  end
+
+  defp permission_changes(component, _, _), do: component
 
   defp reconnect(component) do
     JS.call(:Browser, :disconnect, [])
@@ -754,7 +840,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
     |> put_action(
       name: :disconnected,
       target: "chat-panel",
-      params: %{retry: true, generation: generation, status: "Reconnecting to room chat…"}
+      params: %{retry: true, generation: generation}
     )
     |> stop_conference("recover")
   end
@@ -767,6 +853,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
 
   defp ended(component, error) do
     JS.call(:Browser, :disconnect, [])
+    dialog("lock-room-dialog", false)
     dialog("invitation-dialog", false)
     dialog("join-room-dialog", false)
 
@@ -780,7 +867,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
       status: RoomUI.error(error),
       error: ""
     )
-    |> put_action(name: :reset, target: "chat-panel", params: %{status: RoomUI.error(error)})
+    |> put_action(name: :reset, target: "chat-panel", params: %{})
     |> stop_conference()
   end
 
@@ -802,12 +889,12 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
     generation = ConferenceBrowser.invalidate(component.state.conference_generation)
 
     component
-    |> put_state(:conference_generation, generation)
+    |> put_state(conference_generation: generation, permission_snapshot: nil, toasts: [])
     |> conference(:stopped, %{mode: mode})
   end
 
   # A component has one next action. Preserve chat/poll continuations while the
-  # conference applies the same room event and binds its rendered media nodes.
+  # conference applies the same room event and synchronizes the microphone control.
   defp conference(component, event, params) do
     next_action =
       case component.next_action do

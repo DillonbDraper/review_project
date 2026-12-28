@@ -62,6 +62,21 @@
       "file": "lock-key.svg",
       "upstreamPath": "assets/regular/lock-key.svg",
       "sha256": "a8177687fb7b376afa1cf3bc0b16599c91b96a323687e2145f772b93ed0f2c95"
+    },
+    {
+      "file": "microphone.svg",
+      "upstreamPath": "assets/regular/microphone.svg",
+      "sha256": "b49dabfaf603e82594cef0c5e5784c747f4c098b7723d2973c92965745ca93a9"
+    },
+    {
+      "file": "microphone-slash.svg",
+      "upstreamPath": "assets/regular/microphone-slash.svg",
+      "sha256": "fca7244103fc780eec4124d0a9f10237d92fab2c05e038a9f0c1d87ccb8d951c"
+    },
+    {
+      "file": "user-circle.svg",
+      "upstreamPath": "assets/regular/user-circle.svg",
+      "sha256": "5aee25838c1915058940900df322afc36b76f4ea7e48499c33603cf121258b2a"
     }
   ]
 }

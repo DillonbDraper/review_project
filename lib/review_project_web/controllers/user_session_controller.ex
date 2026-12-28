@@ -57,7 +57,7 @@ defmodule ReviewProjectWeb.UserSessionController do
   end
 
   def reauthenticate(conn, _params) do
-    destination = ~p"/users/settings"
+    destination = ReviewProjectWeb.Hologram.SettingsPage.path()
 
     if Accounts.sudo_mode?(conn.assigns.current_scope.user) do
       redirect(conn, to: destination)
@@ -73,15 +73,39 @@ defmodule ReviewProjectWeb.UserSessionController do
   end
 
   defp save_password(conn, user, user_params, params) do
-    {:ok, {_user, expired_tokens}} = Accounts.update_user_password(user, user_params)
+    settings = ReviewProjectWeb.Hologram.SettingsPage.path()
 
-    # disconnect all existing LiveViews with old sessions
-    UserAuth.disconnect_sessions(expired_tokens)
+    case Accounts.update_user_password(user, user_params) do
+      {:ok, {_user, expired_tokens}} ->
+        # disconnect all existing LiveViews with old sessions
+        UserAuth.disconnect_sessions(expired_tokens)
 
-    conn
-    |> put_session(:user_return_to, ~p"/users/settings")
-    |> create(params, "Password updated successfully!")
+        # Log in again as the account that was changed, never as a submitted email.
+        params = put_in(params, ["user", "email"], user.email)
+
+        conn
+        |> put_session(:user_return_to, settings)
+        |> create(params, "Password updated successfully!")
+
+      # The settings page checks the same rules before posting, so this is a fallback.
+      {:error, changeset} ->
+        [{field, error} | _] = changeset.errors
+
+        conn
+        |> put_flash(:error, password_error(field, error))
+        |> redirect(to: settings)
+    end
   end
+
+  defp password_error(:password_confirmation, error),
+    do:
+      "Password not updated: confirmation " <>
+        ReviewProjectWeb.CoreComponents.translate_error(error) <> "."
+
+  defp password_error(_field, error),
+    do:
+      "Password not updated: password " <>
+        ReviewProjectWeb.CoreComponents.translate_error(error) <> "."
 
   def delete(conn, _params) do
     conn

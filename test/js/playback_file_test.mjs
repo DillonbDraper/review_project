@@ -7,7 +7,7 @@ function nativeFixture(t) {
     tagName = "VIDEO"; readyState = 0; currentTime = 0; duration = 30; paused = true; ended = false; playbackRate = 1; listeners = {};
     addEventListener(name, callback) { this.listeners[name] = callback; }
     fire(name, event = {}) { this.listeners[name]?.(event); }
-    play() { return Promise.reject(new Error("blocked")); }
+    play() { return Promise.reject(new DOMException("blocked", "NotAllowedError")); }
     pause() { this.paused = true; }
     removeAttribute(name) { delete this[name]; }
     load() { this.released = true; }
@@ -43,13 +43,54 @@ test("native local_file readiness, controls, blocked play, stale events and tear
   bridge.command(generation, "seek", 12); assert.equal(v.currentTime, 12);
   bridge.command(generation, "volume", 25); assert.equal(v.volume, .25);
   bridge.command(generation, "play"); await Promise.resolve(); assert.equal(bridge.read().blocked, true);
-  v.fire("error"); assert.match(bridge.read().error, /could not be played/);
-  bridge.load(generation, "local_file:two", { kind: "local_file", url: "/__local_media/r/two" });
+  v.play = () => Promise.resolve();
+  bridge.command(generation, "play"); v.fire("play");
+  assert.equal(bridge.read().blocked, false);
+  v.fire("error"); assert.equal(bridge.read().error, "file_playback_failed");
+  bridge.load(generation, "local_file:two", { kind: "local_file", url: "/__local_media/r/two" }, null, null, 0);
   await Promise.resolve();
+  assert.equal(videos[1].volume, 0);
+  assert.equal(videos[1].muted, true);
   assert.equal(v.released, true); assert.equal(v.src, undefined);
   const count = events.length; v.fire("error"); assert.equal(events.length, count);
   bridge.clear(); assert.equal(videos[1].released, true); assert.equal(videos[1].removed, true);
   assert.equal(bridge.read().ready, false);
+});
+
+test("volume samples retain capture order even within one clock tick", async t => {
+  const { bridge, videos, events } = nativeFixture(t);
+  const generation = bridge.start(true);
+  bridge.load(generation, "local_file:one", { kind: "local_file", url: "/__local_media/r/one" });
+  await Promise.resolve();
+  const video = videos[0];
+  video.readyState = 3;
+  video.volume = 0;
+  video.fire("canplay");
+  video.volume = 1;
+  video.fire("volumechange");
+  const [low, high] = events.slice(-2).map(([, , params]) => params);
+  assert.equal(low.volume, 0);
+  assert.equal(high.volume, 100);
+  assert.equal(low.now, high.now);
+  assert.ok(high.sample_id > low.sample_id);
+});
+
+test("interrupted and unsupported file playback do not request autoplay permission", async t => {
+  const { bridge, videos } = nativeFixture(t);
+  const generation = bridge.start(true);
+  bridge.load(generation, "local_file:one", { kind: "local_file", url: "/__local_media/r/one" });
+  await Promise.resolve();
+  const video = videos[0];
+  video.readyState = 3;
+  video.fire("canplay");
+  for (const reason of ["AbortError", "NotSupportedError"]) {
+    video.play = () => Promise.reject(new DOMException("play failed", reason));
+    bridge.command(generation, "play");
+    await Promise.resolve();
+    assert.equal(bridge.read().blocked, false);
+    if (reason === "AbortError") assert.equal(bridge.read().error, "");
+    else assert.equal(bridge.read().error, "file_playback_failed");
+  }
 });
 
 test("local file playback exposes local correction speed and resets it on source replacement", async t => {

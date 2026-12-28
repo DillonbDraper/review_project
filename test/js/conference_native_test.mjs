@@ -24,7 +24,7 @@ test("invalidation disposes native resources immediately and advances past resto
   native.sync(30, "peer", command("document", "peer"));
   let resolve;
   navigator.mediaDevices.getUserMedia = () => new Promise(done => { resolve = done; });
-  native.run(30, "camera", command("mediaDevices", "getUserMedia"), {event: "capture"});
+  native.run(30, "microphone", command("mediaDevices", "getUserMedia"), {event: "capture"});
   const before = events.length;
 
   assert.equal(native.invalidate(500), 501);
@@ -91,8 +91,8 @@ test("cancelled permission results stop tracks without dispatching obsolete stat
   native.reset(3);
   let resolve;
   navigator.mediaDevices.getUserMedia = () => new Promise(done => { resolve = done; });
-  native.run(3, "camera", command("mediaDevices", "getUserMedia"), {event: "capture"});
-  native.close("camera");
+  native.run(3, "microphone", command("mediaDevices", "getUserMedia"), {event: "capture"});
+  native.close("microphone");
   const before = events.length, track = new Track();
   resolve(new Stream([track]));
   await settle();
@@ -104,7 +104,7 @@ test("resolved captures are owned before Elixir adopts their stream", async () =
   native.reset(4);
   const track = new Track();
   navigator.mediaDevices.getUserMedia = async () => new Stream([track]);
-  native.run(4, "camera", command("mediaDevices", "getUserMedia"), {event: "capture"});
+  native.run(4, "microphone", command("mediaDevices", "getUserMedia"), {event: "capture"});
   await settle();
   assert.equal(events.at(-1).status, "ok");
   assert.equal(typeof events.at(-1).result, "string");
@@ -116,13 +116,13 @@ test("closing a peer does not release borrowed local capture", async () => {
   native.reset(6);
   const track = new Track(), stream = new Stream([track]);
   navigator.mediaDevices.getUserMedia = async () => stream;
-  native.run(6, "camera", command("mediaDevices", "getUserMedia"), {event: "capture"});
+  native.run(6, "microphone", command("mediaDevices", "getUserMedia"), {event: "capture"});
   await settle();
   const streamRef = events.at(-1).result;
   native.sync(6, "peer", command(streamRef, "getTracks"));
   native.close("peer");
   assert.equal(track.stops, 0);
-  native.close("camera");
+  native.close("microphone");
   assert.equal(track.stops, 1);
 });
 
@@ -146,11 +146,11 @@ test("reading a stopped sender track does not reacquire released capture", async
   native.reset(10);
   const track = new Track();
   navigator.mediaDevices.getUserMedia = async () => new Stream([track]);
-  native.run(10, "camera", command("mediaDevices", "getUserMedia"), {event: "capture"});
+  native.run(10, "microphone", command("mediaDevices", "getUserMedia"), {event: "capture"});
   await settle();
   const stream = events.at(-1).result;
-  const [trackRef] = native.sync(10, "camera", command(stream, "getTracks")).result;
-  native.close("camera");
+  const [trackRef] = native.sync(10, "microphone", command(stream, "getTracks")).result;
+  native.close("microphone");
   document.senderTrack = () => track;
   assert.equal(native.sync(10, "peer", command("document", "senderTrack")).result, trackRef);
   native.close("peer");
@@ -160,11 +160,11 @@ test("reading a stopped sender track does not reacquire released capture", async
 test("rejected native promises report plain errors and ignore superseded generations", async () => {
   native.reset(8);
   navigator.mediaDevices.getUserMedia = async () => { throw new DOMException("denied", "NotAllowedError"); };
-  native.run(8, "camera", command("mediaDevices", "getUserMedia"), {event: "capture"});
+  native.run(8, "microphone", command("mediaDevices", "getUserMedia"), {event: "capture"});
   await settle();
   assert.equal(events.at(-1).name, "NotAllowedError");
   const before = events.length;
-  native.run(8, "camera", command("mediaDevices", "getUserMedia"), {event: "capture"});
+  native.run(8, "microphone", command("mediaDevices", "getUserMedia"), {event: "capture"});
   native.reset(9);
   await settle();
   assert.equal(events.length, before);
@@ -178,11 +178,11 @@ test("room restrictions silence received tracks and remove them from recording",
   pc.getReceivers = () => [{track: audio}, {track: video}];
   document.peer = () => pc;
   native.sync(51, "peer", command("document", "peer"));
-  native.restrict("peer", false, true);
+  native.restrict("peer", false);
   assert.equal(audio.enabled, false);
-  assert.equal(video.enabled, true);
+  assert.equal(video.enabled, false);
   assert.deepEqual(native.recordingVoices(), []);
-  native.restrict("peer", true, false);
+  native.restrict("peer", true);
   assert.equal(video.enabled, false);
   assert.deepEqual(native.recordingVoices(), [audio]);
   native.close("peer");

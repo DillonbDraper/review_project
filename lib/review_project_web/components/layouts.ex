@@ -51,7 +51,9 @@ defmodule ReviewProjectWeb.Layouts do
         <ul class="flex items-center gap-1 sm:gap-2">
           <%= if @current_scope do %>
             <li>
-              <ReviewProjectWeb.AccountComponents.profile_menu email={@current_scope.user.email} />
+              <ReviewProjectWeb.AccountComponents.profile_menu label={
+                @current_scope.user.username || @current_scope.user.email
+              } />
             </li>
           <% else %>
             <li>
