@@ -9,7 +9,7 @@ const chrome=await SpikeBrowser.connect('chrome');
 const report={date:new Date().toISOString(),browser:chrome.version,result:'fail',checks:[],samples:[]};
 const check=label=>{report.checks.push(label);console.log('PASS',label);};
 const sample=t=>chrome.evaluate(t,`(()=>{const p=ReviewPlaybackNative.read(),panel=document.getElementById('video-panel');return {...p,controller:panel.dataset.controller==='true',frame:Number(document.querySelector('.slippi-player')?.dataset.frame),paths:document.querySelectorAll('#slippi-scene path[d]').length,status:document.getElementById('replay-status')?.textContent};})()`);
-const connected=(t,n)=>until(()=>chrome.evaluate(t,`document.querySelectorAll('#room-participants .participant-chip[data-connected=true]').length===${n}`),'room participants');
+const connected=(t,n)=>until(()=>chrome.evaluate(t,`document.querySelectorAll('.conference-tile[data-connected=true]').length===${n}`),'room participants');
 async function seek(t,value){
  await until(()=>chrome.evaluate(t,"!document.getElementById('video-seek').disabled"),'seek control enabled');
  await chrome.evaluate(t,`(()=>{const e=document.getElementById('video-seek');e.value=${value};e.dispatchEvent(new Event('input',{bubbles:true}));})()`);

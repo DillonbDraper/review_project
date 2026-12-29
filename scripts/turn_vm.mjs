@@ -5,7 +5,7 @@ import {randomBytes} from "node:crypto";
 import {createConnection} from "node:net";
 import {resolve, dirname} from "node:path";
 import {fileURLToPath} from "node:url";
-import {detectLAN, prepareTLS} from "./start_mesh_lan.mjs";
+import {detectLANAddress, prepareTLS} from "./lib/turn_lan.mjs";
 
 const project = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const state = resolve(project, ".spike-turn"), runtime = resolve(state, "runtime");
@@ -61,7 +61,7 @@ async function main() {
     console.log(ssh(["systemctl is-active coturn; turnserver --version; ss -lntu | head -12"])); return;
   }
   if (command === "logs") { console.log(ssh(["journalctl -u coturn -n 100 --no-pager"])); return; }
-  const {ip} = detectLAN();
+  const ip = detectLANAddress();
   mkdirSync(runtime, {recursive: true, mode: 0o700}); chmodSync(state, 0o700); chmodSync(runtime, 0o700);
   if (command === "build") {
     const lock = JSON.parse(readFileSync(resolve(project, "flake.lock"))).nodes.nixpkgs.locked;
@@ -92,7 +92,7 @@ async function main() {
     await new Promise(ok => setTimeout(ok, 5000));
     try {
       if (ssh(["systemctl is-active coturn"]).trim() === "active") {
-        console.log(`READY: coturn VM at ${ip}:3478 (UDP/TCP), ${ip}:5349 (TLS).\nShared secret remains in ignored .spike-turn/runtime/secret.\nApp integration: TURN_SPIKE_CONFIG=${state}/app.json node scripts/start_mesh_lan.mjs\nStatus/logs: node scripts/turn_vm.mjs status|logs`); return;
+        console.log(`READY: coturn VM at ${ip}:3478 (UDP/TCP), ${ip}:5349 (TLS).\nShared secret remains in ignored .spike-turn/runtime/secret.\nProtocol check: node scripts/turn_smoke_test.mjs\nStatus/logs: node scripts/turn_vm.mjs status|logs`); return;
       }
     } catch { /* booting */ }
   }

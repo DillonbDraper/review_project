@@ -1,0 +1,15 @@
+{
+  "name": "review-recording-vendor",
+  "private": true,
+  "type": "module",
+  "description": "Rebuild the recording bundles used by the browser",
+  "scripts": {
+    "build": "npm run prepare:media && npm run prepare:svg && sh vendor-recording.sh",
+    "prepare:media": "node prepare-mediabunny.mjs",
+    "prepare:svg": "node prepare-canvg.mjs"
+  },
+  "dependencies": {
+    "canvg": "4.0.3",
+    "mediabunny": "1.66.5"
+  }
+}

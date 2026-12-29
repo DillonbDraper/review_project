@@ -2,6 +2,13 @@ defmodule ReviewProjectWeb.Hologram.MicrophoneControl do
   @moduledoc "Source bar control for the current participant's conference microphone."
   use Hologram.Component
 
+  state :visible, :boolean
+  state :generation, :integer
+  state :allowed, :boolean
+  state :on, :boolean
+  state :pending, :boolean
+  state :label, :string
+
   @impl Component
   def init(_, component, _), do: put_state(component, visible: false)
 

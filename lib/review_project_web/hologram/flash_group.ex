@@ -9,6 +9,8 @@ defmodule ReviewProjectWeb.Hologram.FlashGroup do
   """
   use Hologram.Component
 
+  state :messages, :list
+
   @impl Component
   def init(_props, component, server) do
     flash = get_session(server, "phoenix_flash", %{})

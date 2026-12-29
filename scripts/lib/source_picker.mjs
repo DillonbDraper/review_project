@@ -15,6 +15,7 @@ export async function pickSourceFile(tab, path) {
     };
   })()`);
   await browser.click(tab, "choose-source");
+  await until(() => browser.evaluate(tab, "!!document.getElementById('test-source-input')"), "source file input", 5000);
   if (browser.kind === "firefox") {
     const node = await browser.send("script.evaluate", {
       target: {context: tab.context},

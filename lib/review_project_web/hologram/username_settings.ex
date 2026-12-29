@@ -19,6 +19,13 @@ defmodule ReviewProjectWeb.Hologram.UsernameSettings do
 
   @save_timeout 15_000
 
+  state :saved, :string
+  state :draft, :string
+  state :errors, :list
+  state :status, :string
+  state :busy, :boolean
+  state :request, :integer
+
   @impl Component
   def init(_props, component, server) do
     username =

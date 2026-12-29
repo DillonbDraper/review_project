@@ -25,7 +25,7 @@ const sample = (t) =>
  const live=globalThis.ReviewPlaybackNative?.read();const now=performance.now();
  const target=Number(s?.value??0)+(panel?.dataset.playing==='true'?Math.max(0,now-Number(panel.dataset.timelineAt))/1000:0);
  return {state:live?.state??-1,position:live?.position??0,target,video:live?.video_id,resources:h?.dataset.resources,
- seeks:live?.seek_count??0,ready:live?.ready??false,muted:live?.muted,generation:h?.dataset.generation,rtt:Number(panel?.dataset.rtt??0),
+ seeks:live?.seek_count??0,ready:live?.ready??false,volume:live?.volume,muted:live?.muted,generation:h?.dataset.generation,rtt:Number(panel?.dataset.rtt??0),
  controller:panel?.dataset.controller==='true',error:document.getElementById('video-player-error')?.textContent,
  status:document.getElementById('video-playback-status')?.textContent};
 })()`,
@@ -39,7 +39,7 @@ async function connected(t, count) {
     () =>
       t.browser.evaluate(
         t,
-        `document.getElementById('room-participants')?.textContent.includes('${count} connected')`,
+        `document.querySelectorAll('.conference-tile[data-connected=true]').length === ${count}`,
       ),
     "room membership",
   );
@@ -77,7 +77,7 @@ async function playing(participants) {
     40_000,
   );
 }
-async function nativeButton(t) {
+async function nativeButton(t, selector = ".ytp-play-button,.player-control-play-pause-icon") {
   await t.browser.activate(t);
   const outer = await t.browser.evaluate(
     t,
@@ -109,7 +109,7 @@ async function nativeButton(t) {
   const { result } = await t.browser.send(
     "Runtime.evaluate",
     {
-      expression: `(()=>{const e=document.querySelector('.ytp-play-button,.player-control-play-pause-icon');const b=e.getBoundingClientRect();return{x:b.x+b.width/2,y:b.y+b.height/2};})()`,
+      expression: `(()=>{const e=document.querySelector(${JSON.stringify(selector)});const b=e.getBoundingClientRect();return{x:b.x+b.width/2,y:b.y+b.height/2};})()`,
       returnByValue: true,
     },
     sessionId,
@@ -276,6 +276,16 @@ try {
       await firefox.click(guest, "video-enable");
     await playing([host, guest]);
     check("shared Play reaches guest through real room channel");
+    const sharedMute = (muted) => until(async () =>
+      (await Promise.all([host, guest].map(sample))).every(s => s.muted === muted),
+      "room mute " + muted);
+    await sharedMute(true);
+    const speaker = ".ytp-mute-button,.ytdVolumeControlsMuteIconButton";
+    await nativeButton(host, speaker);
+    await sharedMute(false);
+    await nativeButton(host, speaker);
+    await sharedMute(true);
+    check("YouTube starts muted and the first speaker click unmutes the room");
     await chrome.evaluate(
       host,
       "globalThis.__playbackFrame=document.getElementById('youtube-player')",
@@ -313,36 +323,31 @@ try {
     await chrome.click(host, "video-play-pause");
     await until(
       async () => (await sample(guest)).state === 2,
-      "pause before local controls",
+      "pause before audio controls",
     );
-    await firefox.evaluate(
-      guest,
-      "(()=>{const e=document.getElementById('video-volume');e.value='25';e.dispatchEvent(new Event('input',{bubbles:true}));})()",
+    const audio = (tab, operation, value) => tab.browser.evaluate(
+      tab,
+      `ReviewPlaybackNative.command(ReviewPlaybackNative.read().generation, "${operation}", ${value})`,
     );
-    await firefox.click(guest, "video-mute");
-    await until(
-      () =>
-        firefox.evaluate(
-          guest,
-          "document.getElementById('video-mute').getAttribute('aria-pressed')==='true'",
-        ),
-      "guest local mute",
-    );
-    assert.equal(
-      await chrome.evaluate(
-        host,
-        "document.getElementById('video-mute').getAttribute('aria-pressed')",
-      ),
-      "false",
-    );
-    assert.equal(
-      await chrome.evaluate(
-        host,
-        "Number(document.getElementById('video-volume').value)",
-      ),
-      80,
-    );
-    check("volume and mute remain local");
+    await audio(host, "volume", 0);
+    await until(async () => (await sample(guest)).volume === 0, "minimum volume");
+    await audio(host, "volume", 100);
+    await until(async () => (await sample(guest)).volume === 100, "maximum volume");
+    await sharedMute(true);
+    await audio(guest, "mute", false);
+    await sharedMute(true);
+    await audio(host, "volume", 35);
+    await until(async () => (await sample(guest)).volume === 35, "shared volume");
+    await audio(guest, "volume", 70);
+    await delay(1000);
+    assert.equal((await sample(guest)).volume, 35);
+    assert.equal((await sample(host)).volume, 35);
+    assert.equal((await sample(guest)).muted, true);
+    assert.equal((await sample(host)).muted, true);
+    await audio(host, "mute", false);
+    await sharedMute(false);
+    assert.equal((await sample(guest)).volume, 35);
+    check("shared mute and volume, follower correction and saved level on unmute");
     await chrome.evaluate(
       host,
       "(()=>{const e=document.getElementById('video-seek');e.value='40';e.dispatchEvent(new Event('input',{bubbles:true}));})()",
@@ -518,14 +523,13 @@ try {
           "additional player ready",
         );
         await until(
-          () =>
-            browser.evaluate(
-              extra,
-              "document.getElementById('video-enable')?.disabled===false",
-            ),
-          "additional player enable control ready",
+          async () =>
+            (await sample(extra)).state === 1 ||
+            browser.evaluate(extra, "document.getElementById('video-enable')?.disabled===false"),
+          "additional player starts or needs browser approval",
         );
-        await browser.click(extra, "video-enable");
+        if (await browser.evaluate(extra, "!!document.getElementById('video-enable')"))
+          await browser.click(extra, "video-enable");
         await until(
           async () => (await sample(extra)).state === 1,
           "first frame before moving focus",
@@ -545,7 +549,7 @@ try {
         5000,
       );
       report.visibility_recovery_ms = Date.now() - visibleAt;
-      if ((await sample(guest)).muted) await firefox.click(guest, "video-mute");
+      if ((await sample(guest)).muted) await audio(host, "mute", false);
       check("background muted guest recovers on visibility return");
       await playing(tabs);
       const delayed = tabs.at(-1);

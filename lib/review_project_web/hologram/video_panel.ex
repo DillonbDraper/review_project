@@ -19,6 +19,76 @@ defmodule ReviewProjectWeb.Hologram.VideoPanel do
   }
 
   prop :room_id, :string, default: ""
+
+  state :playback, :map
+  state :source, :string
+  state :file_source, :boolean
+  state :replay_source, :boolean
+  state :show_enable, :boolean
+  state :source_label, :string
+  state :video_id, :string
+  state :loading?, :boolean
+  state :playback_error, :string
+  state :player_error, :string
+  state :ready, :boolean
+  state :transport_ready, :boolean
+  state :unsupported, :boolean
+  state :can_control, :boolean
+  state :can_play, :boolean
+  state :host_controls, :boolean
+  state :connected, :boolean
+  state :solo, :boolean
+  state :playing, :boolean
+  state :ended, :boolean
+  state :position, :float
+  state :duration, :float
+  state :elapsed, :string
+  state :total, :string
+  state :volume, :integer
+  state :muted, :boolean
+  state :busy, :boolean
+  state :enabled, :boolean
+  state :blocked, :boolean
+  state :controller_name, :string
+  state :playback_status, :string
+  state :show_buffering, :boolean
+  state :timeline_at, :float
+  state :rtt, :float
+  state :player_generation, :integer
+  state :playback_revision, :integer
+  state :authority_revision, :integer
+
+  state :switch_open, :boolean
+  state :picked_file, :string
+  state :picked_handle, :string
+  state :replay_file, :boolean
+  state :replay_selection, :map
+  state :replay_open, :boolean
+  state :replay_busy, :boolean
+  state :replay_message, :string
+
+  state :sharing, :map
+  state :share_open, :boolean
+  state :share_message, :string
+  state :share_generation, :integer
+  state :share_metrics, :string
+
+  state :drawing, :map
+  state :drawing_supported, :boolean
+  state :drawing_youtube, :boolean
+  state :drawing_owner, :boolean
+  state :drawing_active, :boolean
+  state :drawing_editing, :boolean
+  state :drawing_input, :boolean
+  state :drawing_visible, :boolean
+  state :drawing_tool, :string
+  state :drawing_color, :string
+  state :drawing_busy, :boolean
+  state :drawing_leave_prompt, :boolean
+  state :drawing_error, :string
+  state :drawing_timestamp, :string
+  state :drawing_status, :string
+
   js_import from: "../../../assets/js/source_picker.mjs", as: :Picker
   js_import from: "../../../assets/js/playback_native.mjs", as: :Player
   js_import from: "../../../assets/js/room_browser.mjs", as: :Browser

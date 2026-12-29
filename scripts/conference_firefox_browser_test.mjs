@@ -2,10 +2,10 @@
 // trusts the local relay CA and has fake media devices/permission configured.
 import assert from "node:assert/strict";
 import {conferenceInstrumentation, conferenceTrace} from "./conference_browser_instrumentation.mjs";
-import {verifyCredentialRenewal} from "./room_conference_browser_scenarios.mjs";
+import {verifyCredentialRenewal, receiving} from "./room_conference_browser_scenarios.mjs";
 
 const app = process.env.APP_URL || "http://localhost:4000";
-const mode = process.env.CONFERENCE_RELAY || "tls";
+const mode = process.env.CONFERENCE_RELAY ?? "tls";
 const ws = new WebSocket(process.env.FIREFOX_DEBUG_URL || "ws://127.0.0.1:9235/session");
 await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });
 let sequence = 0;
@@ -39,7 +39,7 @@ async function wait(page, expression, description) {
     peers: await Promise.all((globalThis.__rtcPeers || []).map(async pc => ({state: pc.connectionState, ice: pc.iceConnectionState,
       candidates: [...(await pc.getStats()).values()].filter(s => s.type === 'local-candidate').map(s => ({type: s.candidateType, protocol: s.protocol, relayProtocol: s.relayProtocol})),
       receivers: pc.getReceivers().map(r => r.track.kind), rtp: [...(await pc.getStats()).values()].filter(r => ['inbound-rtp','outbound-rtp'].includes(r.type)).map(r => ({type:r.type,kind:r.kind,bytesReceived:r.bytesReceived,framesDecoded:r.framesDecoded,framesEncoded:r.framesEncoded}))})))
-    , videos: [...document.querySelectorAll('.conference-tile video')].map(v => ({width: v.videoWidth, paused: v.paused, frames: v.getVideoPlaybackQuality().totalVideoFrames}))
+
   }))()`))}`);
 }
 async function tab() {
@@ -116,15 +116,15 @@ try {
     await wait(page, "__rtcPeers.filter(pc => pc.connectionState === 'connected').length === 1", "receive-only conference connection");
     assert.equal(await page.evaluate('__captureCalls.length'), 0);
     await page.click('#conference-microphone');
-    await page.click('#conference-camera');
-    await wait(page, "document.querySelector('#conference-camera').getAttribute('aria-pressed') === 'true' && document.querySelector('#conference-microphone').getAttribute('aria-pressed') === 'true'", "enabled devices");
+    await wait(page, "document.querySelector('#conference-microphone').getAttribute('aria-pressed') === 'true'", "enabled devices");
   }
   for (const page of [host,guest]) await wait(page, "__rtcPeers.filter(pc => pc.connectionState === 'connected').length === 1", "media transport connected");
   console.log("PASS: Firefox admitted both participants and enabled media");
-  await verifyCredentialRenewal({host,guest,wait,mode});
+  for (const page of [host,guest]) await receiving(page, wait);
+  if (mode) await verifyCredentialRenewal({host,guest,wait,mode});
   for (const page of [host,guest]) {
     await page.click('#leave-room');
-    await wait(page, "__rtcPeers.every(pc => pc.connectionState === 'closed') && __rtcTracks.every(track => track.readyState === 'ended')", "leave releases native resources");
+    await wait(page, "(globalThis.__rtcPeers || []).every(pc => pc.connectionState === 'closed') && __rtcTracks.every(track => track.readyState === 'ended')", "leave releases native resources");
   }
   assert.deepEqual(errors, []);
   console.log(`PASS: Firefox ${session.capabilities.browserVersion} ${mode} workspace conference`);

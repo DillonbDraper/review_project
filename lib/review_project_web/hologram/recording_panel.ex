@@ -3,6 +3,23 @@ defmodule ReviewProjectWeb.Hologram.RecordingPanel do
   use Hologram.Component
   alias ReviewProjectWeb.Hologram.{RecordingBrowser, RecordingPresentation, RecordingState}
 
+  state :recorder, :map
+  state :owner, :boolean
+  state :busy, :boolean
+  state :label, :string
+  state :icon, :string
+  state :recording, :boolean
+  state :duration, :string
+  state :notice, :string
+  state :pending, :boolean
+  state :recovery, :string
+  state :audio_off, :boolean
+  state :share_note, :string
+  state :share_action, :string
+  state :heading, :string
+  state :description, :string
+  state :buttons, :list
+
   @impl Component
   def init(_, component, _), do: render(component, RecordingState.new())
 

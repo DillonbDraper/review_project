@@ -17,6 +17,11 @@ defmodule ReviewProjectWeb.Hologram.PasswordSettings do
 
   @no_errors %{password: nil, password_confirmation: nil}
 
+  state :email, :string
+  state :csrf_token, :string
+  state :errors, :map
+  state :busy, :boolean
+
   @impl Component
   def init(_props, component, server) do
     email =

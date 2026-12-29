@@ -9,9 +9,11 @@ defmodule ReviewProjectWeb.Hologram.RoomPanelTest do
   alias ReviewProjectWeb.Hologram.{ConferencePanel, RoomPanel, RoomUI, UserAuth}
 
   test "only lock and invitation dialogs opt into backdrop dismissal" do
+    component = joined_component()
+
     {html, _, _} =
       Renderer.render_dom(
-        RoomPanel.template().(joined_component().state),
+        RoomPanel.template().(Map.merge(component.props, component.state)),
         %Renderer.Env{},
         %Server{}
       )
@@ -36,7 +38,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanelTest do
   test "creation uses the account username without a display name field" do
     {:ok, user} = Accounts.update_username(user_fixture(), %{username: "MovieFan"})
     server = authenticated(user)
-    component = RoomPanel.init(%{room_id: ""}, %Component{}, server)
+    component = init_panel("", server)
     assert component.state.username == "MovieFan"
     result = RoomPanel.command(:create, %{name: "Movie", generation: 1, operation_id: 1}, server)
     assert result.next_action.params.display_name == "MovieFan"
@@ -149,7 +151,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanelTest do
 
   test "client state contains only public account fields" do
     server = authenticated(user_fixture())
-    component = RoomPanel.init(%{room_id: ""}, %Component{}, server)
+    component = init_panel("", server)
     assert component.state.signed_in
     refute Map.has_key?(component.state, :current_scope)
     refute Map.has_key?(component.state, :user)
@@ -592,8 +594,13 @@ defmodule ReviewProjectWeb.Hologram.RoomPanelTest do
     UserAuth.call(%Server{session: %{"user_token" => token}}, :mount_current_scope)
   end
 
+  defp init_panel(room_id, server) do
+    props = %{room_id: room_id}
+    RoomPanel.init(props, %Component{props: props}, server)
+  end
+
   defp joined_component do
-    component = RoomPanel.init(%{room_id: Ecto.UUID.generate()}, %Component{}, %Server{})
+    component = init_panel(Ecto.UUID.generate(), %Server{})
 
     %{
       component

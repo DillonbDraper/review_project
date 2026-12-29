@@ -98,7 +98,7 @@ async function wait(page, expression, description) {
     error: document.querySelector('#room-error')?.textContent,
     conference: document.querySelector('#conference-error')?.textContent,
     captures: globalThis.__captureCalls,
-    deviceErrors: [...document.querySelectorAll('#conference-controls .field-error, #conference-microphone-error, #conference-camera-error')].map(el => el.textContent),
+    deviceErrors: [...document.querySelectorAll('.conference-controls .field-error')].map(el => el.textContent),
     dialogs: [...document.querySelectorAll('dialog[open]')].map(el => el.id),
     rtc: await Promise.all((globalThis.__rtcPeers || []).map(async pc => ({
       state: pc.connectionState, signaling: pc.signalingState, ice: pc.iceConnectionState,
@@ -115,7 +115,10 @@ async function wait(page, expression, description) {
   throw new Error(`Timed out: ${description}\n${JSON.stringify(state)}`);
 }
 
-const connected = count => `document.querySelector('#room-participants')?.textContent.includes('${count} connected')`;
+const connected = count => `document.querySelectorAll('.conference-tile[data-connected=true]').length === ${count}`;
+// A restored roster can appear before the new document has joined the call.
+const callReady = `__rtcPeers.some(pc => pc.connectionState === 'connected') &&
+  document.querySelector('#conference-microphone:enabled')`;
 let roomURL;
 try {
   const host = await tab();
@@ -153,6 +156,7 @@ try {
   await host.click("#create-room-submit");
   await wait(host, connected(1), "host joined real room");
   await wait(host, "document.querySelector('#invitation-dialog')?.open", "invitation modal");
+  assert(await host.evaluate("document.querySelector('#invitation-capacity').textContent === '1/5 seats'"));
   assert.equal(await host.evaluate("document.querySelector('#room-name').textContent"), "Browser watch party");
   const invitation = await host.evaluate("document.querySelector('#invitation-link').value");
   roomURL = new URL(invitation).pathname;
@@ -168,8 +172,11 @@ try {
   await guest.click("#join-room-submit");
   await wait(guest, connected(2), "guest admitted");
   await wait(host, connected(2), "host sees guest");
+  assert(await host.evaluate(`!document.querySelector('#room-participants') &&
+    document.querySelector('#conference-capacity').textContent === '2/5 seats' &&
+    document.querySelector('#invitation-capacity').textContent === '2/5 seats'`), "both seat counts update while the invitation is open");
   assert(await guest.evaluate("!document.querySelector('#account-email')"));
-  assert(await host.evaluate("document.querySelector('#room-participants').textContent.includes('Sam')"));
+  assert(await host.evaluate("document.querySelector('#conference-tiles').textContent.includes('Sam')"));
   await host.click("#close-invitation");
   await wait(host, "!document.querySelector('#invitation-dialog').open", "invitation closed before call controls");
   await verifyRoomConference({host, guest, wait});
@@ -197,10 +204,11 @@ try {
   await verifyRoomChat({host, guest, wait, call, roomURL});
   await guest.navigate(roomURL);
   await wait(guest, connected(2), "refresh rejoins the same guest seat");
+  await wait(guest, callReady, "guest rejoins the call after refresh");
   console.log("PASS: anonymous invitation admission, live roster and reload");
 
-  await guest.click("#conference-camera");
-  await wait(guest, "document.querySelector('#conference-camera').getAttribute('aria-pressed') === 'true'", "capture before tab replacement");
+  await guest.click("#conference-microphone");
+  await wait(guest, "document.querySelector('#conference-microphone').getAttribute('aria-pressed') === 'true'", "capture before tab replacement");
 
   const replacement = await tab(guest.context);
   await replacement.navigate(invitation);
@@ -211,19 +219,19 @@ try {
   await wait(guest, "document.querySelector('#room-status').textContent.includes('another tab')", "old tab stopped");
   await wait(guest, "__rtcPeers.every(pc => pc.connectionState === 'closed') && __rtcTracks.every(track => track.readyState === 'ended')", "replaced tab releases conference resources");
   await wait(guest, "!document.querySelector('.conference-tile') && !document.querySelector('#conference-audio audio')", "replacement clears obsolete viewer panels");
+  await wait(replacement, callReady, "replacement tab joins the call");
   await replacement.click("#conference-microphone");
-  await replacement.click("#conference-camera");
-  await wait(replacement, "document.querySelector('#conference-camera').getAttribute('aria-pressed') === 'true' && document.querySelector('#conference-microphone').getAttribute('aria-pressed') === 'true'", "capture before explicit leave");
+  await wait(replacement, "document.querySelector('#conference-microphone').getAttribute('aria-pressed') === 'true'", "capture before explicit leave");
   await replacement.evaluate(`addEventListener('pagehide', () => sessionStorage.setItem('leave-cleanup', JSON.stringify({
     peersClosed: __rtcPeers.every(pc => pc.connectionState === 'closed'),
     tracksEnded: __rtcTracks.length > 0 && __rtcTracks.every(track => track.readyState === 'ended')
   })), {once: true})`);
   await replacement.click("#leave-room");
-  await wait(replacement, "location.pathname === '/' && document.querySelector('#room-panel')?.dataset.ready === 'true' && !document.querySelector('#video-source').disabled", "explicit leave returns home");
+  await wait(replacement, "location.pathname === '/' && document.querySelector('#room-panel')?.dataset.ready === 'true' && !document.querySelector('#select-source').disabled", "explicit leave returns home");
   assert.deepEqual(await replacement.evaluate("JSON.parse(sessionStorage.getItem('leave-cleanup'))"), {peersClosed: true, tracksEnded: true});
   await wait(replacement, "!document.querySelector('.conference-tile') && !document.querySelector('#conference-audio audio')", "explicit leave clears viewer panels");
   await wait(host, connected(1), "guest seat released");
-  assert(await host.evaluate("document.querySelector('.room-capacity').textContent.includes('1/5')"));
+  assert(await host.evaluate("document.querySelector('#conference-capacity').textContent === '1/5 seats'"));
   console.log("PASS: same-browser tab replacement and immediate explicit leave");
 
   const bad = await tab();
@@ -232,7 +240,7 @@ try {
   await bad.fill("#guest-name", "Uninvited");
   await bad.click("#join-room-submit");
   await wait(bad, "document.querySelector('#join-room-error').textContent.includes('invalid')", "invalid invitation feedback");
-  assert(!await bad.evaluate("!!document.querySelector('#room-participants')"));
+  assert(!await bad.evaluate("!!document.querySelector('.conference-tile')"));
   console.log("PASS: invalid invitation is refused");
 
   const returningHost = await tab(host.context);
@@ -270,6 +278,7 @@ try {
   const logout = await tab(returningHost.context);
   await logout.navigate("/");
   await wait(logout, "document.querySelector('#room-panel')?.dataset.ready === 'true'", "logout tab");
+  await logout.click("#profile-menu-trigger");
   await logout.click("#log-out");
   await wait(returningHost, "document.querySelector('#room-status').textContent.includes('sign-in expired')", "logout disconnects idle room socket");
   await wait(invited, connected(1), "guests see host disconnect");

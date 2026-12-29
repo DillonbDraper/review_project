@@ -1,15 +1,6 @@
 // Small CDP/BiDi adapter using Node 24 built-ins; no browser test dependencies.
 import {setTimeout as delay} from "node:timers/promises";
 
-const pageModule = url => url.includes("/room-access/room/") ?
-  "ReviewProjectWeb.Hologram.Spikes.RoomAccessRoomPage" : url.includes("/room-access") ?
-  "ReviewProjectWeb.Hologram.Spikes.RoomAccessPage" : url.includes("/youtube-mesh-manual/room/") ?
-  "ReviewProjectWeb.Hologram.Spikes.YouTubeMeshManualRoomPage" : url.includes("/youtube-mesh-manual") ?
-  "ReviewProjectWeb.Hologram.Spikes.YouTubeMeshManualPage" : url.includes("/youtube-mesh/room/") ?
-  "ReviewProjectWeb.Hologram.Spikes.YouTubeMeshRoomPage" : url.includes("/youtube-mesh") ?
-  "ReviewProjectWeb.Hologram.Spikes.YouTubeMeshPage" : url.includes("/youtube-sync/room/") ?
-  "ReviewProjectWeb.Hologram.Spikes.YouTubeSyncRoomPage" : "ReviewProjectWeb.Hologram.Spikes.YouTubeSyncPage";
-
 export async function until(check, label, timeout = 40_000) {
   const deadline = Date.now() + timeout;
   let last;
@@ -30,8 +21,6 @@ export class SpikeBrowser {
     this.errors = [];
     this.diagnostics = [];
     this.appOrigins = new Set(["https://localhost:4001"]);
-    this.requests = new Map();
-    this.blockedMedia = [];
     socket.addEventListener("message", ({data}) => {
       const message = JSON.parse(data);
       if (message.id) {
@@ -41,13 +30,6 @@ export class SpikeBrowser {
         clearTimeout(request.timer);
         if (message.error) request.reject(new Error(JSON.stringify(message)));
         else request.resolve(message.result);
-      } else if (message.method === "Network.requestWillBeSent") {
-        this.requests.set(`${message.sessionId}:${message.params.requestId}`, message.params.request.url);
-      } else if (message.method === "Network.loadingFailed" && message.params.blockedReason) {
-        const url = this.requests.get(`${message.sessionId}:${message.params.requestId}`);
-        if (url && new URL(url).hostname.endsWith(".googlevideo.com")) {
-          this.blockedMedia.push({session: message.sessionId, reason: message.params.blockedReason});
-        }
       } else if (message.method === "Runtime.exceptionThrown") {
         this.errors.push(message.params.exceptionDetails.exception?.description?.slice(0, 1200) || message.params.exceptionDetails.text);
       } else if (message.method === "log.entryAdded" && message.params.level === "error") {
@@ -93,7 +75,7 @@ export class SpikeBrowser {
     });
   }
 
-  async open(url, module = pageModule(url), browserContextId) {
+  async open(url, module, browserContextId) {
     this.appOrigins.add(new URL(url).origin);
     let tab;
     if (this.kind === "firefox") {
@@ -113,7 +95,7 @@ export class SpikeBrowser {
     return tab;
   }
 
-  async navigate(tab, url, module = pageModule(url)) {
+  async navigate(tab, url, module) {
     if (this.kind === "firefox") await this.send("browsingContext.navigate", {context: tab.context, url, wait: "complete"});
     else await this.send("Page.navigate", {url}, tab.session);
     await until(() => this.evaluate(tab, `document.readyState === "complete" && globalThis.Hologram?.mountedPage === ${JSON.stringify(module)}`), "Hologram mount");
@@ -157,24 +139,6 @@ export class SpikeBrowser {
   setInput(tab, id, value) {
     return this.evaluate(tab, `(() => { const el = document.getElementById(${JSON.stringify(id)});
       el.value = ${JSON.stringify(value)}; el.dispatchEvent(new Event("input", {bubbles: true})); })()`);
-  }
-
-  sample(tab) { return this.evaluate(tab, 'document.getElementById("sync-player")?.syncSample?.()'); }
-
-  async mediaSession(tab) {
-    // Site-isolated YouTube frames may have their own CDP target. Apply media
-    // faults there, not just to the Phoenix page's network context.
-    const {frameTree} = await this.send("Page.getFrameTree", {}, tab.session);
-    const ids = new Set();
-    const visit = tree => { ids.add(tree.frame.id); for (const child of tree.childFrames || []) visit(child); };
-    visit(frameTree);
-    const {targetInfos} = await this.send("Target.getTargets");
-    const target = targetInfos.find(t => t.type === "iframe" &&
-      (ids.has(t.targetId) || ids.has(t.parentFrameId) || t.parentId === tab.context) && t.url.includes("youtube.com/embed/"));
-    if (!target) return tab.session;
-    const {sessionId} = await this.send("Target.attachToTarget", {targetId: target.targetId, flatten: true});
-    await this.send("Network.enable", {}, sessionId);
-    return sessionId;
   }
 
   async close() {

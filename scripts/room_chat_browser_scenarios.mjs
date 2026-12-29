@@ -13,13 +13,8 @@ export async function verifyRoomChat({host, guest, wait, call, roomURL}) {
 
   await wait(host, connected, "host chat connected");
   await wait(guest, connected, "guest chat connected");
-  await host.evaluate(`(() => {
-    // Exercise iframe identity without depending on an external YouTube request.
-    Hologram.dispatchAction('video_loaded', 'video-panel', {video_id: 'M7lc1UVf-VE', embed_url: 'about:blank'});
-  })()`);
-  await wait(host, "document.querySelector('#youtube-player')", "review player fixture");
-  await host.evaluate(`globalThis.__reviewPlayer = document.querySelector('#youtube-player');
-    globalThis.__callVideos = [...document.querySelectorAll('.conference-tile video')]`);
+  await host.evaluate(`globalThis.__reviewPlayer = document.querySelector('#video-player-host');
+    globalThis.__participants = [...document.querySelectorAll('.conference-tile')]`);
   const first = "A shared thought <script>window.untrustedChat = true</script> 👋";
   await send(host, first);
   await wait(guest, contains(first), "host message received by guest");
@@ -28,7 +23,7 @@ export async function verifyRoomChat({host, guest, wait, call, roomURL}) {
   await send(guest, "A reply from Sam");
   await wait(host, contains("A reply from Sam"), "guest reply received by host");
   const ids = await guest.evaluate("[...document.querySelectorAll('#chat-messages .chat-message')].map(el => el.id)");
-  assert(await host.evaluate("__reviewPlayer === document.querySelector('#youtube-player') && __callVideos.every(video => video.isConnected && [...document.querySelectorAll('.conference-tile video')].includes(video))"), "chat preserves the review iframe and participant video elements");
+  assert(await host.evaluate("__reviewPlayer === document.querySelector('#video-player-host') && __participants.every(tile => tile.isConnected && [...document.querySelectorAll('.conference-tile')].includes(tile))"), "chat preserves the review player and participants");
   console.log("PASS: shared chat in both directions, trusted names, escaped text and no duplicate echo");
 
   await guest.fill("#chat-draft", "😀é");
@@ -82,10 +77,17 @@ export async function verifyRoomChat({host, guest, wait, call, roomURL}) {
   for (let i = 1; i <= 300; i++) await send(host, `History sample ${i}`);
   const began = Date.now();
   await guest.navigate(roomURL);
-  await wait(guest, connected, "full history rejoin");
-  await wait(guest, `document.querySelectorAll('#chat-messages .chat-message').length === ${initialCount + 300}`, "entire conversation loaded without paging");
+  // Navigation can briefly restore the previous DOM before the room rejoins.
+  // Check the live transport and the restored conversation in the same frame.
+  await wait(guest, `${connected} &&
+    [...globalThis.__testSockets].some(ws => ws.url.includes('/room-socket/') && ws.readyState === WebSocket.OPEN) &&
+    document.querySelectorAll('#chat-messages .chat-message').length === ${initialCount + 300} &&
+    ${contains(first)} &&
+    (() => {
+      const log = document.querySelector('#chat-messages');
+      return log.scrollHeight - log.scrollTop - log.clientHeight < 2;
+    })()`, "entire conversation loaded without paging and scrolled to the latest message");
   console.log(`PASS: loaded all ${initialCount + 300} messages after navigation in ${Date.now() - began} ms`);
-  assert(await guest.evaluate(contains(first)));
   assert(!await guest.evaluate("document.querySelector('#chat-load-older, #chat-load-latest, #chat-history-controls')"));
   const readingPosition = await guest.evaluate(`(() => {
     const log = document.querySelector('#chat-messages');
@@ -102,7 +104,7 @@ export async function verifyRoomChat({host, guest, wait, call, roomURL}) {
   assert.equal(sequences[0], 1);
   console.log("PASS: continuous ordered conversation keeps all messages and preserves reading position");
 
-  await guest.click("#workspace-home");
+  await guest.navigate("/");
   await wait(guest, "location.pathname === '/' && document.querySelector('#room-panel')?.dataset.ready === 'true'", "leave room page for home");
   await guest.evaluate("history.back()");
   await wait(guest, connected, "history navigation restores live membership");

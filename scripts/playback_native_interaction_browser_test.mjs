@@ -16,7 +16,7 @@ let browser, tab, context, frameSession, frameContext;
 const sample = () =>
   browser.evaluate(
     tab,
-    `(()=>{const p=document.getElementById('video-panel');return {...ReviewPlaybackNative.read(),playing:p.dataset.playing==='true',target:Number(document.getElementById('video-seek').value)};})()`,
+    `(()=>{const p=document.getElementById('video-panel');return {...ReviewPlaybackNative.read(),playing:p.dataset.playing==='true',target:Number(p.dataset.position)};})()`,
   );
 const mark = (label) =>
   browser.evaluate(
@@ -171,15 +171,18 @@ try {
     Hologram.dispatchAction=(name,target,params)=>{if(name==='player_sample')trace.push({kind:'sample',...params});return dispatch(name,target,params);};
   })()`,
   );
-  await browser.setInput(tab, "video-source", "M7lc1UVf-VE");
-  await browser.click(tab, "load-video");
+  await browser.click(tab, "select-source");
+  await browser.setInput(tab, "switch-video-source", process.env.YOUTUBE_VIDEO_ID || "M7lc1UVf-VE");
+  await browser.click(tab, "switch-video-submit");
   await until(
     async () => (await sample())?.ready,
     "selected video prepared",
     45000,
   );
-  await browser.click(tab, "video-play-pause");
+  assert.equal(await browser.evaluate(tab, "!!document.querySelector('.playback-controls')"), false);
+  await browser.click(tab, "youtube-player");
   await playing();
+  pass("native Play starts a freshly selected YouTube video");
 
   // Deliberately act immediately after acceptance, inside the old 1.2s lockout.
   await nativeToggle();

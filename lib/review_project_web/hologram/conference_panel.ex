@@ -5,6 +5,21 @@ defmodule ReviewProjectWeb.Hologram.ConferencePanel do
   alias ReviewProjectWeb.Hologram.{ConferenceBrowser, ConferenceState}
   js_import from: "../../../assets/js/room_browser.mjs", as: :RoomBrowser
 
+  state :conference, :map
+  state :last_control, :map
+  state :connected, :boolean
+  state :supported, :boolean
+  state :microphone_allowed, :boolean
+  state :microphone, :string
+  state :microphone_error, :string
+  state :error, :string
+  state :ice_error, :string
+  state :retry_available, :boolean
+  state :peer_count, :integer
+  state :connected_peers, :integer
+  state :audio_blocked, :boolean
+  state :tiles, :list
+
   @impl Component
   def init(_props, component, _server) do
     state = ConferenceState.new()

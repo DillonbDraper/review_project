@@ -13,8 +13,7 @@
 !priv/certificates/supabase-root-ca.crt
 !assets/
 !assets/**
-!vendor/
-!vendor/**
+priv/media_spikes
 **/node_modules
 **/.git
 **/.env*

@@ -2,6 +2,7 @@
 // CHROME_DEBUG_URL=http://127.0.0.1:9322 APP_URL=http://localhost:4100
 // MEDIA_FILE=sample-30s-720p.mp4 PARTICIPANTS=5 node scripts/direct_file_browser_test.mjs
 import assert from 'node:assert/strict';
+import {skipFunctionProfiles} from './conference_browser_instrumentation.mjs';
 import {readFile, writeFile, stat} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
@@ -17,6 +18,7 @@ let firefox;
 const sample=tab=>tab.browser.evaluate(tab,`(() => {const v=document.querySelector('#video-player-host video'),p=document.getElementById('video-panel'),s=ReviewPlaybackNative.read(),now=performance.now();return {now:performance.timeOrigin+now,position:v?.currentTime,rate:v?.playbackRate,ready:s?.ready,state:s?.state,frames:v?.getVideoPlaybackQuality().totalVideoFrames,src:v?.currentSrc,error:s?.error||v?.error?.code,target:Number(p.dataset.position)+(p?.hasAttribute('data-playing')?Math.max(0,now-Number(p.dataset.timelineAt))/1000:0),...ReviewFileShare.diagnostics}})()`);
 const synthetic=`(() => {
  if(globalThis.__fileSockets)return;
+ ${skipFunctionProfiles};
  const Peer=RTCPeerConnection;globalThis.__filePeers=[];
  globalThis.RTCPeerConnection=class extends Peer {constructor(...args){if(${process.env.FORCE_RELAY === '1'})args[0]={...args[0],iceTransportPolicy:'relay'};super(...args);__filePeers.push(this)}};
  globalThis.__fileSockets=[];const Socket=WebSocket;
@@ -24,7 +26,7 @@ const synthetic=`(() => {
  navigator.mediaDevices.getUserMedia=async request=>{
   const tracks=[];
   if(request.audio){const ctx=new AudioContext(),osc=ctx.createOscillator(),out=ctx.createMediaStreamDestination();osc.connect(out);osc.start();await ctx.resume();tracks.push(...out.stream.getAudioTracks());}
-  if(request.video){const canvas=document.createElement('canvas');canvas.width=320;canvas.height=180;const ctx=canvas.getContext('2d');let i=0;setInterval(()=>{ctx.fillStyle=i++%2?'#428':'#284';ctx.fillRect(0,0,320,180)},100);tracks.push(...canvas.captureStream(10).getVideoTracks());}
+  if(request.video)throw Error('Unexpected camera capture');
   return new MediaStream(tracks);
  };
 })()`;
@@ -67,8 +69,8 @@ try{
   await tab.browser.setInput(tab,'guest-name',`Observer ${i}`);await tab.browser.click(tab,'join-room-submit');tabs.push(tab);
  }
  if(process.env.ACTIVE_CONFERENCE==='1'){
-  for(const tab of tabs){await tab.browser.click(tab,'conference-microphone');await tab.browser.click(tab,'conference-camera');}
-  await until(async()=> (await Promise.all(tabs.map(tab=>tab.browser.evaluate(tab,`(async()=>{const pcs=__filePeers.filter(pc=>pc.getTransceivers().length);return pcs.length===${count-1}&&(await Promise.all(pcs.map(async pc=>[...(await pc.getStats()).values()].some(x=>x.type==='inbound-rtp'&&x.bytesReceived>0)))).every(Boolean)})()`)))).every(Boolean),'active conference RTP');
+  for(const tab of tabs){await tab.browser.click(tab,'conference-microphone');}
+  await until(async()=> (await Promise.all(tabs.map(tab=>tab.browser.evaluate(tab,`(async()=>{const pcs=__filePeers.filter(pc=>pc.getTransceivers().length);return pcs.length===${count-1}&&(await Promise.all(pcs.map(async pc=>[...(await pc.getStats()).values()].some(x=>x.type==='inbound-rtp'&&x.kind==='audio'&&x.bytesReceived>0)))).every(Boolean)})()`)))).every(Boolean),'active conference RTP');
   report.checks.push('five-way conference RTP active');
  }
  report.file={bytes:info.size};
@@ -77,7 +79,7 @@ try{
  report.preparationMs=performance.now()-started;
  assert.ok(await browser.evaluate(host,"!!document.querySelector('#current-video-source #video-authority') && !document.querySelector('.playback-controls')"));
  await until(async()=> (await Promise.all(tabs.map(sample))).every(s=>s.ready&&s.src&&!s.error),'native player metadata',30000);
- for(const tab of tabs.slice(1))if(await tab.browser.evaluate(tab,"!!document.getElementById('video-enable')"))await tab.browser.click(tab,'video-enable');
+ for(const tab of tabs.slice(1))assert.equal(await tab.browser.evaluate(tab,"!!document.getElementById('video-enable')"),false,'no prompt before shared playback');
  const playAt=performance.now();await browser.click(host,'video-player-host');
  await until(async()=> (await Promise.all(tabs.map(sample))).every(s=>s.state===1&&s.frames>0),'decoded playback',15000);
  report.firstFrameMs=performance.now()-started;report.playToFrameMs=performance.now()-playAt;
@@ -134,6 +136,90 @@ try{
  await until(async()=> (await Promise.all(tabs.map(async tab => ({...await sample(tab), paused:await tab.browser.evaluate(tab,"!document.getElementById('video-panel').hasAttribute('data-playing')")})))).every(s=>s.ready&&s.available&&s.paused),'same page source restoration',30000);
  assert.ok(await guest.browser.evaluate(guest,"!document.getElementById('video-panel').hasAttribute('data-playing')"));
  report.checks.push('source reconnect retains File, restores delivery and stays paused');
+ const setVolume=async (tab,level)=>{
+  await tab.browser.activate(tab);
+  await tab.browser.evaluate(tab,`(() => {const video=document.querySelector('#video-player-host video');video.focus();video.volume=${level/100}})()`);
+ };
+ const sharedVolume=level=>until(async()=> (await Promise.all(tabs.map(tab=>tab.browser.evaluate(tab,
+  "Math.round(ReviewPlaybackNative.read().volume)")))).every(value=>value===level),'room volume '+level,5000);
+ const setMute=async (tab,muted)=>{
+  await tab.browser.activate(tab);
+  await tab.browser.evaluate(tab,`document.querySelector('#video-player-host video').muted=${muted}`);
+ };
+ const sharedMute=muted=>until(async()=> (await Promise.all(tabs.map(tab=>tab.browser.evaluate(tab,
+  "ReviewPlaybackNative.read().muted")))).every(value=>value===muted),'room mute '+muted,5000);
+ await sharedVolume(80);
+ // Read actual guest players during a continuous drag. Checking only the
+ // final level misses a slider that stays frozen until release.
+ await browser.activate(host);
+ const receivers=tabs.slice(1);
+ await Promise.all(receivers.map(tab=>tab.browser.evaluate(tab,`(()=>{
+  const video=document.querySelector('#video-player-host video');
+  const levels=[];
+  const record=()=>{
+   const level=Math.round(video.volume*100);
+   if(level!==levels.at(-1))levels.push(level);
+  };
+  video.addEventListener('volumechange',record);
+  window.finishVolumeDrag=()=>{
+   video.removeEventListener('volumechange',record);
+   delete window.finishVolumeDrag;
+   record();
+   return levels;
+  };
+ })()`)));
+ await browser.evaluate(host,`(async()=>{
+  const video=document.querySelector('#video-player-host video');
+  video.focus();
+  for(let level=78;level>=0;level-=2){
+   video.volume=level/100;
+   await new Promise(resolve=>setTimeout(resolve,30));
+  }
+ })()`);
+ await sharedVolume(0);
+ await setVolume(host,100);
+ await sharedVolume(100);
+ for(const tab of tabs)assert.equal(await tab.browser.evaluate(tab,
+  "document.querySelector('#video-player-host video').muted"),false,'maximum volume must not mute any player');
+ await setVolume(host,32);
+ await sharedVolume(32);
+ const observed=await Promise.all(receivers.map(tab=>tab.browser.evaluate(tab,"window.finishVolumeDrag()")));
+ for(const levels of observed){
+  const zero=levels.indexOf(0);
+  assert.ok(zero>=3,'guest slider follows intermediate levels: '+levels);
+  assert.ok(levels.slice(0,zero).every((level,i)=>level>levels[i+1]),'drag never reverses: '+levels);
+  assert.deepEqual(levels.slice(zero),[0,100,32],'maximum volume never jumps back to zero');
+ }
+ report.checks.push('guest sliders follow a continuous drag and stay at maximum until the next change');
+ await setVolume(guest,70);
+ await sharedVolume(32);
+ await setMute(guest,true);
+ await sharedMute(false);
+ await setMute(host,true);
+ await sharedMute(true);
+ await sharedVolume(32);
+ await browser.click(host,'toggle-host-controls');
+ const permission='permission-room-playback';
+ const togglePlayback=async enabled=>{
+  await until(()=>browser.evaluate(host,`document.getElementById('${permission}')?.disabled===false`),'playback switch');
+  await browser.click(host,permission);
+  await until(()=>guest.browser.evaluate(guest,`document.getElementById('video-authority')?.textContent.includes('You control')===${enabled}`),'guest playback grant');
+ };
+ await togglePlayback(true);
+ await setVolume(guest,48);
+ await sharedVolume(48);
+ await sharedMute(true);
+ await setMute(guest,false);
+ await sharedMute(false);
+ await sharedVolume(48);
+ await togglePlayback(false);
+ await browser.click(host,'close-host-controls');
+ await setVolume(guest,20);
+ await sharedVolume(48);
+ await setMute(guest,true);
+ await sharedMute(false);
+ assert.ok((await Promise.all(tabs.map(sample))).every(s=>s.state===2),'volume leaves timeline paused');
+ report.checks.push('shared volume and mute, follower correction, playback grant and revocation');
  await browser.click(host,'video-player-host');await until(async()=> (await Promise.all(tabs.map(sample))).every(s=>s.state===1),'explicit controller resume');
  if(process.env.LATE_JOIN==='1'){
   await browser.evaluate(host,"(()=>{const v=document.querySelector('#video-player-host video');v.focus();v.currentTime=1})()");
@@ -147,14 +233,15 @@ try{
   await late.browser.setInput(late,'guest-name','Late observer');await late.browser.click(late,'join-room-submit');
   tabs[tabs.length-1]=late;
   await until(async()=> (await sample(late)).ready,'late file receiver ready');
-  if(await late.browser.evaluate(late,"!!document.getElementById('video-enable')"))await late.browser.click(late,'video-enable');
+  await sharedVolume(48);
   await until(async()=>{const s=await sample(late);return s.state===1&&Math.abs(s.position-s.target)<=.5},'late guest catches the current timeline',5000);
-  report.checks.push('late guest receives file with devices off and catches the current timeline');
+  report.checks.push('late guest with devices off catches the current timeline without a playback click');
  }
  const oldSource=(await sample(host)).sourceId;
  await selectSourceFile(host,file);
  await until(async()=>{const rows=await Promise.all(tabs.map(sample));return rows.every(s=>s.sourceId!==oldSource&&s.ready&&s.available&&s.state===2&&s.position<.5)},'replacement starts paused at zero',20000);
  report.checks.push('replacement releases old source and starts paused at zero');
+ await sharedVolume(48);
  await browser.send('Page.reload',{},host.session);
  await until(()=>browser.evaluate(host,"document.getElementById('video-panel')?.dataset.connected==='true' && globalThis.ReviewFileShare?.diagnostics.available===false"),'reloaded supplier cannot restore File',20000);
  assert.equal(await browser.evaluate(host,'ReviewFileShare.diagnostics.hasFile'),false);

@@ -12,6 +12,11 @@ defmodule ReviewProjectWeb.Hologram.AccountMenu do
 
   js_import from: "../../../assets/js/ui_dom.mjs", as: :DOM
 
+  state :menu_open, :boolean
+  state :label, :string
+  state :icon_path, :string
+  state :csrf_token, :string
+
   @impl Component
   def init(_props, component, server) do
     case get_stash(server, :current_scope) do

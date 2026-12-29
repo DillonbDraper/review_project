@@ -11,6 +11,8 @@ defmodule ReviewProjectWeb.PageControllerTest do
     end
 
     assert document |> LazyHTML.query("#youtube-player") |> Enum.empty?()
+    assert document |> LazyHTML.query("#room-panel") |> LazyHTML.attribute("data-room-id") == [""]
+    assert document |> LazyHTML.query("#chat-status") |> Enum.count() == 1
     assert document |> LazyHTML.query("#whiteboard-panel, #drawing-surface") |> Enum.empty?()
 
     assert document

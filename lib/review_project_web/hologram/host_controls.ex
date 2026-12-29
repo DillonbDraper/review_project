@@ -5,6 +5,16 @@ defmodule ReviewProjectWeb.Hologram.HostControls do
   alias ReviewProjectWeb.Hologram.ToggleSwitch
   js_import from: "../../../assets/js/room_browser.mjs", as: :Browser
 
+  state :owner, :boolean
+  state :open, :boolean
+  state :defaults, :list
+  state :guests, :list
+  state :pending, :boolean
+  state :error, :string
+  state :kick, :map
+  state :guards, :map
+  state :generation, :integer
+
   @impl Component
   def init(_, component, _) do
     put_state(component,

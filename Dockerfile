@@ -5,8 +5,7 @@ FROM node:24-bookworm-slim AS node
 FROM hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-debian-bookworm-20261104-slim@sha256:73b445e0957bb0719ac8e89aec76eb712750f0f369c6de50bc61f0129e59d2cb AS build
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential git cmake pkg-config curl ca-certificates \
-    libssl-dev libopus-dev libsrtp2-dev libavcodec-dev libavutil-dev libswresample-dev \
+    build-essential git cmake curl ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 # Debian bookworm's nodejs package is too old for Hologram; use Node 24.
 COPY --from=node /usr/local/bin/ /usr/local/bin/
@@ -16,9 +15,19 @@ ENV MIX_ENV=prod
 WORKDIR /app
 RUN mix local.hex --force && mix local.rebar --force
 COPY mix.exs mix.lock ./
-COPY vendor vendor
 COPY config config
 RUN mix deps.get --only prod && mix deps.compile
+# The Mix downloader limits TLS chain depth to two, which can reject GitHub's
+# certificate chain. Verify the same standalone CLI with curl and release hashes.
+ARG TAILWIND_VERSION=4.1.12
+RUN case "$(dpkg --print-architecture)" in \
+      amd64) arch=x64; sha=5eeee66ea237eae9a160fa3314fd0cf76ab993551a99fafb16fa1db6c6b90289 ;; \
+      arm64) arch=arm64; sha=181332974fff1b3423ad75d6a2f1d09adf1ca63eb1324db0afbc4c30ff1ad086 ;; \
+      *) exit 1 ;; \
+    esac && \
+    curl -fsSL "https://github.com/tailwindlabs/tailwindcss/releases/download/v${TAILWIND_VERSION}/tailwindcss-linux-${arch}" -o /usr/local/bin/tailwindcss && \
+    echo "$sha  /usr/local/bin/tailwindcss" | sha256sum -c - && \
+    chmod 0755 /usr/local/bin/tailwindcss
 COPY assets assets
 COPY priv priv
 COPY lib lib
@@ -28,7 +37,6 @@ RUN mix compile && mix assets.setup && mix assets.deploy && mix release
 FROM debian:bookworm-slim AS run
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libstdc++6 libncurses6 openssl ca-certificates locales \
-    libopus0 libsrtp2-1 libavcodec59 libavutil57 libswresample4 \
     && rm -rf /var/lib/apt/lists/* \
     && sed -i '/en_US.UTF-8/s/^# //g' /etc/locale.gen && locale-gen
 # Hologram detects a release as dev unless its runtime environment is explicit.

@@ -9,6 +9,21 @@ defmodule ReviewProjectWeb.Hologram.ChatPanel do
 
   js_import from: "../../../assets/js/room_browser.mjs", as: :Browser
 
+  state :active_room_id, :string
+  state :self_id, :string
+  state :generation, :integer
+  state :connected, :boolean
+  state :media_context, :map
+  state :messages, :list
+  state :draft, :string
+  state :draft_length, :integer
+  state :sending, :boolean
+  state :uncertain, :boolean
+  state :delivery_status, :string
+  state :error, :string
+  state :history_request, :integer
+  state :send_request, :integer
+
   @impl Component
   def init(props, component, _server) do
     put_state(component,
@@ -29,7 +44,7 @@ defmodule ReviewProjectWeb.Hologram.ChatPanel do
       uncertain: false,
       delivery_status: "",
       error: "",
-      room_id: Map.get(props, :room_id, ""),
+      active_room_id: Map.get(props, :room_id, ""),
       self_id: nil,
       generation: 0,
       history_request: 0,
@@ -46,7 +61,7 @@ defmodule ReviewProjectWeb.Hologram.ChatPanel do
         <h2 id="chat-heading">Chat</h2>
       </div>
 
-      {%if @room_id == ""}
+      {%if @active_room_id == ""}
         <div class="chat-session-note">
           <span class="status-dot" aria-hidden="true"></span>
           <span id="chat-status" role="status">Create or join a room to start the conversation.</span>
@@ -170,7 +185,7 @@ defmodule ReviewProjectWeb.Hologram.ChatPanel do
     |> put_state(
       connected: true,
       sending: false,
-      room_id: params.room_id,
+      active_room_id: params.room_id,
       self_id: params.self_id,
       messages: messages,
       generation: component.state.generation + 1,
@@ -228,7 +243,7 @@ defmodule ReviewProjectWeb.Hologram.ChatPanel do
         request = component.state.send_request + 1
         # A reload can discard the acknowledgement without a disconnect action.
         # Persist the uncertainty before sending; clear it only on a known result.
-        JS.call(:Browser, :save, [component.state.room_id, %{uncertain_delivery: true}])
+        JS.call(:Browser, :save, [component.state.active_room_id, %{uncertain_delivery: true}])
 
         JS.call(:Browser, :push, [
           "chat_send",
@@ -265,7 +280,7 @@ defmodule ReviewProjectWeb.Hologram.ChatPanel do
               do: put_state(component, draft: "", draft_length: 0),
               else: component
 
-          JS.call(:Browser, :save, [component.state.room_id, %{uncertain_delivery: false}])
+          JS.call(:Browser, :save, [component.state.active_room_id, %{uncertain_delivery: false}])
 
           component
           |> put_state(
@@ -278,7 +293,7 @@ defmodule ReviewProjectWeb.Hologram.ChatPanel do
           |> show(true)
 
         "error" ->
-          JS.call(:Browser, :save, [component.state.room_id, %{uncertain_delivery: false}])
+          JS.call(:Browser, :save, [component.state.active_room_id, %{uncertain_delivery: false}])
 
           component
           |> put_state(
@@ -358,7 +373,7 @@ defmodule ReviewProjectWeb.Hologram.ChatPanel do
   end
 
   defp unknown_delivery(component) do
-    JS.call(:Browser, :save, [component.state.room_id, %{uncertain_delivery: true}])
+    JS.call(:Browser, :save, [component.state.active_room_id, %{uncertain_delivery: true}])
 
     put_state(component,
       sending: false,

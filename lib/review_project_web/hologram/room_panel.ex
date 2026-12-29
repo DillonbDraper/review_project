@@ -13,8 +13,39 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
 
   js_import from: "../../../assets/js/room_browser.mjs", as: :Browser
 
+  state :signed_in, :boolean
+  state :username, :string
+  state :authenticated, :boolean
+  state :self_id, :string
+  state :rooms, :list
+  state :joined, :boolean
+  state :owner, :boolean
+  state :display_name, :string
+  state :room_name, :string
+  state :participants, :list
+  state :seat_count, :integer
+  state :permission_snapshot, :map
+  state :toasts, :list
+
+  state :invitation_id, :string
+  state :invitation, :string
+  state :invitation_url, :string
+  state :origin, :string
+  state :copy_status, :string
+  state :welcome, :boolean
+
+  state :generation, :integer
+  state :conference_generation, :integer
+  state :operation_id, :integer
+  state :operation_pending, :boolean
+  state :recovering, :boolean
+  state :busy, :boolean
+  state :uncertain, :boolean
+  state :status, :string
+  state :error, :string
+
   @impl Component
-  def init(props, component, server) do
+  def init(_props, component, server) do
     scope = get_stash(server, :current_scope)
 
     rooms =
@@ -31,7 +62,6 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
 
     component
     |> put_state(
-      room_id: props.room_id,
       signed_in: not is_nil(scope),
       username: scope && scope.user.username,
       recovering: false,
@@ -202,7 +232,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
 
   @impl Component
   def action(:room_mounted, _params, component) do
-    saved = browser_entry(component.state.room_id)
+    saved = browser_entry(component.props.room_id)
     JS.call(:Browser, :ready, [])
     RecordingBrowser.mount(component.state.signed_in)
 
@@ -224,7 +254,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
       invitation_url:
         RoomUI.invitation_url(
           saved["origin"] || "",
-          component.state.room_id,
+          component.props.room_id,
           saved["invitation"] || ""
         )
     )
@@ -238,7 +268,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
 
   def action(:restore, _params, component) do
     cond do
-      component.state.room_id == "" ->
+      component.props.room_id == "" ->
         component
 
       component.state.display_name != "" ->
@@ -388,7 +418,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
                 %{
                   generation: generation,
                   path: "/room-socket",
-                  topic: "room:" <> component.state.room_id,
+                  topic: "room:" <> component.props.room_id,
                   csrf: auth.csrf_token,
                   params: %{
                     display_name: component.state.display_name,
@@ -542,7 +572,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
       component
       |> put_state(busy: true, error: "", operation_id: operation_id, operation_pending: true)
       |> put_command(operation, %{
-        room_id: component.state.room_id,
+        room_id: component.props.room_id,
         generation: component.state.generation,
         operation_id: operation_id
       })
@@ -557,7 +587,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
   def action(:room_locked, params, component) do
     if current_operation?(component, params) do
       dialog("lock-room-dialog", false)
-      JS.call(:Browser, :save, [component.state.room_id, %{invitation: ""}])
+      JS.call(:Browser, :save, [component.props.room_id, %{invitation: ""}])
 
       put_state(component,
         busy: false,
@@ -574,7 +604,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
 
   def action(:invitation_replaced, %{invitation: token} = params, component) do
     if current_operation?(component, params) do
-      JS.call(:Browser, :save, [component.state.room_id, %{invitation: token}])
+      JS.call(:Browser, :save, [component.props.room_id, %{invitation: token}])
 
       put_state(component,
         busy: false,
@@ -582,7 +612,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
         invitation_id: params.invitation_id,
         operation_pending: false,
         invitation_url:
-          RoomUI.invitation_url(component.state.origin, component.state.room_id, token),
+          RoomUI.invitation_url(component.state.origin, component.props.room_id, token),
         copy_status: "New invitation ready."
       )
     else
@@ -662,7 +692,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
         generation = component.state.generation + 1
 
         unless component.state.username do
-          JS.call(:Browser, :save, [component.state.room_id, %{display_name: name}])
+          JS.call(:Browser, :save, [component.props.room_id, %{display_name: name}])
         end
 
         JS.call(:Browser, :session, [generation])
@@ -686,7 +716,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
 
     if component.state.welcome and
          Enum.any?(reply.snapshot.seats, &(&1.id == reply.self_id and &1.role == "owner")) do
-      JS.call(:Browser, :save, [component.state.room_id, %{welcome: false}])
+      JS.call(:Browser, :save, [component.props.room_id, %{welcome: false}])
       dialog("invitation-dialog", true)
     end
 
@@ -710,7 +740,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
       params: %{
         messages: reply.messages,
         self_id: reply.self_id,
-        room_id: component.state.room_id,
+        room_id: component.props.room_id,
         uncertain: component.state.uncertain,
         room_generation: component.state.generation
       }

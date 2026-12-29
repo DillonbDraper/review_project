@@ -1,7 +1,16 @@
-// Enables tests to run for conference rooms in the browser
+// CDP streams a profile entry for every interpreted Elixir call in development.
+// Drop just those entries so tracing does not swamp five-tab audio and playback.
+export const skipFunctionProfiles = `(() => {
+  const log = console.log.bind(console);
+  console.log = (...args) => {
+    if (typeof args[0] !== "string" || !args[0].startsWith("Hologram: function ")) log(...args);
+  };
+})()`;
+
 // Browser-only fault injection and forced relay selection for conference tests.
 export function conferenceInstrumentation(mode = "", relayURL = "") {
   return `(() => {
+    ${skipFunctionProfiles};
     if (!globalThis.RTCPeerConnection || !navigator.mediaDevices?.getUserMedia) return;
     globalThis.__rtcPeers = [];
     globalThis.__rtcTracks = [];
@@ -34,7 +43,7 @@ export function conferenceInstrumentation(mode = "", relayURL = "") {
     };
     const nativeCapture = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
     navigator.mediaDevices.getUserMedia = async request => {
-      const kind = request.audio ? "audio" : "video";
+      const kind = request.audio && !request.video ? "audio" : "video";
       globalThis.__captureCalls.push(kind);
       const mode = globalThis.__captureModes[kind];
       if (mode === "pending") return new Promise(() => {});
@@ -69,7 +78,7 @@ export function conferenceTrace() {
     }
     const dispatch = Hologram.dispatchAction;
     Hologram.dispatchAction = function(action, target, params = {}) {
-      if (target === 'conference-panel' && !['video_play', 'video_status'].includes(params.event)) record({
+      if (target === 'conference-panel' && params.event !== 'speaking') record({
         action, event: params.event, peer: params.peer || params.signal?.from,
         status: params.status, name: params.name, group: params.group, token: params.token,
         type: params.signal?.data?.type, descriptionType: params.signal?.data?.description?.type,

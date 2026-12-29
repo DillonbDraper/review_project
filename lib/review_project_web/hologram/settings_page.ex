@@ -27,6 +27,9 @@ defmodule ReviewProjectWeb.Hologram.SettingsPage do
 
   middleware UserAuth, :require_authenticated
 
+  state :email, :string
+  state :needs_reauth, :boolean
+
   @doc "The page's path, for Phoenix redirects and links."
   def path, do: Hologram.Router.Helpers.page_path(__MODULE__)
 

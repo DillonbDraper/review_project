@@ -17,8 +17,7 @@ defmodule ReviewProjectWeb.Hologram.WatchPage do
 
   middleware UserAuth, :mount_current_scope
 
-  @impl Page
-  def init(_params, component, _server), do: put_state(component, room_id: "")
+  state :room_id, :string, default: ""
 
   @impl Page
   def template do

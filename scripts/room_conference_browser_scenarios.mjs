@@ -9,48 +9,27 @@ async function toggle(page, kind, enabled, wait) {
   await wait(page, `${pressed(kind)} === ${enabled}`, `${kind} ${enabled ? "enabled" : "disabled"}`);
 }
 
-async function receiving(page, kind, wait) {
+export async function receiving(page, wait) {
   if (page.activate) await page.activate();
-  // The product's video elements must consume and display the decoded frames.
-  // An auxiliary test sink could hide a broken stream-to-tile binding.
   const sample = `(async () => {
-    const reports = (await Promise.all(${active}.map(pc => pc.getStats())))
-      .flatMap(reports => [...reports.values()]);
-    const rtp = reports.filter(report => report.type === 'inbound-rtp' && report.kind === '${kind}')
-      .reduce((total, report) => ({bytes: total.bytes + report.bytesReceived,
-        frames: total.frames + (report.framesDecoded || 0)}), {bytes: 0, frames: 0});
-    const displayed = [...document.querySelectorAll('.conference-tile[data-local="false"][data-video="true"] video')]
-      .filter(video => video.srcObject && !video.paused && getComputedStyle(video).visibility === 'visible')
-      .reduce((frames, video) => {
-        if (video.requestVideoFrameCallback && !video.__frameObserver) {
-          video.__frameObserver = true;
-          video.__presentedFrames = 0;
-          const presented = () => { video.__presentedFrames++; video.requestVideoFrameCallback(presented); };
-          video.requestVideoFrameCallback(presented);
-        }
-        return frames + Math.max(video.getVideoPlaybackQuality().totalVideoFrames, video.__presentedFrames || 0);
-      }, 0);
-    return {...rtp, displayed};
+    const stats = await Promise.all(${active}.map(pc => pc.getStats()));
+    return stats.flatMap(report => [...report.values()])
+      .filter(r => r.type === 'inbound-rtp' && r.kind === 'audio')
+      .reduce((total, r) => total + r.bytesReceived, 0);
   })()`;
-  const before = await page.evaluate(sample);
-  await wait(page, `${sample}.then(sample => sample.bytes > ${before.bytes} &&
-    ('${kind}' !== 'video' || (sample.frames > ${before.frames} && sample.displayed > ${before.displayed})))`, `advancing incoming ${kind} RTP${kind === "video" ? " and displayed tile frames" : ""}`);
+  const start = await page.evaluate(sample);
+  await wait(page, `(async () => await ${sample} > ${start})()`, "inbound audio advances");
+  assert(await page.evaluate(`!__captureCalls.includes('video') &&
+    ${active}.every(pc => pc.getTransceivers().every(t => t.receiver.track.kind === 'audio'))`));
 }
 
-async function blackTiles(page, count, wait) {
+async function mutedStrip(page, count, wait) {
   await wait(page, `document.querySelectorAll('.conference-tile').length === ${count} &&
-    [...document.querySelectorAll('.conference-tile')].every(tile => tile.dataset.video === 'false' &&
-      getComputedStyle(tile).backgroundColor === 'rgb(0, 0, 0)' &&
-      getComputedStyle(tile.querySelector('.conference-media')).visibility === 'hidden')`, "named black participant tiles");
-}
-
-async function localPreview(page, enabled, wait) {
-  await wait(page, `(() => {
-    const tile = document.querySelector('.conference-tile[data-local="true"]');
-    const video = tile?.querySelector('video');
-    return tile?.dataset.video === '${enabled}' && video?.muted && video.playsInline &&
-      (${enabled} ? video.srcObject && !video.paused && video.videoWidth > 0 : !video.srcObject);
-  })()`, `muted local preview ${enabled ? "playing" : "cleared"}`);
+    document.querySelector('#conference-capacity').textContent === '${count}/5 seats' &&
+    document.querySelector('.conference-tile[data-slot="0"] .conference-host') &&
+    [...document.querySelectorAll('.conference-tile')].every(tile =>
+      tile.dataset.speaking === 'false' && tile.querySelector('[data-icon=user-circle]') &&
+      tile.querySelector('[data-icon=microphone-slash]'))`, "muted participant strip");
 }
 
 export async function verifyRoomConference({host, guest, wait}) {
@@ -58,67 +37,55 @@ export async function verifyRoomConference({host, guest, wait}) {
     await wait(page, `${active}.length === 1 && ${active}[0].connectionState === 'connected'`, "receive-only peer connection");
     assert.equal(await page.evaluate("__captureCalls.length"), 0, "joining never requests devices");
     assert.equal(await page.evaluate(pressed("microphone")), false);
-    assert.equal(await page.evaluate(pressed("camera")), false);
-    await blackTiles(page, 2, wait);
+    assert(await page.evaluate("!document.querySelector('#conference-camera, .conference-tile video')"));
+    await mutedStrip(page, 2, wait);
     assert(await page.evaluate(`(() => {
-      const tiles = [...document.querySelectorAll('.conference-tile')];
       const panel = document.querySelector('#conference-panel').getBoundingClientRect();
       const player = document.querySelector('#video-panel').getBoundingClientRect();
+      const controls = document.querySelector('.video-source-controls');
+      const mic = controls.querySelector('#conference-microphone');
       return document.querySelectorAll('.conference-you').length === 1 && panel.bottom <= player.top &&
-        tiles.every(tile => { const box = tile.getBoundingClientRect(); return Math.abs(box.width - box.height) < 1 && box.width < player.width / 2; });
-    })()`), "square tiles include self and sit above the review player");
+        panel.height <= 86 && Math.abs(mic.getBoundingClientRect().left - controls.getBoundingClientRect().left) < 1;
+    })()`), "compact strip above the player with a left-aligned mic");
   }
-  console.log("PASS: two receive-only participants connect without asking for devices");
 
-  await host.evaluate("__captureModes.audio = 'NotAllowedError'; __captureModes.video = 'NotFoundError'");
-  await host.click("#conference-microphone");
-  await host.click("#conference-camera");
-  await wait(host, "document.querySelector('#conference-microphone-error').textContent.includes('denied') && document.querySelector('#conference-camera-error').textContent.includes('not found')", "independent permission and missing-device feedback");
+  for (const [error, message] of [["NotFoundError", "not found"], ["NotReadableError", "in use"], ["NotAllowedError", "denied"]]) {
+    await host.evaluate(`__captureModes.audio = '${error}'`);
+    await host.click("#conference-microphone");
+    await wait(host, `document.querySelector('#conference-microphone-error').textContent.includes('${message}')`, error);
+  }
   assert(await host.evaluate("!document.querySelector('#chat-draft').disabled && !!document.querySelector('#leave-room')"));
   await toggle(guest, "microphone", true, wait);
-  await toggle(guest, "camera", true, wait);
-  await localPreview(guest, true, wait);
-  await receiving(host, "audio", wait);
-  await receiving(host, "video", wait);
-  assert.equal(await host.evaluate("__rtcTracks.length"), 0, "a participant with neither device receives both kinds of media");
+  await receiving(host, wait);
+  assert.equal(await host.evaluate("__rtcTracks.length"), 0, "a participant with neither device receives audio");
   await wait(host, "document.querySelector('#conference-enable-audio') || [...document.querySelectorAll('#conference-audio audio')].some(audio => !audio.paused)", "receive-only audio playback or unlock action");
   if (await host.evaluate("!!document.querySelector('#conference-enable-audio')")) await host.click("#conference-enable-audio");
   await wait(host, "[...document.querySelectorAll('#conference-audio audio')].some(audio => !audio.paused)", "remote audio plays without local capture permission");
-  await toggle(guest, "camera", false, wait);
-  await localPreview(guest, false, wait);
-  await wait(host, "[...document.querySelectorAll('.conference-tile[data-local=false]')].every(tile => tile.dataset.video === 'false' && !tile.querySelector('video').srcObject)", "remote camera-off clears the displayed frame");
-  await receiving(host, "audio", wait);
-  await guest.evaluate("__captureModes.video = 'NotReadableError'");
-  await guest.click("#conference-camera");
-  await wait(guest, "document.querySelector('#conference-camera-error').textContent.includes('in use')", "busy camera preserves working microphone");
-  await guest.evaluate("__captureModes.video = 'real'");
-  console.log("PASS: denied devices still receive advancing audio/video and can play room audio");
-
-  await host.evaluate("__captureModes.audio = 'pending'; __captureModes.video = 'real'");
-  await host.click("#conference-microphone");
-  await wait(host, "document.querySelector('#conference-microphone').textContent.includes('Cancel')", "unanswered microphone permission");
-  await toggle(host, "camera", true, wait);
-  await toggle(guest, "microphone", true, wait);
-  await receiving(host, "audio", wait);
-  await receiving(guest, "video", wait);
-  await host.click("#conference-microphone");
-  await wait(host, "document.querySelector('#conference-microphone').textContent.includes('Turn on')", "cancel pending microphone request");
-  console.log("PASS: pending or failed capture preserves reception and the other device");
-
-  await host.evaluate("__captureModes.audio = 'real'");
-  await toggle(host, "camera", false, wait);
-  await toggle(guest, "microphone", false, wait);
-  await toggle(host, "microphone", true, wait);
-  await toggle(guest, "camera", true, wait);
-  await receiving(host, "video", wait);
-  await receiving(guest, "audio", wait);
-  console.log("PASS: microphone-only and camera-only participants exchange media in both directions");
-
-  await toggle(host, "camera", true, wait);
-  await toggle(guest, "microphone", true, wait);
   for (const page of [host, guest]) {
-    await receiving(page, "audio", wait);
-    await receiving(page, "video", wait);
+    await wait(page, "document.querySelector('.conference-tile[data-slot=\"1\"][data-speaking=true]')", "guest microphone activates the local and remote indicator");
+  }
+  assert(await guest.evaluate("!!document.querySelector('#conference-microphone [data-icon=microphone]')"));
+  await host.click("#toggle-host-controls");
+  assert(await host.evaluate("!document.querySelector('#host-controls [id$=-camera]')"));
+  await host.click("#permission-room-microphone");
+  await wait(guest, "document.querySelector('#conference-microphone').disabled && __rtcTracks.every(t => t.readyState === 'ended')", "revocation stops capture");
+  await guest.evaluate("document.querySelector('.microphone-button').focus()");
+  await wait(guest, "document.querySelector('#microphone-restriction')?.getClientRects().length > 0", "keyboard access to the host restriction");
+  await mutedStrip(host, 2, wait);
+  await host.click("#permission-room-microphone");
+  await wait(guest, "!!document.querySelector('#conference-microphone:enabled [data-icon=microphone-slash]')", "restoring permission leaves mic off");
+  await host.click("#close-host-controls");
+  await toggle(guest, "microphone", true, wait);
+  await host.evaluate("__captureModes.audio = 'pending'");
+  await host.click("#conference-microphone");
+  await wait(host, "document.querySelector('#conference-microphone').getAttribute('aria-label').includes('Cancel')", "unanswered microphone permission");
+  await receiving(host, wait);
+  await host.click("#conference-microphone");
+  await wait(host, "document.querySelector('#conference-microphone').getAttribute('aria-label').includes('Turn on')", "cancel pending microphone request");
+  await host.evaluate("__captureModes.audio = 'real'");
+  await toggle(host, "microphone", true, wait);
+  for (const page of [host, guest]) {
+    await receiving(page, wait);
     await wait(page, `document.querySelector('#conference-enable-audio') ||
       [...document.querySelectorAll('#conference-audio audio')].some(audio => !audio.paused)`, "remote audio playback or an explicit unlock action");
     if (await page.evaluate("!!document.querySelector('#conference-enable-audio')")) {
@@ -128,7 +95,7 @@ export async function verifyRoomConference({host, guest, wait}) {
     assert.equal(await page.evaluate(`${active}.length`), 1, "device changes preserve the peer connection");
     assert.equal(await page.evaluate("document.querySelector('#conference-error').textContent"), "");
   }
-  console.log("PASS: enabling both devices after receive-only join preserves bidirectional media and audio playback");
+  console.log("PASS: enabling microphones after receive-only join preserves bidirectional media and audio playback");
 
   // Hold only conference signaling so both native endpoints have made an
   // offer before either receives the other's. This exercises real offer glare.
@@ -149,8 +116,7 @@ export async function verifyRoomConference({host, guest, wait}) {
   try {
     for (const page of [host, guest]) {
       await wait(page, `${active}[0].signalingState === 'stable' && ${active}[0].connectionState === 'connected'`, "offer collision resolved");
-      await receiving(page, "audio", wait);
-      await receiving(page, "video", wait);
+      await receiving(page, wait);
       assert.equal(await page.evaluate("document.querySelector('#conference-error').textContent"), "");
     }
   } catch (error) {
@@ -172,39 +138,23 @@ export async function verifyRoomConference({host, guest, wait}) {
 
   for (const page of [host, guest]) {
     await toggle(page, "microphone", false, wait);
-    await toggle(page, "camera", false, wait);
     await wait(page, "__rtcTracks.every(track => track.readyState === 'ended')", "disabling devices releases all local capture");
     assert.equal(await page.evaluate(`${active}.length`), 1, "receive-only connection remains after devices stop");
   }
-  for (const page of [host, guest]) await blackTiles(page, 2, wait);
+  for (const page of [host, guest]) await mutedStrip(page, 2, wait);
 }
 
 export async function verifyConferenceMesh({host, guest, observer, others, wait, call}) {
   const participants = [host, guest, observer, ...others];
   for (const page of participants) {
     await wait(page, `${active}.length === 4 && ${active}.every(pc => pc.connectionState === 'connected')`, "five-participant mesh");
-    await blackTiles(page, 5, wait);
-    await page.evaluate(`globalThis.__participantVideos = new Map([...document.querySelectorAll('.conference-tile')]
-      .map(tile => [tile.dataset.seatId, tile.querySelector('video')]))`);
+    await mutedStrip(page, 5, wait);
+    await page.evaluate(`globalThis.__slots = new Map([...document.querySelectorAll('.conference-tile')]
+      .map(tile => [tile.dataset.seatId, tile.dataset.slot]))`);
+    assert.deepEqual(await page.evaluate("[...__slots.values()].sort()"), ["0","1","2","3","4"]);
   }
   await toggle(host, "microphone", true, wait);
-  await toggle(host, "camera", true, wait);
-  for (const page of [guest, observer, ...others]) {
-    await receiving(page, "audio", wait);
-    await receiving(page, "video", wait);
-  }
-  await guest.evaluate(`(() => {
-    const tile = document.querySelector('.conference-tile[data-local="false"][data-video="true"]');
-    globalThis.__releasedVideo = {seat: tile.dataset.seatId, element: tile.querySelector('video')};
-    ReviewConferenceNative.close('view:' + tile.dataset.seatId);
-    Hologram.dispatchAction('sync_tiles', 'conference-panel');
-  })()`);
-  await wait(guest, `(() => {
-    const video = document.querySelector('#conference-media-' + __releasedVideo.seat + ' video');
-    return video && video !== __releasedVideo.element && video.srcObject && !video.paused;
-  })()`, "restored tile recreates a released native video handle");
-  await receiving(guest, "video", wait);
-  await guest.evaluate("__participantVideos.set(__releasedVideo.seat, document.querySelector('#conference-media-' + __releasedVideo.seat + ' video'))");
+  for (const page of participants.slice(1)) await receiving(page, wait);
   if (process.env.CONFERENCE_SCREENSHOT_PATH) {
     const {data} = await call("Page.captureScreenshot", {format: "png"}, guest.sessionId);
     await writeFile(process.env.CONFERENCE_SCREENSHOT_PATH, Buffer.from(data, "base64"));
@@ -212,43 +162,36 @@ export async function verifyConferenceMesh({host, guest, observer, others, wait,
   assert(await guest.evaluate(`(() => {
     const boxes = [...document.querySelectorAll('.conference-tile')].map(tile => tile.getBoundingClientRect());
     return boxes.length === 5 && boxes.every(box => Math.abs(box.top - boxes[0].top) < 1);
-  })()`), "five square tiles fit in a row on a wide desktop");
+  })()`), "five participants fit in a row on a wide desktop");
   await call("Emulation.setDeviceMetricsOverride", {width: 900, height: 1100, deviceScaleFactor: 1, mobile: false}, guest.sessionId);
   await wait(guest, `(() => {
     const boxes = [...document.querySelectorAll('.conference-tile')].map(tile => tile.getBoundingClientRect());
-    return boxes.some(box => box.top > boxes[0].top + 1) &&
-      boxes.every(box => Math.abs(box.width - box.height) < 1 && Math.abs(box.width - boxes[0].width) < 1) &&
+    return boxes.every(box => Math.abs(box.top - boxes[0].top) < 1) &&
       document.documentElement.scrollWidth <= 900;
-  })()`, "equal square tiles wrap without overflowing a narrow desktop");
+  })()`, "participants fit without overflowing a narrow desktop");
   await call("Emulation.setDeviceMetricsOverride", {width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false}, guest.sessionId);
   await observer.click("#leave-room");
   await wait(observer, "__rtcPeers.every(pc => pc.connectionState === 'closed')", "third participant releases its peers");
   for (const page of [host, guest, ...others]) {
     await wait(page, `${active}.length === 3`, "departed participant is removed from the mesh");
     await wait(page, "document.querySelectorAll('.conference-tile').length === 4", "departed tile is removed");
-    assert(await page.evaluate("[...document.querySelectorAll('.conference-tile')].every(tile => __participantVideos.get(tile.dataset.seatId) === tile.querySelector('video'))"), "remaining participant video nodes survive roster changes");
+    assert(await page.evaluate("[...document.querySelectorAll('.conference-tile')].every(tile => __slots.get(tile.dataset.seatId) === tile.dataset.slot)"), "remaining participants keep their colors");
   }
   await wait(observer, "!document.querySelector('.conference-tile') && !document.querySelector('#conference-audio audio')", "leaving clears all tiles and playback resources");
   for (const page of others) await page.click("#leave-room");
   for (const page of [host, guest]) await wait(page, `${active}.length === 1 && document.querySelectorAll('.conference-tile').length === 2`, "additional tiles and peers are removed");
-  assert(await host.evaluate("__rtcTracks.filter(track => track.readyState === 'live').length === 2"), "closing one peer preserves shared local devices");
-  await receiving(guest, "audio", wait);
-  await receiving(guest, "video", wait);
+  assert(await host.evaluate("__rtcTracks.filter(track => track.readyState === 'live').length === 1"), "closing one peer preserves shared local devices");
+  await receiving(guest, wait);
   await toggle(host, "microphone", false, wait);
-  await toggle(host, "camera", false, wait);
-  console.log("PASS: five-participant mesh, responsive square tiles, and stable video nodes through middle-seat removal");
+  console.log("PASS: five-participant mesh, compact strip, and stable colors through middle-seat removal");
 }
-
 
 export async function verifyConferenceRecovery({host, guest, observer, wait}) {
   for (const page of [host, guest, observer]) await wait(page,
     `${active}.length === 2 && ${active}.every(pc => pc.connectionState === 'connected')`, "three-way recovery fixture");
   for (const page of [host, guest]) {
     await toggle(page, "microphone", true, wait);
-    await toggle(page, "camera", true, wait);
-    await page.evaluate(`Hologram.dispatchAction('video_loaded', 'video-panel', {video_id: 'M7lc1UVf-VE', embed_url: 'about:blank'})`);
-    await wait(page, "document.querySelector('#youtube-player')", "review iframe before recovery");
-    await page.evaluate(`globalThis.__recoveryPlayer = document.querySelector('#youtube-player');
+    await page.evaluate(`globalThis.__recoveryPlayer = document.querySelector('#video-player-host');
       globalThis.__recoveryTracks = __rtcTracks.filter(track => track.readyState === "live");
       globalThis.__otherConnection = ${active}[1];`);
   }
@@ -261,9 +204,8 @@ export async function verifyConferenceRecovery({host, guest, observer, wait}) {
   await wait(host, `__failedPeer.connectionState === 'closed' && ${active}.length === 2 && ${active}.every(pc => pc.connectionState === 'connected')`, "failed pair is replaced after ICE restart");
   assert(await host.evaluate("__otherConnection.connectionState === 'connected' && __rtcPeers.includes(__otherConnection)"), "unaffected peer remains connected");
   for (const page of [host, guest]) {
-    assert(await page.evaluate("__recoveryTracks.every(track => track.readyState === 'live') && __recoveryPlayer === document.querySelector('#youtube-player')"), "pair replacement preserves capture and player");
-    await receiving(page, "audio", wait);
-    await receiving(page, "video", wait);
+    assert(await page.evaluate("__recoveryTracks.every(track => track.readyState === 'live') && __recoveryPlayer === document.querySelector('#video-player-host')"), "pair replacement preserves capture and player");
+    await receiving(page, wait);
   }
   console.log("PASS: failed peer gets coordinated replacement while capture, other peers, and review player survive");
 
@@ -286,7 +228,7 @@ export async function verifyConferenceRecovery({host, guest, observer, wait}) {
   await host.evaluate("__restoreSignals()");
   await host.click("#conference-retry");
   await wait(host, `${active}.length === 2 && ${active}.every(pc => pc.connectionState === 'connected') && !document.querySelector('#conference-retry')`, "explicit retry restores the pair");
-  await receiving(guest, "video", wait);
+  await receiving(guest, wait);
   console.log("PASS: unreachable pair exhausts bounded recovery and explicit retry restores media");
 
   await guest.fill("#chat-draft", "Draft survives signaling recovery");
@@ -295,19 +237,18 @@ export async function verifyConferenceRecovery({host, guest, observer, wait}) {
     [...__testSockets].find(ws => ws.url.includes('/room-socket/')).close();
   })()`);
   await wait(guest, "__beforeOutageTracks.every(track => track.readyState === 'ended')", "signaling loss immediately stops old capture");
-  await wait(guest, `${pressed("camera")} && ${pressed("microphone")} && ${active}.length === 2 && ${active}.every(pc => pc.connectionState === 'connected')`, "same-page rejoin restores enabled devices");
-  assert(await guest.evaluate("__recoveryPlayer === document.querySelector('#youtube-player') && document.querySelector('#chat-draft').value === 'Draft survives signaling recovery'"), "outage preserves player and chat draft");
-  await receiving(host, "video", wait);
-  await receiving(guest, "audio", wait);
+  await wait(guest, `${pressed("microphone")} && ${active}.length === 2 && ${active}.every(pc => pc.connectionState === 'connected')`, "same-page rejoin restores enabled devices");
+  assert(await guest.evaluate("__recoveryPlayer === document.querySelector('#video-player-host') && document.querySelector('#chat-draft').value === 'Draft survives signaling recovery'"), "outage preserves player and chat draft");
+  await receiving(host, wait);
+  await receiving(guest, wait);
   await guest.evaluate(`__captureModes.audio = 'NotAllowedError'; [...__testSockets].find(ws => ws.url.includes('/room-socket/')).close()`);
-  await wait(guest, `document.querySelector('#conference-microphone-error').textContent.includes('denied') && ${pressed("camera")} && !(${pressed("microphone")}) && document.querySelector('#room-participants')?.textContent.includes('3 connected')`, "resume failure leaves participant joined and other device working");
+  await wait(guest, `document.querySelector('#conference-microphone-error').textContent.includes('denied') && !(${pressed("microphone")}) && document.querySelectorAll('.conference-tile[data-connected=true]').length === 3`, "resume failure leaves participant joined and listening");
   await guest.evaluate("__captureModes.audio = 'real'");
   await toggle(guest, "microphone", true, wait);
-  await receiving(host, "audio", wait);
+  await receiving(host, wait);
   await guest.fill("#chat-draft", "");
   for (const page of [host, guest]) {
     await toggle(page, "microphone", false, wait);
-    await toggle(page, "camera", false, wait);
   }
   console.log("PASS: same-page signaling recovery releases and reacquires devices; denied resume is independent and retryable");
 }
@@ -335,23 +276,19 @@ export async function verifyCredentialRenewal({host, guest, wait, mode}) {
     assert.equal(pair.relayProtocol, mode === 'tls' ? 'tls' : mode);
   }
   await toggle(host, "microphone", true, wait);
-  await toggle(host, "camera", true, wait);
   await host.evaluate("(() => { globalThis.__renewStart = Date.now(); globalThis.__renewCount = __rtcConfigUpdates.length; })()");
   // Short local TTL is 60 seconds. Keep media flowing through more than two TTLs.
   for (let cycle = 0; cycle < 5; cycle++) {
-    await receiving(guest, "audio", wait);
-    await receiving(guest, "video", wait);
+    await receiving(guest, wait);
     const port = (await host.evaluate(selected)).port;
     const count = await host.evaluate("__rtcConfigUpdates.length");
     await wait(host, `__rtcConfigUpdates.length > ${count}`, "temporary relay credentials renew");
     await wait(host, `${selected}.then(pair => pair.local === 'relay' && pair.port !== ${port})`, "renewal selects a replacement relay allocation");
-    await receiving(guest, "audio", wait);
-    await receiving(guest, "video", wait);
+    await receiving(guest, wait);
     console.log(`PASS: ${mode} relay credential renewal ${cycle + 1}/5 with replacement allocation`);
   }
   assert(await host.evaluate("Date.now() - __renewStart > 120000 && __rtcConfigUpdates.length >= __renewCount + 5"));
-  await receiving(guest, "audio", wait);
-  await receiving(guest, "video", wait);
+  await receiving(guest, wait);
   assert.equal((await guest.evaluate(selected)).local, "relay");
   for (const page of [host, guest]) assert.equal(await page.evaluate("document.querySelector('#conference-network-error').textContent"), "");
   if (process.env.TURN_FAILURE_TEST === "1") {
@@ -362,15 +299,13 @@ export async function verifyCredentialRenewal({host, guest, wait, mode}) {
     try {
       await host.evaluate("Hologram.dispatchAction('retry_call', 'conference-panel')");
       await wait(host, "document.querySelector('#conference-network-error').textContent.length > 0 && !!document.querySelector('#conference-retry')", "credential failure offers retry without ending the room");
-      await receiving(guest, "audio", wait);
-      await receiving(guest, "video", wait);
+      await receiving(guest, wait);
     } finally { await rename(config.secret_file + ".held", config.secret_file); }
     await host.click("#conference-retry");
     await wait(host, "!document.querySelector('#conference-network-error').textContent", "credential retry recovers");
-    await receiving(guest, "video", wait);
+    await receiving(guest, wait);
     console.log("PASS: credential failure preserves media and room; retry restores renewal");
   }
   await toggle(host, "microphone", false, wait);
-  await toggle(host, "camera", false, wait);
   console.log(`PASS: forced ${mode} relay carries media over multiple credential lifetimes`);
 }

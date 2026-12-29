@@ -8,6 +8,12 @@ defmodule ReviewProjectWeb.Hologram.WorkspaceLayout do
   prop :skip_href, :string, default: "#workspace"
   prop :skip_label, :string, default: "Skip to workspace"
 
+  state :stylesheet_path, :string
+  state :script_path, :string
+  state :favicon_path, :string
+  state :favicon_fallback_path, :string
+  state :csrf_token, :string
+
   @impl Component
   def init(_props, component, server) do
     # Follow Phoenix's manifest configuration instead of Hologram's preference

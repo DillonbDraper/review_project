@@ -5,7 +5,6 @@
   inputs: [
     "*.{heex,ex,exs}",
     "{config,lib,test}/**/*.{heex,ex,exs}",
-    "priv/*/seeds.exs",
-    "vendor/uuid_compat/mix.exs"
+    "priv/*/seeds.exs"
   ]
 ]
