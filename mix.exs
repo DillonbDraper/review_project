@@ -70,41 +70,7 @@ defmodule ReviewProject.MixProject do
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.2.0"},
       {:bandit, "~> 1.5"},
-
-      # --- Hologram: Elixir->JS for client-side drawing / interop (Phase 2) ---
-      {:hologram, "~> 0.12.1"},
-      # Hologram uses the old :uuid app; Membrane uses its renamed :elixir_uuid
-      # successor. Both packages define UUID and UUID.Mixfile, breaking clean
-      # builds. Keep the old app name through a shim and compile UUID only once.
-      {:uuid, path: "vendor/uuid_compat", override: true},
-
-      # --- Membrane: WebRTC SFU (live cam/voice conferencing, Phase 1) ---
-      {:membrane_core, "~> 1.3"},
-      # Raw WebRTC building block. Alternative to evaluate in the Phase 0
-      # RTC-layer spike: {:membrane_rtc_engine, "~> 0.25.0"} (Fishjam umbrella).
-      {:membrane_webrtc_plugin, "~> 0.26.5"},
-      # Phase 0 spike: membrane_webrtc_plugin 0.26.5 pins ex_webrtc ~> 0.15,
-      # but current browser DTLS interop appears stuck there. Try the latest
-      # ex_webrtc stack explicitly for the raw WebRTC deployability proof.
-      {:ex_webrtc, "~> 0.17.0", override: true},
-      {:ex_ice, "~> 0.16.0", override: true},
-
-      # --- Membrane: media codecs & audio processing ---
-      {:membrane_h264_ffmpeg_plugin, "~> 0.32.6"},
-      {:membrane_opus_plugin, "~> 0.20.7"},
-      {:membrane_aac_plugin, "~> 0.19.3"},
-      {:membrane_aac_fdk_plugin, "~> 0.18.13"},
-      {:membrane_ffmpeg_swresample_plugin, "~> 0.20.5"},
-
-      # --- Membrane: server-side recompose -> MP4 export (Phase 3) ---
-      # NOTE: the video compositor is intentionally not pinned yet — pick it during
-      # the Phase 0/3 recompose spike. The maintained option, {:membrane_smelter_plugin},
-      # drives a standalone Smelter binary AND currently pulls websockex 0.4.3, which
-      # fails to compile on Elixir 1.20. Revisit once that's resolved or use a fork.
-      {:membrane_audio_mix_plugin, "~> 0.16.4"},
-      {:membrane_mp4_plugin, "~> 0.36.9"},
-      {:membrane_file_plugin, "~> 0.17.3"},
-      {:membrane_realtimer_plugin, "~> 0.11.0"}
+      {:hologram, "~> 0.12.1"}
     ]
   end
 

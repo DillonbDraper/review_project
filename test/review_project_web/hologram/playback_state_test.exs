@@ -841,7 +841,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackStateTest do
     assert state.youtube_seek_delay == 0
   end
 
-  test "uploaded playback corrects small drift with local speed changes instead of repeated seeks" do
+  test "shared file playback corrects small drift with local speed changes instead of repeated seeks" do
     source = %{kind: "local_file", id: "one", name: "Clip", duration: 100.0}
     state = joined(%{playing: true, video_id: "local_file:one", video_source: source}, "guest")
 
@@ -878,7 +878,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackStateTest do
     refute Enum.any?(effects, &match?({:native, "seek", _}, &1))
   end
 
-  test "uploaded playback keeps hard seeks for large drift and resets speed when pausing" do
+  test "shared file playback keeps hard seeks for large drift and resets speed when pausing" do
     source = %{kind: "local_file", id: "one", name: "Clip", duration: 100.0}
     state = joined(%{playing: true, video_id: "local_file:one", video_source: source}, "guest")
 
@@ -920,7 +920,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackStateTest do
     assert {:native, "rate", 1.0} in effects
   end
 
-  test "an explicit small uploaded-video seek still seeks immediately" do
+  test "an explicit small seek in a shared file still seeks immediately" do
     source = %{kind: "local_file", id: "one", name: "Clip", duration: 100.0}
     state = joined(%{playing: true, video_id: "local_file:one", video_source: source}, "guest")
 
@@ -950,7 +950,7 @@ defmodule ReviewProjectWeb.Hologram.PlaybackStateTest do
            end)
   end
 
-  test "an uploaded room resume does not wait behind the previous pause retry timer" do
+  test "resuming a shared file does not wait behind the previous pause retry timer" do
     source = %{kind: "local_file", id: "one", name: "Clip", duration: 100.0}
     state = joined(%{playing: false, video_id: "local_file:one", video_source: source}, "guest")
 

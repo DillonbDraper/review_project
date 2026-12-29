@@ -77,19 +77,12 @@
               dbstop
               dbstatus
 
-              # Membrane native build toolchain
-              pkg-config
+              # LazyHTML can build Lexbor from source for tests.
               cmake
-              clang
 
-              # Membrane / WebRTC + media libraries
+              # Recording verification and local TURN certificates
               ffmpeg-full
-              libnice
-              srtp
               openssl
-              opus
-              libvpx
-              fdk_aac
             ] ++ pkgs.lib.optionals pkgs.stdenv.isLinux (with pkgs; [
               inotify-tools
               libnotify
@@ -112,18 +105,6 @@
               export ESBUILD_VERSION="${pkgs.esbuild.version}"
               export TAILWIND_PATH="${pkgs.tailwindcss_4}/bin/tailwindcss"
               export TAILWIND_VERSION="${pkgs.tailwindcss_4.version}"
-
-              # Help bundlex-built Membrane NIFs find shared libs at runtime
-              # (they don't always bake an rpath into the Nix store).
-              export LD_LIBRARY_PATH="${pkgs.lib.makeLibraryPath [
-                pkgs.libnice
-                pkgs.srtp
-                pkgs.openssl
-                pkgs.opus
-                pkgs.ffmpeg-full
-                pkgs.libvpx
-                pkgs.fdk_aac
-              ]}''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
               echo "Environment loaded."
               echo "Postgres Data Path: $PGDATA"
