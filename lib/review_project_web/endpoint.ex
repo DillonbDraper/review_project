@@ -19,23 +19,6 @@ defmodule ReviewProjectWeb.Endpoint do
     websocket: [connect_info: [session: @session_options]],
     longpoll: false
 
-  # Phase 0 spike only: never expose raw Membrane signaling in deployed builds.
-  if Mix.env() == :dev do
-    socket "/signaling", Membrane.WebRTC.PhoenixSignaling.Socket,
-      websocket: true,
-      longpoll: false
-  end
-
-  if Application.compile_env(:review_project, :youtube_sync_spike, false) do
-    socket "/dev/spikes/room-access-socket", ReviewProjectWeb.RoomSpikeSocket,
-      websocket: [connect_info: [session: @session_options]],
-      longpoll: false
-
-    socket "/dev/spikes/youtube-sync-socket", ReviewProjectWeb.YouTubeSyncSocket,
-      websocket: true,
-      longpoll: false
-  end
-
   # Serve at "/" the static files from "priv/static" directory.
   #
   # When code reloading is disabled (e.g., in production),

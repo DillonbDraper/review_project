@@ -34,7 +34,6 @@ defmodule ReviewProject.RuntimeConfigTest do
           "POOL_SIZE" => nil,
           "CONFERENCE_ICE_CONFIG" => nil,
           "GOOGLE_CLIENT_ID" => nil,
-          "TURN_SPIKE_CONFIG" => nil,
           "UPLOADED_VIDEO_ENABLED" => nil,
           "UPLOADED_VIDEO_ROOT" => nil
         },

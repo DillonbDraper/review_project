@@ -6,9 +6,6 @@ config :review_project, :room_expiry_worker, enabled: false
 # Compile and start the real Hologram runtime for endpoint integration tests.
 System.put_env("HOLOGRAM_START", "1")
 
-# Exercise the development-only playback transport in channel tests.
-config :review_project, :youtube_sync_spike, true
-
 # Only in tests, remove the complexity from the password hashing algorithm
 config :argon2_elixir, t_cost: 1, m_cost: 8
 

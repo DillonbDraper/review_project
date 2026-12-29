@@ -55,7 +55,7 @@ config :review_project, ReviewProjectWeb.Endpoint,
 # configured to run both http and https servers on
 # different ports.
 
-# Optional HTTPS for real-browser integration spikes. Keep private keys outside
+# Optional HTTPS for real-browser integration tests. Keep private keys outside
 # the repository; the default development listener remains HTTP on port 4000.
 if certfile = System.get_env("DEV_HTTPS_CERT") do
   https_host = System.get_env("DEV_HTTPS_HOST", "localhost")
@@ -89,10 +89,8 @@ config :review_project, ReviewProjectWeb.Endpoint,
     ]
   ]
 
-# Enable dev routes for dashboard, mailbox, and throwaway Hologram spike pages.
+# Enable the dashboard and mailbox preview in development.
 config :review_project, dev_routes: true
-config :review_project, :hologram_spikes, true
-config :review_project, :youtube_sync_spike, true
 
 # Do not include metadata nor timestamps in development logs
 config :logger, :default_formatter, format: "[$level] $message\n"
