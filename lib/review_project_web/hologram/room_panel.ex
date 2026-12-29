@@ -143,10 +143,9 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
 
       <dialog id="create-room-dialog" class="room-dialog" aria-labelledby="create-room-heading">
         <div class="room-dialog-heading">
-          <span class="eyebrow">A LITTLE SPACE, TOGETHER</span>
           <button id="close-create-room" type="button" class="dialog-close" $click="close_create" aria-label="Close create room">Close</button>
         </div>
-        <h2 id="create-room-heading">Make room for your people.</h2>
+        <h2 id="create-room-heading">Get started.</h2>
         <p class="room-dialog-description">Give your room a name. You’ll get a link to share with up to four guests.</p>
         {%if @signed_in}
           <form id="create-room-form" $submit="create">
@@ -201,7 +200,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
           <span id="invitation-capacity" class="room-capacity" role="status">{@seat_count}/5 seats</span>
           <button id="close-invitation" data-backdrop-dismiss="true" type="button" class="dialog-close" $click="close_invitation" aria-label="Close invitation">Close</button>
         </div>
-        <h2 id="invitation-heading">Send a little invitation.</h2>
+        <h2 id="invitation-heading">Your Invite.</h2>
         {%if @invitation_id == nil}
           <p class="room-dialog-description">This room is locked. Create a new invitation link to unlock it.</p>
         {%else}

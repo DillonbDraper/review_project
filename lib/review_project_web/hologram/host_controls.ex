@@ -58,7 +58,7 @@ defmodule ReviewProjectWeb.Hologram.HostControls do
                   <ToggleSwitch id={item.id} target="host-controls" checked={item.enabled} label={item.label} disabled={@pending} />
                 {/for}
               </div>
-              <button id="kick-{guest.id}" type="button" class="kick-button" disabled={@pending} $click={:ask_kick, seat: guest.id}>Kick participant</button>
+              <button id="kick-{guest.id}" type="button" class="primary-button kick-button" disabled={@pending} $click={:ask_kick, seat: guest.id}>Kick participant</button>
             </fieldset>
           {/for}
         </section>
@@ -68,7 +68,7 @@ defmodule ReviewProjectWeb.Hologram.HostControls do
             <p class="room-dialog-description" id="kick-description">They will be disconnected immediately. Their invitation link will no longer work for new joins. Other participants can stay. Anyone with a new link can rejoin, including {@kick.name}.</p>
             <div class="kick-actions">
               <button id="cancel-kick" type="button" autofocus class="secondary-button" $click="cancel_kick">Cancel</button>
-              <button id="confirm-kick" type="button" class="kick-button" $click="confirm_kick" disabled={@pending}>Kick participant</button>
+              <button id="confirm-kick" type="button" class="primary-button kick-button" $click="confirm_kick" disabled={@pending}>Kick participant</button>
             </div>
           {/if}
         </dialog>

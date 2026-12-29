@@ -331,8 +331,8 @@
 .room-start-description { margin: 0; color: #62745c; font-size: 12px; line-height: 1.7; }
 .room-start-row .primary-button { gap: 16px; }
 .room-name { margin: 0; font-family: Georgia, serif; font-size: 25px; font-weight: 400; letter-spacing: -.5px; overflow-wrap: anywhere; }
-.primary-button.lock-room-button { background: #b42323; color: white; }
-.primary-button.lock-room-button:enabled:hover { background: #921b1b; }
+.primary-button:is(.lock-room-button, .kick-button) { background: #b42323; color: white; }
+.primary-button:is(.lock-room-button, .kick-button):enabled:hover { background: #921b1b; }
 .room-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex-shrink: 0; }
 .secondary-button { display: inline-flex; justify-content: center; align-items: center; min-height: 40px; border: 1px solid #cdd9c5; border-radius: 8px; padding: 10px 14px; background: transparent; color: var(--workspace-green); font-size: 11px !important; text-decoration: none; transition: background .18s, border-color .18s; }
 .secondary-button:hover { background: #e4ecdc; border-color: #aabb9e; }
@@ -345,6 +345,7 @@
 .room-dialog::backdrop { background: #18251d80; backdrop-filter: blur(4px); }
 .room-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
 .room-dialog .eyebrow { margin: 0; }
+#create-room-dialog .room-dialog-heading { justify-content: flex-end; }
 .dialog-close { border: 0; border-radius: 6px; padding: 5px 7px; background: transparent; color: #758078; font-size: 10px !important; }
 .dialog-close:hover { background: #edf1e7; color: var(--workspace-green); }
 .room-dialog h2 { margin: 0; font-family: Georgia, serif; font-size: 31px; font-weight: 400; line-height: 1.2; letter-spacing: -.8px; }
@@ -611,12 +612,8 @@ button.recording-badge:hover { background: #fce5e7; }
 .host-controls legend, #kick-heading { font-weight: 700; overflow-wrap: anywhere; }
 .guest-switches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
 .guest-switches .permission-switch { font-size: .8rem; }
-.kick-button { border-radius: 8px; background: #fff0ee; color: #a12120; padding: 7px 12px; font-size: .8rem; font-weight: 650; cursor: pointer; transition: background-color .15s; }
 fieldset .kick-button { display: block; margin: 6px 0 0 auto; }
-.kick-button:enabled:hover { background: #ffe0db; }
 .kick-actions { justify-content: flex-end; margin-top: 18px; }
-#confirm-kick { background: #b22924; color: white; padding: 10px 14px; }
-#confirm-kick:hover { background: #90211d; }
 @media (max-width: 760px) {
   .host-controls { position: fixed; inset: 5vh 10px 5vh auto; width: min(365px, calc(100vw - 20px)); box-shadow: 0 10px 40px #16392333; z-index: 20; }
 }
