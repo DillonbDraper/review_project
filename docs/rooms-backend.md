@@ -61,9 +61,7 @@ alias ReviewProject.Rooms
   Rooms.join_room(current_scope, room.id, browser_identity, invitation, "Alice")
 
 {:ok, message} = Rooms.send_message(current_scope, room.id, %{body: "Hello"})
-{:ok, history} = Rooms.request(current_scope, room.id, {:history, [limit: 50]})
-{:ok, older} = Rooms.request(current_scope, room.id,
-  {:history, [limit: 50, before_sequence: hd(history).sequence]})
+{:ok, history} = Rooms.request(current_scope, room.id, :history)
 
 snapshot = joined.snapshot
 {:ok, updated} = Rooms.request(current_scope, room.id, {:control, %{
@@ -75,28 +73,37 @@ snapshot = joined.snapshot
 }})
 ```
 
-Only request an older page when the current page is nonempty. Playback commands
-are `video`, `play`, `pause`, `seek` (with `position` in seconds), and
+The coordinator snapshots the timeline when handling a chat send. Only the body
+comes from the sender. Acknowledgements, broadcasts, joins and full history
+include the same nullable `media` reference with `epoch`, `video_id`, `position`
+in seconds and optional replay `frame_index`. The timeline ID includes the share
+or replay UUID for non-YouTube sources. No file name, URL or media bytes are
+stored in the reference. Drawing Bot entries keep their separate `drawing`
+reference. Chat truncates both timestamps to whole seconds for display only.
+
+Playback commands
+are `video`, `play`, `pause`, `seek` (with `position` in seconds), `volume` and
 `set_playback` (an atomic `position` and boolean `playing`). Every command
 uses the latest snapshot's epoch, playback revision, and authority revision. The
-server checks controller identity before changing shared state. Raw native player
+server checks controller identity or the effective permission for each command.
+Chat uses the same guarded seek as the playback controls. Raw native player
 callbacks are observations; only stabilized, controller-authorized intent may
 become a shared command.
 
 Other requests are `:snapshot`, `:leave`, `{:media, state}`, and
 `{:signal, envelope}`. The workspace channel exposes the latter two as
 `conference_state` and `conference_signal`. Conference state includes the room
-`epoch`, the seat's `connection_generation`, and boolean `ready`, `microphone`,
-and `camera` fields. Ready means the receiver is initialized, even without local
-devices. Changing readiness advances a transient conference generation; device
+`epoch`, the seat's `connection_generation`, and boolean `ready` and `microphone` fields.
+Ready means the receiver is initialized even without microphone access. Changing readiness advances a transient conference generation; device
 toggles do not. Join replies and public seats include the connection generation,
-and each seat exposes its conference state. A monotonic `roster_revision` prevents
+and each seat exposes its conference state and stable `slot` (0–4). A monotonic `roster_revision` prevents
 older request acknowledgements from rolling back newer conference rosters.
 
 Signal envelopes include `epoch`, `connection_generation`,
 `conference_generation`, `to`, `to_connection_generation`,
 `to_conference_generation`, `peer_generation`, and `data`. Data is a size-bounded description or ICE
-candidate with a `negotiation_id`; descriptions are only offers/answers. The
+candidate with a `negotiation_id`; call offers and answers allow only audio and
+application media sections. The
 server derives `from`, checks both endpoints' generations and readiness, and
 allows at most 256 valid signals per member per 10 seconds. Signals only reach
 current connected conference-ready seats in the same room; local device access
@@ -106,13 +113,15 @@ is not required. Notifications are
 Public snapshots expose random seat IDs, not account IDs or browser identity hashes.
 
 `RoomChannel` forwards `:room_signal` as `conference_signal`. `ConferencePanel`
-uses client-side Elixir: `ConferenceState` owns devices and roster reconciliation,
+uses client-side Elixir: `ConferenceState` owns microphone state and roster reconciliation,
 `ConferencePeer` serializes SDP/ICE negotiation, and `ConferenceBrowser` sequences
 browser API calls. `assets/js/conference_native.mjs` holds scoped native handles,
 projects browser events, reports promise completions, and disposes resources
 synchronously when membership or the page ends. `ConferenceTiles` derives the
-named square tiles from connected membership; Elixir binds scoped video elements
-after rendering, independently of persistent remote audio. Runtime ICE credentials
+participant strip from connected membership. The source bar's `MicrophoneControl`
+forwards targeted actions to the conference panel. Web Audio analysers monitor
+existing tracks in the browser, reporting only speaking transitions to Hologram.
+Runtime ICE credentials
 and bounded recovery are implemented; public relay deployment and verification
 remain release gates in the [conferencing plan](conferencing-plan.md).
 
@@ -176,13 +185,30 @@ owner's absence grace begins again for the new coordinator incarnation.
 ## Shared video controls
 
 The production `VideoPanel` uses the embedded YouTube player and browser video
-controls for playback, seeking, elapsed time and local audio. Slippi replays
+controls for playback, seeking, elapsed time, shared volume and mute. Slippi replays
 retain the app's playback bar and seek preview with a 200 ms debounced commit.
 The source header shows room playback authority and prolonged buffering.
 YouTube also works locally before room admission. Individual prerecorded videos and Shorts are supported;
 video links with playlist context select that video only. Playlist-only input
 and explicit live links are rejected without replacing the current player.
 Live metadata reported by the SDK disables playback with an explanation.
+
+Room snapshots carry `volume` (0–100, initially 80), `muted` and `volume_revision`.
+The `volume` command sends the level and mute flag together with the current
+volume revision and the usual playback guards. Omitting `muted` preserves its
+current value. Each new YouTube selection starts muted. A late join or a
+reconnecting player takes the current room settings.
+An audio change advances only the volume revision, so it leaves pending transport commands,
+source selections and active drawings intact. The room keeps this level across
+source switches, including silent replays. The player confirms the room level
+before publishing native changes. It sends the first change immediately, then
+samples the latest level during a drag with at least 80 ms between sends.
+The endpoints and mute changes bypass this interval. Only one volume change is in flight at a
+time. On acknowledgement the controller checks for a newer slider position.
+The player numbers samples in capture order so a delayed timer reading cannot
+undo a newer slider change, even when their timestamps match.
+Followers apply room changes on receipt and verify the level on subsequent
+samples. Solo audio changes remain local.
 
 `PlaybackState` owns the client timeline, authority checks, correction policy,
 pending commands, local preferences, and recovery in Elixir. `PlaybackIntent`
@@ -206,7 +232,7 @@ Readiness requires the selected source to finish cueing, rather than just the
 SDK's `onReady`. Errors, autoplay blocks, and buffering stay local, with enable
 and retry controls. Navigation, room replacement, logout, and connection loss
 suspend playback immediately; generations discard late callbacks. Brief room
-recovery preserves local audio and enable preferences. Explicit leave requires
+recovery restores room audio and preserves local enable preferences. Explicit leave requires
 enabling playback again after joining.
 
 The existing room channel accepts `control` with the authenticated scope,
@@ -243,6 +269,12 @@ issued on the next fresh sample.
 
 ### Browser verification
 
+`scripts/chat_timestamps_browser_test.mjs` uses the [isolated Chrome login
+fixture](screen-drawing.md) and a host and guest in separate browser contexts.
+It checks playback grants, keyboard seeking, saving and reopening drawings,
+paused and playing seeks, and switching from a replay to a shared MP4.
+Set `YOUTUBE_VIDEO_ID` to include an embedded YouTube timestamp check.
+
 `scripts/playback_native_interaction_browser_test.mjs` covers immediate native
 Pause/Play, a second seek immediately after the first is accepted, a seek burst,
 and seeking while paused on the standalone page. It deliberately exercises the
@@ -264,7 +296,7 @@ The helper uses the same browser debug ports as below; override them with
 
 `scripts/production_playback_browser_test.mjs` exercises the actual workspace,
 login/admission, room transport, real YouTube media, native trusted input,
-local audio, stable iframe, end/replay, ten-second handoff, returning-host reclaim,
+shared volume and mute, stable iframe, end/replay, ten-second handoff, returning-host reclaim,
 chat, and conference roster. Its full run adds three independent browser
 identities for five participants across Chrome and Firefox, checks visibility
 recovery, and collects at least 120 settled samples over 60 seconds. One
@@ -331,7 +363,7 @@ use a fresh database if you previously used that standalone fixture.
 
 Tests cover atomic room creation/ownership, invitation replacement, SQL constraints,
 five-seat races, shared-browser replacement, guest reconnect/expiry, owner handoff
-and reclaim, stale commands, targeted signaling, durable/paginated chat, concurrent
+and reclaim, stale commands, targeted signaling, durable chat and media timestamps, concurrent
 message order, coordinator recovery, closure, and the public context boundary.
 They use supervised processes and an injected clock rather than sleeping through
 the 10/30-second deadlines. Playback tests also cover clock projection, stale

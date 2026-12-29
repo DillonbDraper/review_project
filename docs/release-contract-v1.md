@@ -16,7 +16,7 @@ provide historical context and do not override these decisions.
 | Video sources | YouTube, original prerecorded MP4/WebM files shared directly from a participant’s browser, and Slippi replays; integration approved 2026-11-27. |
 | Participants | Five total per room, including the host. |
 | Session duration | No application-imposed time limit. |
-| Features | Synchronized YouTube/local-file/replay playback, solo local replay review, mesh voice/video conferencing, chat, and synchronized video/replay drawing. |
+| Features | Synchronized YouTube/local-file/replay playback, solo local replay review, mesh voice conferencing, chat, and synchronized video/replay drawing. |
 | Recording | Free host-only browser recording of YouTube videos, shared files and Slippi replays with local WebM download. Drawing annotations remain vectors. |
 | Access | Hosts sign in. Guests can join by invitation without an account. |
 | Browsers | Current desktop Chrome, Edge, Firefox, and Safari. Mobile support is deferred. |
@@ -43,7 +43,7 @@ flow. These choices were selected by the project owner on 2026-11-21.
 2. Up to four guests join without registering, bringing the room to a maximum of
    five participants including the host.
 3. The current playback controller selects a YouTube video, a locally inspected shared file, or a Slippi replay. Play, pause, and seek actions synchronize
-   playback across participants. Participants can use chat and mesh voice/video
+   playback across participants. Participants can use chat and mesh voice
    conferencing during the session.
 4. If the host disconnects, a connected guest receives playback control so the
    session can continue. This does not transfer ownership: the original
@@ -67,6 +67,10 @@ Room creation begins in a modal on the main page. Invitations are shareable link
 that people can distribute however they like; built-in invitation delivery is
 not required. This entry flow was selected by the project owner on 2026-10-28.
 
+Only hosts see Invite people and Lock Room. Confirming Lock Room revokes all
+outstanding invitations. Existing participants keep their seats and reconnect
+rights. Creating a new invitation explicitly reopens admission.
+
 Leaving a room releases the participant's session and returns them to the main
 workspace at `/`, rather than leaving them on the room page. This behavior was
 selected by the project owner on 2026-11-21.
@@ -86,10 +90,34 @@ manual pagination or a displayed-message cap. Incoming messages preserve the
 reader's position when they have scrolled up. This presentation was selected by
 the project owner on 2026-10-29; chat retention and storage remain open decisions.
 
-While chat is connected, the message list uses the space previously occupied by
-the “Connected” banner. Joining instructions, reconnection notices and connection
-errors remain visible when applicable. The project owner selected this change
-on 2026-12-25.
+On 2026-12-27 the owner selected media timestamps for user messages. When a
+YouTube video, shared file or Slippi replay is selected, capture the shared
+position as the room receives the message. Place both clickable and muted media
+timestamps inline at the start of the message bubble. Keep the posting time
+beside the sender's name. Display both
+user and Drawing Bot media times as **MM:SS**, retaining full precision for seeks.
+Messages sent without media and older user messages have no media timestamp.
+
+Show actionable timestamps as blue underlined links and inactive ones as muted
+text. For guests without playback control, a brief hover over a timestamped user
+message shows “Only users permitted to control playback may seek with timestamps”.
+When the original media is unavailable, everyone sees “The media for this
+timestamp is no longer available in this room.” on user messages and Drawing
+Bot entries. This takes precedence over the permission hint. Both hints appear
+after 300 ms of hovering or immediately on keyboard focus. Moving past the
+message cancels the pending hint.
+The host and guests with playback control, including during handoff, may
+seek the room from user messages without changing its playing or paused state.
+Only the host can reopen Drawing Bot entries. Require a ready, matching source
+in the original room epoch. Reselecting the same YouTube ID restores its links.
+Files and replays require the original share, including after temporary supplier
+loss. Clicking a timestamp never switches media.
+
+On 2026-12-27 the project owner selected the room header for joining,
+reconnection and room access notices. Once connected, the header shows no
+standing invitation prompt. Playback and chat omit duplicate room connection
+notices. Chat keeps delivery warnings by the composer and shows joining
+instructions on the home workspace.
 
 The chat composer uses one rounded, pale green field with comfortable internal
 padding, a borderless multiline input, and focus and error treatment on the outer
@@ -103,26 +131,37 @@ messages remain readable. These choices were selected by the project owner on
 2026-11-22.
 
 The participant panel has no visible header (the "In this room" and "Room call"
-labels are removed), with padding above the participant tiles. Neither the
-participant panel nor the Chat header shows a
-numeric count badge. This presentation was selected by the project owner on
-2026-11-22.
+labels are removed), with padding around the participant icons. The Chat header
+has no count badge. This presentation was selected by the owner on 2026-11-22.
 
-Conferencing must allow joining with camera and microphone, microphone only,
-camera only, or neither. Missing, unavailable, or denied camera/microphone access
-must not prevent room admission or receiving other participants' media. Joined
-participants appear above the main video review section in separate square
-tiles; a participant without video has a black tile. These requirements were
-selected by the project owner on 2026-10-29. The immediate conferencing work
-focuses on connecting participants; host moderation follows the Host Controls rules below. See the [conferencing implementation plan](conferencing-plan.md)
-for proposed integration and verification steps, rather than additional agreed
-product requirements.
+On 2026-12-27 the owner selected a single participant strip above the player,
+removing the duplicate roster and connected count from the room header. Both
+the strip and the Invite people dialog show **X/5 seats**, including the host
+and reserved guest seats. Mark the host **Host** and show **Reconnecting** in
+place of microphone status while a disconnected guest's seat is reserved.
 
-After a brief signaling outage, the same page releases capture immediately and
-automatically reacquires previously enabled camera/microphone after rejoining.
-Device permission failures leave that device off with a retry action. Fresh page
-loads, navigation, explicit leave, replacement, and logout start with devices
-off. This recovery preference was selected by the project owner on 2026-10-30.
+On 2026-12-26 the owner approved microphone-only conferencing for v1.
+This supersedes participant camera support, square video tiles and the Video
+permission in Host Controls. Shared video playback and recording remain in scope.
+Missing, unavailable or denied microphone access never prevents joining or
+listening. A fresh page starts with the microphone off.
+
+A compact strip above the player shows each connected participant's user-circle
+icon and name, with a microphone-slash beside muted participants. The local
+participant is marked **You**. Active microphones light up when sound is detected.
+Slot colors are red for the host and blue, golden yellow, green and light purple
+for guest slots one through four. Silent participants are neutral. Activity is
+estimated locally and may include background noise. If analysis is unavailable,
+keep the neutral icons and mute indicators.
+
+The local microphone button sits at the left edge of the source bar. Use Phosphor
+microphone and microphone-slash icons for on and off. A host restriction disables
+the button and explains why on hover or keyboard focus.
+
+Signaling loss releases capture immediately. After a brief outage the same page
+reacquires a previously enabled microphone if still permitted. Permission failures
+leave it off with a retry action. Navigation, explicit leave, seat replacement and
+logout clear this preference.
 
 YouTube playback should use the supported embedded player. YouTube content that
 is unavailable or disallows embedding may fail with an appropriate explanation;
@@ -130,6 +169,12 @@ the release does not promise playback of every YouTube URL. Direct downloads
 of YouTube source files, scraping and rehosting remain outside this contract.
 [Session recording](#browser-local-session-recording) uses browser-authorized
 capture of the rendered player.
+
+On 2026-12-26 the project owner selected automatic synchronization on join
+and rejoin for YouTube and shared MP4/WebM videos. A ready player follows the
+current room position and play state. Joining a paused room leaves it paused.
+Show **Enable playback on this device** only when the browser blocks playback
+while the room is playing. Retrying affects only that device.
 
 The local enable-playback button has an adjacent info icon whose popover explains:
 "Some browsers may need explicit approval to allow syncing video playback".
@@ -145,7 +190,7 @@ enablement and retry available when needed.
 Shared video controls were selected by the project owner on 2026-11-20:
 
 - Provide video selection, play/pause, a seek bar, elapsed/duration display, and
-  volume/mute. Volume, mute, and captions are local to each participant.
+  volume/mute. Captions are local to each participant.
 - The current playback controller uses native video controls to play, pause
   and seek. Confidently inferred native actions update the room;
   ambiguous changes stay local and reconcile. Follower actions do not control
@@ -162,6 +207,18 @@ Shared video controls were selected by the project owner on 2026-11-20:
   blocks, and recovery are measured separately. Native-action inference and
   tighter synchronization must pass real-browser validation before production
   integration; the target must not be silently weakened.
+
+On 2026-12-27 the owner selected strict room volume synchronization for YouTube
+and shared MP4/WebM videos. The current controller and guests with Playback
+Control can change the level for everyone. Other participants' volume changes
+revert to the room level. Joins, reconnects and source changes follow the room
+level.
+
+On 2026-12-28 the owner selected muted playback by default for new YouTube
+selections. Video mute and unmute follow the same Playback Control rules as
+the slider. Unmuting uses the current slider level. Late joins and reconnects
+follow the current room mute setting. Solo YouTube playback also starts muted.
+Voice chat is independent.
 
 The approved implementation plan defaults recovery acceptance to alignment
 within five seconds once the transport and player are ready and local playback
@@ -180,7 +237,9 @@ and share sessions remain ephemeral. Implementation and verification are distinc
   (1,073,741,824 bytes)**. No server staging quota or concurrent-upload limit.
 - Keep original quality. Support MP4 H.264/yuv420p Baseline, Main or High with
   AAC-LC or no audio, and native WebM VP8/VP9 or AV1 Main 8-bit yuv420p with Opus
-  or no audio. Reject HEVC, AV1 MP4, 10-bit AV1 and unsupported tracks/containers.
+  or no audio. Accept all MP4 container brands, including OBS `iso4`, even when
+  the brand is unknown or missing. Reject HEVC, AV1 MP4, 10-bit AV1 and
+  unsupported tracks/containers.
   No transcoding or quality renditions. Recipient decoding depends on its browser
   and hardware; a local failure does not pause the room.
 - The current playback controller selects a file, including the authorized guest
@@ -196,7 +255,7 @@ and share sessions remain ephemeral. Implementation and verification are distinc
   guests watching a 2.56 Mbps source need roughly 10.2 Mbps upstream plus overhead
   and conferencing.
 - Video bytes travel from the supplier to admitted receivers over dedicated reliable,
-  ordered WebRTC data channels, independently of cameras/microphones. TURN can relay
+  ordered WebRTC data channels, independently of voice calls. TURN can relay
   traffic; the Fly application receives metadata/signaling and never media payloads.
   No guest redistribution, full-file hashing, media persistence or media library.
 - Pause the authoritative shared-file timeline at its current position when the
@@ -212,7 +271,7 @@ and share sessions remain ephemeral. Implementation and verification are distinc
   Chat/device/control actions reset idle; background packets, signaling, progress,
   polls and heartbeats do not. Cleanup releases only the share session and browser
   resources; it never deletes the device's original file, room, chat or call.
-- Native controls, local volume/mute, autoplay approval, speed correction and the
+- Native controls, shared volume and mute, autoplay approval, speed correction and the
   existing **0.5-second settled drift/spread** and **five-second ready-player recovery**
   targets remain. No live-broadcast fallback or screen capture is included.
 
@@ -242,8 +301,8 @@ scope. Implementation and release verification remain distinct.
   revision guards. An accepted replay survives uploader departure; individual
   preparation failures do not pause everyone.
 - Use the existing play/pause/seek controls. Stop at the end and offer Replay from
-  zero. Hide audio controls while preserving each participant's video volume and
-  mute preferences. Frame stepping and speed controls remain deferred.
+  zero. Hide audio controls while preserving room volume and mute.
+  Frame stepping and speed controls remain deferred.
 - Replay uploads are a separate exception to direct video delivery. No fixed
   replay file-size cap is selected. Default operational safeguards are one upload
   per room, two per application node, and 1 GiB free disk headroom after
@@ -288,18 +347,25 @@ for v1. These decisions supersede earlier deferrals and host-only drawing rules.
 - Only the connected, authenticated owner sees the lock-key button to the right
   of recording and the controls panel over chat. Playback handoff never grants
   moderation, recording, or drawing rights.
-- Playback Control and Drawing start off for guests. Microphone and Video start
-  on as permissions. Room switches apply to all current and future guests,
+- Playback Control, Source Control and Drawing start off for guests. Microphone permission starts
+  on. Room switches apply to all current and future guests,
   resetting individual exceptions for that capability. Exceptions follow the
   browser identity within the room until reset or room closure. Different
   browsers and devices remain separate identities.
-- Playback grants allow play, pause and seek. Source selection and automatic
-  handoff retain the existing controller rules. Drawing can pause the room.
-- Disabling a device stops capture and blocks its use. Restoring permission
-  leaves the device off until the guest chooses to enable it. Peers suppress
+- Playback grants allow play, pause, seek, mute, unmute and shared volume changes. Source Control lets guests select YouTube
+  videos, shared files and Slippi replays independently of playback grants.
+  The current controller can always select a source. Drawing can pause the room.
+- Disabling a microphone stops capture and blocks its use. Restoring permission
+  leaves the microphone off until the guest chooses to enable it. Peers suppress
   prohibited media, including voices in the host recording.
+- On 2026-12-27 the owner selected brief, top-center notifications for live
+  permission changes. Only guests whose access changes see a toast, including
+  for room-wide switches. Light green indicates a grant and light red a
+  revocation. Joining and reconnecting are silent.
 - Confirming Kick participant immediately releases that seat and revokes its
-  shared invitation for new admissions. Other participants stay connected and
+  shared invitation for new admissions. If a guest rejoins the same seat
+  with a replacement invitation, Kick revokes the link used for that latest
+  admission. Other participants stay connected and
   can recover their reserved seat in the same browser for 30 seconds. If no
   active link remains, the host's next Invite action creates one. A removed
   guest can return with a valid new invitation.
@@ -346,6 +412,12 @@ YouTube drawing remains disabled. Implementation and verification are distinct.
   explicit source replacement and explicit room leave save completed draft
   strokes first, then hide it. Saving failures retain the draft and pause
   playback, with Retry and Discard. Manual pauses do not reopen drawings.
+- If a drawing save or synchronization fails before or during Leave room,
+  offer **Retry and leave**, **Discard and leave** and **Stay in room**.
+  Retry finishes pending changes and saves before leaving. Discard withdraws
+  only the caller's unsaved changes before leaving. A further failure offers
+  the choices again. Stay or Escape cancels departure and keeps the draft.
+  The owner accepted this recovery flow on 2026-12-26.
 - Undo reverses only the caller’s recent unsaved actions. Eraser and Destroy
   may affect anyone’s completed marks. Discard withdraws only the caller’s
   unsaved changes. Save establishes a new checkpoint for everyone.
@@ -391,7 +463,7 @@ cannot record.
   Notify everyone, including late joiners, and keep the recording indicator
   visible throughout capture.
 - Record prerecorded YouTube videos, shared local files and Slippi replays,
-  visible drawings and participant voices. Exclude camera images, workspace
+  visible drawings and participant voices. Exclude workspace
   controls and chat. Continue in one file across supported switches and
   while a supplier is unavailable.
 - For YouTube, assume the host has permission. Use the browser picker and
@@ -413,7 +485,7 @@ cannot record.
   Never silently replace a recording. No server-side media library.
 - Qualify Linux Chrome and Firefox first, followed by Windows and macOS.
   The brief constrained Firefox transition dips and occasional Chrome hidden
-  tab gaps in the [Linux trials](../RECORDING_GAPS.md#linux-recording-reliability)
+  tab gaps in the [Linux trials](archive/recording/research-handoff.md#linux-recording-reliability)
   are acceptable for now. Retain the measurements and normal cadence targets.
 
 ## Explicitly deferred
