@@ -79,7 +79,7 @@ A disconnect stops capture. Return to the workspace with the same account,
 browser profile and site to recover the saved portion or retry the download.
 Recovery is best effort. The last few seconds can be missing, and clearing
 site data, private browsing or browser eviction can lose the entire copy.
-See [recording validation](RECORDING_GAPS.md#integrated-room-checks) for
+See [recording validation](docs/recording.md) for
 Linux testing and limitations.
 
 ## Tidewave MCP (development only)
@@ -124,7 +124,7 @@ the URL fragment rather than the HTTP request path.
 **Host Controls** opens over chat from the lock button beside recording. A
 room switch affects everyone joining now or later and resets individual
 exceptions for that permission. Guests can receive playback or drawing rights
-independently. Disabling a microphone or camera stops it. Restoring permission
+independently. Disabling a microphone stops it. Restoring permission
 lets the guest restart it. Kicking a guest revokes their shared link for new
 joins. Use **Invite people** for a fresh link.
 
@@ -138,25 +138,28 @@ names and ordering, and the full conversation returns on reload/rejoin. Sending
 is disabled while disconnected, and an unsent draft is kept.
 Messages appear in one continuous scrollable conversation, without paging or a
 display limit. New arrivals preserve your position when you are reading above.
-Review-video playback follows the current controller; volume and mute remain local.
 
-Rooms initialize conference receivers as soon as you join, without requesting
-camera or microphone permission. **Turn on microphone** and **Turn on camera**
-work independently; either can fail or remain unanswered while you receive the
-other participants' media. **Enable room audio** appears if playback needs a
-browser gesture. Turning a device off releases its capture; leaving or moving
-the seat to another tab closes the call's native resources.
+YouTube videos start muted. The controller and guests with **Playback Control**
+can mute, unmute and adjust video volume for everyone. Other participants'
+players return to the room settings. Video audio controls leave voice chat alone.
 
-Connected participants appear in separate square tiles above the review video,
-including a muted local preview marked **You**. Camera-off or unavailable video
-stays black with the participant's name. Tiles wrap on narrower windows, and
-remote audio continues independently of the camera display.
+Rooms receive voice calls without requesting microphone permission. Use the
+microphone button at the left of the video source bar to start or stop capture.
+A pending request can be cancelled. When the host has disabled your microphone,
+hover over the button or focus it to see why. **Enable room audio** appears if
+playback needs a browser gesture. Turning your microphone off releases capture.
+
+The strip above the review video shows everyone connected, with **You** beside
+your name and a slashed microphone beside muted participants. A circle lights
+up when the browser detects microphone sound. The host is red and guest slots
+use blue, gold, green and light purple. Detection runs locally and background
+noise can also trigger it. No audio levels are sent to the server.
 
 Conferencing supports direct connections and configurable STUN/TURN with temporary
 credentials. Failed peer connections get a bounded ICE restart and coordinated
 replacement, with **Retry call connection** if recovery is exhausted. Signaling
-loss releases capture immediately; the same page restores previously enabled
-devices after rejoining. Fresh loads start with devices off.
+loss releases capture immediately; the same page restores a previously enabled
+microphone after rejoining. Fresh loads start with capture off.
 
 See [conference networking](docs/conference-networking.md) for runtime relay
 configuration and local checks. Public relay deployment and cross-network/browser
@@ -180,15 +183,14 @@ disposable development database. `APP_URL` and `CHROME_DEBUG_URL` override the
 default `http://localhost:4000` and `http://127.0.0.1:9222`. The check exercises
 the creation modal, invitation admission, shared chat, full history, socket
 reconnection, draft recovery, live roster, tab replacement, explicit leave, and
-invalid-link feedback. It also checks receive-only conferencing, independent
-device failures and pending permissions, later device enablement, advancing RTP
-in both directions, frames displayed in participant tiles, five-person layout
-and mesh, audio playback, offer collisions, and capture cleanup using
-Chrome's synthetic camera/microphone flags below. Conference state and negotiation
-checks run in ExUnit; native handle/cleanup checks run with
-`node test/js/conference_native_test.mjs`.
-Use normal autoplay restrictions for the room check: omit the autoplay override
-from the legacy spike smoke-test command below.
+invalid-link feedback. It also checks receive-only conferencing, denied and
+pending microphone requests, bidirectional audio, speaking indicators, five-person
+layout, peer recovery, simultaneous offers and capture cleanup. Run the browser
+with a synthetic microphone. Conference state and negotiation checks run in ExUnit.
+Run native cleanup and audio analysis tests with
+`node --test test/js/conference_*.mjs`.
+Keep normal browser autoplay restrictions enabled for the room check.
+
 Room lifecycle and client delivery/history behavior are written in Elixir/Hologram
 and covered by `mix precommit`; JavaScript only adapts browser APIs and the Phoenix
 channel transport. Test compilation uses a separate copy of the app's `priv`
@@ -197,33 +199,8 @@ Hologram bundles used by a running development server.
 
 ## Hologram development and checks
 
-The [YouTube player spike](docs/youtube-player-spike.md) is available at
-`/dev/spikes/youtube`, with HTTPS setup and Chrome/Firefox verification commands
-in its write-up.
-
-The [synchronized YouTube playback spike](docs/youtube-sync-spike.md) is at
-`/dev/spikes/youtube-sync`. Its multi-browser harness measures drift, late joins,
-reconnection, network latency, and media-interruption recovery.
-
-The [local five-person mesh spike (3A)](docs/local-mesh-spike.md) is at
-`/dev/spikes/youtube-mesh`. It combines real WebRTC, shared YouTube and chat,
-with mixed-browser automation and native media-resource cleanup checks.
-
-The [manual five-device test (3B)](docs/manual-mesh-spike.md) is at
-`/dev/spikes/youtube-mesh-manual`, with room audio, a test checklist and downloadable
-device reports. Start LAN HTTPS and the certificate setup page with
-`node scripts/start_mesh_lan.mjs`; see its write-up for certificate trust and
-the temporary home-subnet firewall helper.
-The project owner accepted 3B and the local TURN connectivity checks as successful
-on 2026-10-24. The [ownership/handoff spike (5)](docs/ownership-spike.md) is now at
-`/dev/spikes/room-access`: signed-in owners, named invitation guests, shared
-browser seats, reconnect reservations and automatic playback handoff/reclaim.
-The owner also accepted spike 5 as complete on 2026-10-24 after manual testing.
-Public-network TURN/cost validation and the combined multi-hour soak remain open.
-The [local coturn VM setup](docs/turn-spike.md)
-adds reproducible KVM infrastructure, temporary credentials, forced relay modes,
-and UDP/TCP/TLS verification. Start it with `node scripts/turn_vm.mjs start` after
-the initial build; see the guide for app configuration and LAN firewall rules.
+For relay checks, see [local coturn VM setup](docs/turn-spike.md) and
+[room verification](docs/conference-networking.md#local-relay-verification).
 
 Hologram 0.12 requires Elixir 1.19+, OTP 28.1+, and Node.js 20+.
 The project's Nix environment supplies Elixir 1.20, OTP 28, and Node.js 24.
@@ -235,34 +212,22 @@ direnv exec . dbstart
 direnv exec . mix holo
 ```
 
-The development probes are `/dev/spikes/hologram-interop` and
-`/dev/spikes/hologram-webrtc`. Plain `mix phx.server` leaves Hologram disabled
+Plain `mix phx.server` leaves Hologram disabled
 in development unless `HOLOGRAM_START=1` is set.
 
 Run the server-side checks with `direnv exec . mix precommit`.
-For browser checks, keep `mix holo` running and launch a separate Chrome
-instance with a temporary profile and simulated camera/microphone:
+For the room check, keep `mix holo` running with a disposable development
+database and launch a separate Chrome instance with a synthetic microphone.
 
 ```sh
 google-chrome --headless=new \
   --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 \
   --user-data-dir="$(mktemp -d)" \
   --no-first-run --no-default-browser-check \
-  --use-fake-device-for-media-stream --use-fake-ui-for-media-stream \
-  --autoplay-policy=no-user-gesture-required about:blank
+  --use-fake-device-for-media-stream --use-fake-ui-for-media-stream about:blank
 ```
 
-In another terminal, run:
-
-```sh
-node scripts/hologram_smoke_test.mjs
-```
-
-The smoke test uses Node.js 24's built-in APIs and needs no npm dependencies.
-It checks canvas rendering/replay/clear, burst actions, JS object references,
-WebRTC datachannel loopbacks, Membrane audio/video echo with a drawing overlay,
-media cleanup, independent tabs, reload, and realtime reconnection. It creates
-and closes its own tabs. Override `APP_URL` or `CHROME_DEBUG_URL` if needed.
+In another terminal, run `node scripts/rooms_browser_test.mjs`.
 
 Ready to run in production? Please [check our deployment guides](https://hexdocs.pm/phoenix/deployment.html).
 

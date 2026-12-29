@@ -1,5 +1,5 @@
-// RECORDING_GAPS item 3 (A/V sync). The direct engine puts both tracks on one
-// clock: the recording AudioContext's sample clock.
+// The direct encoder synchronizes both tracks to the recording AudioContext's
+// sample clock.
 //  - Audio is tapped from the recording bus by an AudioWorklet on that same
 //    context and stamped by its sample position. This replaces Mediabunny's
 //    Firefox fallback (a second AudioContext with a ScriptProcessor whose first
@@ -8,7 +8,7 @@
 //    AudioContext.getOutputTimestamp(), which pairs an output sample position
 //    with the moment the device presents it. The mapping is smoothed and keeps
 //    tracking to compensate for audio-device/system drift. For local playback
-//    in the Chrome pilot, localPictureClock also accounts for the difference
+//    in Chrome, localPictureClock also accounts for the difference
 //    between the selected picture and the audio being rendered.
 // Recording zero is the sample presented at the recording's performance start.
 
