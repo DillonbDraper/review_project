@@ -30,7 +30,7 @@ defmodule ReviewProjectWeb.RoomController do
     destination =
       if is_binary(destination) and Regex.match?(~r"\A/rooms/[a-f0-9-]{36}\z", destination),
         do: destination,
-        else: "/"
+        else: Hologram.Router.Helpers.page_path(ReviewProjectWeb.Hologram.WatchPage)
 
     if conn.assigns.current_scope do
       redirect(conn, to: destination)

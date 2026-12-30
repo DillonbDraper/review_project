@@ -1,4 +1,5 @@
 // Local-only acceptance: real Hologram, native canvas and room channel.
+import {loginFixture} from "./lib/auth.mjs";
 import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
 import {gunzipSync} from 'node:zlib';
@@ -140,7 +141,7 @@ async function autosavePlay(tab,label){
  await browser.click(tab,reference);await until(async()=>await pixels(tab)>10,'reopen autosaved drawing');
 }
 try{
- const solo=await browser.open(app,'ReviewProjectWeb.Hologram.WatchPage',(await browser.send('Target.createBrowserContext')).browserContextId);
+ const solo=await browser.open(app + "/watch",'ReviewProjectWeb.Hologram.WatchPage',(await browser.send('Target.createBrowserContext')).browserContextId);
  assert.equal(await evaluate(solo,"document.getElementById('drawing-pencil').disabled"),true);
  assert.equal((await state(solo)).canvas,false);
  await choose(solo);await toolbar(solo);await eraseBlankThenDraw(solo);
@@ -176,15 +177,13 @@ try{
  await evaluate(solo,"(()=>{const p=document.getElementById('drawing-rgb-picker');p.color={r:25,g:127,b:200};p.dispatchEvent(new CustomEvent('color-changed',{detail:{value:p.color}}));})()");
  await until(()=>evaluate(solo,"document.getElementById('drawing-color-toggle').getAttribute('style').includes('#197fc8')"),'RGB color propagation');
  check('pinned RGB picker mounts in Hologram, updates swatch and retains its Shadow DOM');
- await browser.navigate(solo,app,'ReviewProjectWeb.Hologram.WatchPage');
+ await browser.navigate(solo,app + "/watch",'ReviewProjectWeb.Hologram.WatchPage');
  assert.equal((await state(solo)).canvas,false);
  assert.equal(await evaluate(solo,"document.getElementById('drawing-rgb-picker')===null"),true);
  check('navigation releases drawing and picker resources');
- const host=await browser.open(app,'ReviewProjectWeb.Hologram.WatchPage',(await browser.send('Target.createBrowserContext')).browserContextId);
+ const host=await browser.open(app + "/watch",'ReviewProjectWeb.Hologram.WatchPage',(await browser.send('Target.createBrowserContext')).browserContextId);
  const fixture=JSON.parse(await readFile(process.env.PLAYBACK_FIXTURE||'/tmp/review-drawing-fixture.json','utf8'));
- await browser.send('Page.navigate',{url:app+'/users/log-in/'+fixture.login_token},host.session);
- await until(()=>evaluate(host,"document.querySelector('#confirmation_form button,#login_form button')&&globalThis.liveSocket?.isConnected()"),'login form');
- await evaluate(host,"document.querySelector('#confirmation_form button,#login_form button').id='drawing-login'");await browser.click(host,'drawing-login');
+ await loginFixture(host, app, fixture);
  await until(()=>evaluate(host,"document.getElementById('account-email')&&document.getElementById('room-panel')?.dataset.ready==='true'"),'signed-in workspace');
  await browser.click(host,'open-create-room');await browser.setInput(host,'room-title','Drawing acceptance');await browser.setInput(host,'host-name','Drawing host');await browser.click(host,'create-room-submit');
  await until(()=>evaluate(host,"document.getElementById('invitation-dialog')?.open"),'invitation');

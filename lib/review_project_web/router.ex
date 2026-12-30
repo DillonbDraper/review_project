@@ -26,7 +26,7 @@ defmodule ReviewProjectWeb.Router do
   scope "/", ReviewProjectWeb do
     pipe_through :browser
 
-    # The video workspace at / is handled by Hologram.Router in the endpoint.
+    # Hologram.Router serves the landing page at / and the workspace at /watch.
     get "/room-session", RoomController, :session
     get "/room-sign-in", RoomController, :sign_in
 
@@ -73,14 +73,15 @@ defmodule ReviewProjectWeb.Router do
   scope "/", ReviewProjectWeb do
     pipe_through [:browser]
 
-    live_session :current_user,
-      on_mount: [{ReviewProjectWeb.UserAuth, :mount_current_scope}] do
-      live "/users/register", UserLive.Registration, :new
-      live "/users/log-in", UserLive.Login, :new
-      live "/users/log-in/:token", UserLive.Confirmation, :new
-    end
-
-    post "/users/log-in", UserSessionController, :create
+    # Hologram owns the page paths for all HTTP methods. Keep native form
+    # destinations separate so they reach Phoenix's CSRF and session plugs.
+    post "/users/session", UserSessionController, :create
+    post "/users/registrations", UserRegistrationController, :create
+    post "/users/confirm-email", UserRegistrationController, :confirm
+    post "/users/resend-confirmation", UserRegistrationController, :resend
+    post "/users/request-password-reset", UserRegistrationController, :request_reset
+    post "/users/save-new-password", UserRegistrationController, :reset
+    get "/users/log-in/:token", UserRegistrationController, :retired_link
     delete "/users/log-out", UserSessionController, :delete
 
     get "/users/auth/:provider", UserOAuthController, :request

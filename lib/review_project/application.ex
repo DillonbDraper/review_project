@@ -13,6 +13,7 @@ defmodule ReviewProject.Application do
       {DNSCluster, query: Application.get_env(:review_project, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: ReviewProject.PubSub},
       ReviewProject.Rooms.Supervisor,
+      {Task.Supervisor, name: ReviewProject.Accounts.MailTasks},
       # Start a worker by calling: ReviewProject.Worker.start_link(arg)
       # {ReviewProject.Worker, arg},
       # Start to serve requests, typically the last entry

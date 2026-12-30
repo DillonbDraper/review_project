@@ -190,7 +190,7 @@ async function startApp() {
     60000,
   );
   assert.equal(server.process.exitCode, null, "See " + server.log);
-  const response = await fetch(env.RECORDING_APP + "/", {signal: AbortSignal.timeout(15000)});
+  const response = await fetch(env.RECORDING_APP + "/watch", {signal: AbortSignal.timeout(15000)});
   await response.body?.cancel();
   assert.equal(response.status, 200, "Workspace failed to render. See " + server.log);
 }

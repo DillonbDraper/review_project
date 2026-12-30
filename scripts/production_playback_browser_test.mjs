@@ -1,4 +1,5 @@
 // Production Hologram pages, real room transport and real embedded media.
+import {loginFixture} from "./lib/auth.mjs";
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
@@ -158,7 +159,7 @@ try {
     "Target.createBrowserContext",
   ));
   contexts.push(context);
-  const host = await chrome.open(app, page, context);
+  const host = await chrome.open(app + "/watch", page, context);
   tabs.push(host);
   await until(
     () =>
@@ -191,24 +192,7 @@ try {
     const fixture = JSON.parse(
       await readFile("/tmp/review-playback-prod-fixture.json", "utf8"),
     );
-    await chrome.send(
-      "Page.navigate",
-      { url: app + "/users/log-in/" + fixture.login_token },
-      host.session,
-    );
-    await until(
-      () =>
-        chrome.evaluate(
-          host,
-          "document.querySelector('#confirmation_form button,#login_form button')&&globalThis.liveSocket?.isConnected()",
-        ),
-      "login confirmation",
-    );
-    await chrome.evaluate(
-      host,
-      "document.querySelector('#confirmation_form button,#login_form button').id='playback-test-login'",
-    );
-    await chrome.click(host, "playback-test-login");
+    await loginFixture(host, app, fixture);
     await until(
       () =>
         chrome.evaluate(

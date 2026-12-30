@@ -1,4 +1,5 @@
 // Local acceptance with the same isolated login fixture as host_controls_browser_test.
+import {loginFixture} from "./lib/auth.mjs";
 import assert from "node:assert/strict";
 import {mkdtemp, readFile, rm, writeFile} from "node:fs/promises";
 import {gunzipSync} from "node:zlib";
@@ -26,12 +27,9 @@ async function send(tab, body) {
 }
 
 try {
-  const host = await open(app, "WatchPage");
+  const host = await open(app + "/watch", "WatchPage");
   const fixture = JSON.parse(await readFile(process.env.PLAYBACK_FIXTURE || "/tmp/review-drawing-fixture.json", "utf8"));
-  await browser.send("Page.navigate", {url: app + "/users/log-in/" + fixture.login_token}, host.session);
-  await wait(host, "document.querySelector('#confirmation_form button,#login_form button') && globalThis.liveSocket?.isConnected()");
-  await evaluate(host, "document.querySelector('#confirmation_form button,#login_form button').id='test-login'");
-  await browser.click(host, "test-login");
+  await loginFixture(host, app, fixture);
   await wait(host, "document.querySelector('#account-email') && document.querySelector('#room-panel')?.dataset.ready === 'true'");
   await browser.click(host, "open-create-room");
   await browser.setInput(host, "room-title", "Chat timestamps");

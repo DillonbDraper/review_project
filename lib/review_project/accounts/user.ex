@@ -17,6 +17,7 @@ defmodule ReviewProject.Accounts.User do
     user
     |> email_changeset(attrs, opts)
     |> username_changeset(attrs)
+    |> password_changeset(attrs, Keyword.put(opts, :require_confirmation, true))
   end
 
   def username_changeset(user, attrs) do
@@ -91,7 +92,10 @@ defmodule ReviewProject.Accounts.User do
   def password_changeset(user, attrs, opts \\ []) do
     user
     |> cast(attrs, [:password])
-    |> validate_confirmation(:password, message: "does not match password")
+    |> validate_confirmation(:password,
+      required: Keyword.get(opts, :require_confirmation, false),
+      message: "does not match password"
+    )
     |> validate_password(opts)
   end
 

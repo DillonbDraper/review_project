@@ -30,7 +30,7 @@ async function gesture(tab,total,coalesced){
  await until(()=>evaluate(tab,"!document.getElementById('drawing-canvas')"),'discarded drawing');
 }
 try{
- const tab=await b.open(app,'ReviewProjectWeb.Hologram.WatchPage');
+ const tab=await b.open(app + "/watch",'ReviewProjectWeb.Hologram.WatchPage');
  await until(()=>evaluate(tab,"document.getElementById('room-panel')?.dataset.ready==='true'"),'workspace');
  await b.click(tab,'upload-replay');await until(()=>evaluate(tab,"document.getElementById('replay-dialog').open"),'chooser');
  await evaluate(tab,"(()=>{const original=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){if(this.type==='file'){this.id='perf-replay-file';document.body.append(this);HTMLInputElement.prototype.click=original;}else original.call(this);};})()");

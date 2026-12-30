@@ -3,7 +3,7 @@ defmodule ReviewProjectWeb.Hologram.FlashGroup do
   Shows Phoenix flash messages on Hologram pages.
 
   Phoenix controllers keep the flash in the session when they redirect, such as
-  after log in and log out, which land on the watch page. Hologram pages don't
+  after log in and log out. Hologram pages don't
   run Phoenix's flash plug, so this component shows the info and error messages
   once and clears them, rather than leaving them for the next Phoenix page.
   """

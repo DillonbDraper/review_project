@@ -4,53 +4,30 @@ defmodule ReviewProjectWeb.UserSessionController do
   alias ReviewProject.Accounts
   alias ReviewProjectWeb.UserAuth
 
-  def create(conn, %{"_action" => "confirmed"} = params) do
-    create(conn, params, "User confirmed successfully.")
-  end
-
-  def create(conn, params) do
-    create(conn, params, "Welcome back!")
-  end
-
-  # magic link login
-  defp create(conn, %{"user" => %{"token" => token} = user_params}, info) do
-    case Accounts.login_user_by_magic_link(token) do
-      {:ok, {user, tokens_to_disconnect}} ->
-        UserAuth.disconnect_sessions(tokens_to_disconnect)
-
-        conn
-        |> put_flash(:info, info)
-        |> UserAuth.log_in_user(user, user_params)
-
-      _ ->
-        conn
-        |> put_flash(:error, "The link is invalid or it has expired.")
-        |> redirect(to: ~p"/users/log-in")
-    end
-  end
-
-  # email + password login
-  defp create(conn, %{"user" => user_params}, info) do
-    %{"email" => email, "password" => password} = user_params
+  def create(conn, %{"user" => %{"email" => email, "password" => password} = attrs})
+      when is_binary(email) and is_binary(password) do
+    # The signed-in account is authoritative during reauthentication.
+    email = if scope = conn.assigns.current_scope, do: scope.user.email, else: email
 
     if user = Accounts.get_user_by_email_and_password(email, password) do
       conn
-      |> put_flash(:info, info)
-      |> UserAuth.log_in_user(user, user_params)
+      |> put_flash(:info, "Welcome back!")
+      |> UserAuth.log_in_user(user, attrs)
     else
-      # In order to prevent user enumeration attacks, don't disclose whether the email is registered.
       conn
       |> put_flash(:error, "Invalid email or password")
-      |> put_flash(:email, String.slice(email, 0, 160))
-      |> redirect(to: ~p"/users/log-in")
+      |> put_session(:auth_email, String.slice(email, 0, 160))
+      |> redirect(to: "/users/log-in")
     end
   end
 
-  def update_password(conn, %{"user" => user_params} = params) do
+  def create(conn, _params), do: send_resp(conn, 400, "Email and password required")
+
+  def update_password(conn, %{"user" => user_params}) do
     user = conn.assigns.current_scope.user
 
     if Accounts.sudo_mode?(user) do
-      save_password(conn, user, user_params, params)
+      save_password(conn, user, user_params)
     else
       redirect(conn, to: ~p"/users/reauthenticate")
     end
@@ -68,24 +45,21 @@ defmodule ReviewProjectWeb.UserSessionController do
         :info,
         "Confirm your identity to change account details. Unsaved edits must be entered again after logging in."
       )
-      |> redirect(to: ~p"/users/log-in")
+      |> redirect(to: "/users/log-in")
     end
   end
 
-  defp save_password(conn, user, user_params, params) do
+  defp save_password(conn, user, user_params) do
     settings = ReviewProjectWeb.Hologram.SettingsPage.path()
 
     case Accounts.update_user_password(user, user_params) do
-      {:ok, {_user, expired_tokens}} ->
-        # disconnect all existing LiveViews with old sessions
+      {:ok, {updated_user, expired_tokens}} ->
         UserAuth.disconnect_sessions(expired_tokens)
-
-        # Log in again as the account that was changed, never as a submitted email.
-        params = put_in(params, ["user", "email"], user.email)
 
         conn
         |> put_session(:user_return_to, settings)
-        |> create(params, "Password updated successfully!")
+        |> put_flash(:info, "Password updated successfully!")
+        |> UserAuth.log_in_user(%{updated_user | authenticated_at: nil})
 
       # The settings page checks the same rules before posting, so this is a fallback.
       {:error, changeset} ->

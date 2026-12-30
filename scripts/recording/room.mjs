@@ -148,7 +148,7 @@ try {
   await wait("recording-saved");
   await click("recording-later");
   await until(
-    () => read("location.pathname === '/' && document.getElementById('room-panel')?.dataset.ready==='true'"),
+    () => read("location.pathname === '/watch' && document.getElementById('room-panel')?.dataset.ready==='true'"),
     "room exit",
   );
   await wait("recording-pending");

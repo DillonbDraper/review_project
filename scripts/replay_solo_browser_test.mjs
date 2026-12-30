@@ -18,7 +18,7 @@ async function choose(tab,name){
 }
 try{
  const context=kind==='firefox'?undefined:(await browser.send('Target.createBrowserContext')).browserContextId;
- const tab=await browser.open(app,'ReviewProjectWeb.Hologram.WatchPage',context);
+ const tab=await browser.open(app + "/watch",'ReviewProjectWeb.Hologram.WatchPage',context);
  await until(()=>browser.evaluate(tab,"document.getElementById('room-panel')?.dataset.ready==='true'"),'workspace');
  for(const name of ['synthetic-rollback-characters','doubles','FodPlatforms',...(process.env.LONG_REPLAY==='1'?['/tmp/review-replay-long.slp','doubles','/tmp/review-replay-long.slp','doubles']:[])]){
   const old=(await sample(tab)).video_id,at=performance.now();await choose(tab,name);

@@ -14,6 +14,8 @@ defmodule ReviewProjectWeb.Hologram.UserAuth do
       the session's `user_token`, or nil if there's no user_token or no
       matching user.
 
+    * `:require_guest` - Redirects signed-in visitors to the workspace.
+
     * `:require_authenticated` - Like `:mount_current_scope`, but redirects
       pages to the log in page and refuses commands if there's no logged user.
 
@@ -31,6 +33,11 @@ defmodule ReviewProjectWeb.Hologram.UserAuth do
 
   @impl Hologram.Middleware
   def call(server, :mount_current_scope), do: mount_current_scope(server)
+
+  def call(server, :require_guest) do
+    server = mount_current_scope(server)
+    if get_stash(server, :current_scope), do: put_redirect(server, "/watch"), else: server
+  end
 
   def call(server, :require_authenticated) do
     server = mount_current_scope(server)

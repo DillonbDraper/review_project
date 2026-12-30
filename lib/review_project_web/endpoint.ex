@@ -50,7 +50,10 @@ defmodule ReviewProjectWeb.Endpoint do
 
   plug Plug.RequestId
   plug :hologram_websocket_before_telemetry
-  plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint]
+
+  plug Plug.Telemetry,
+    event_prefix: [:phoenix, :endpoint],
+    log: {__MODULE__, :request_log_level, []}
 
   plug :reject_retired_media
   plug :parse_request_body
@@ -61,6 +64,13 @@ defmodule ReviewProjectWeb.Endpoint do
   plug :fetch_remembered_user_token
   plug Hologram.Router
   plug ReviewProjectWeb.Router
+
+  # Phoenix parameter filtering does not cover credentials in the URL path.
+  @doc false
+  def request_log_level(%{path_info: ["users", action, _token | _]})
+      when action in ["confirm", "reset-password", "log-in"], do: false
+
+  def request_log_level(_conn), do: :info
 
   # Reject old uploads before Plug.Parsers can read or spool any body. The local
   # prefix is served exclusively by the tab's worker, never by this application.

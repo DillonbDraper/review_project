@@ -152,7 +152,7 @@ try {
     ({ browserContextId: context } = await browser.send(
       "Target.createBrowserContext",
     ));
-  tab = await browser.open(app, "ReviewProjectWeb.Hologram.WatchPage", context);
+  tab = await browser.open(app + "/watch", "ReviewProjectWeb.Hologram.WatchPage", context);
   await until(
     () =>
       browser.evaluate(

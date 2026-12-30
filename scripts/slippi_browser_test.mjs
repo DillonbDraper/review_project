@@ -1,4 +1,5 @@
 // Real room UI and native renderer, with public Project Slippi fixtures.
+import {loginFixture} from "./lib/auth.mjs";
 import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
 import {gunzipSync} from 'node:zlib';
@@ -30,12 +31,9 @@ async function choose(t,name){
 }
 try {
  const {browserContextId}=await chrome.send('Target.createBrowserContext');
- const host=await chrome.open(app,'ReviewProjectWeb.Hologram.WatchPage',browserContextId);
+ const host=await chrome.open(app + "/watch",'ReviewProjectWeb.Hologram.WatchPage',browserContextId);
  const fixture=JSON.parse(await readFile('/tmp/review-slippi-fixture.json','utf8'));
- await chrome.send('Page.navigate',{url:app+'/users/log-in/'+fixture.login_token},host.session);
- await until(()=>chrome.evaluate(host,"document.querySelector('#confirmation_form button,#login_form button')&&globalThis.liveSocket?.isConnected()"),'login');
- await chrome.evaluate(host,"document.querySelector('#confirmation_form button,#login_form button').id='spike-login'");
- await chrome.click(host,'spike-login');
+ await loginFixture(host, app, fixture);
  await until(()=>chrome.evaluate(host,"document.getElementById('account-email')&&document.getElementById('room-panel')?.dataset.ready==='true'"),'workspace');
  await chrome.click(host,'open-create-room');await chrome.setInput(host,'room-title','Slippi integration spike');await chrome.setInput(host,'host-name','Replay host');await chrome.click(host,'create-room-submit');
  await until(()=>chrome.evaluate(host,"document.getElementById('invitation-dialog')?.open"),'invitation');

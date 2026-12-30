@@ -109,10 +109,10 @@ defmodule ReviewProjectWeb.Hologram.AccountMenuTest do
   end
 
   test "keeps remembered users logged in", %{conn: conn} do
-    user = user_fixture() |> set_password()
+    user = user_fixture()
 
     conn =
-      post(conn, ~p"/users/log-in", %{
+      post(conn, ~p"/users/session", %{
         "user" => %{
           "email" => user.email,
           "password" => valid_user_password(),

@@ -5,6 +5,12 @@ defmodule ReviewProjectWeb.Hologram.WorkspaceLayout do
   alias ReviewProjectWeb.Hologram.{FlashGroup, UserAuth}
 
   prop :title, :string, default: "Video workspace · Review"
+
+  prop :description, :string,
+    default:
+      "A focused workspace for watching videos, collecting thoughts, and making room for ideas."
+
+  prop :referrer, :string, default: "strict-origin-when-cross-origin"
   prop :skip_href, :string, default: "#workspace"
   prop :skip_label, :string, default: "Skip to workspace"
 
@@ -40,8 +46,8 @@ defmodule ReviewProjectWeb.Hologram.WorkspaceLayout do
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="csrf-token" content={@csrf_token} />
-        <meta name="description" content="A focused workspace for watching videos, collecting thoughts, and making room for ideas." />
-        <meta name="referrer" content="strict-origin-when-cross-origin" />
+        <meta name="description" content={@description} />
+        <meta name="referrer" content={@referrer} />
         <title>{@title}</title>
         <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href={@favicon_fallback_path} />
         <link rel="icon" type="image/svg+xml" sizes="any" href={@favicon_path} />

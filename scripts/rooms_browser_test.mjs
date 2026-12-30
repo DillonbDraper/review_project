@@ -1,5 +1,6 @@
 // Run against a local development server and an isolated Chrome debugging port.
 // Registers a synthetic host using the local mailbox; never contacts real email.
+import {registerHost} from "./lib/auth.mjs";
 import assert from "node:assert/strict";
 import {conferenceInstrumentation} from "./conference_browser_instrumentation.mjs";
 import {writeFile} from "node:fs/promises";
@@ -123,6 +124,8 @@ let roomURL;
 try {
   const host = await tab();
   await host.navigate("/");
+  await wait(host, "document.querySelector('#open-workspace') && !document.querySelector('#room-panel')", "landing page");
+  await host.click("#open-workspace");
   await wait(host, "document.querySelector('#room-panel')?.dataset.ready === 'true'", "workspace runtime");
   await host.click("#open-create-room");
   await wait(host, "document.querySelector('#create-room-dialog')?.open", "create modal");
@@ -134,20 +137,9 @@ try {
   await host.click("#open-create-room");
   await wait(host, "document.querySelector('#create-room-dialog').open", "reopen modal");
   await host.click("#sign-in-to-create");
-  await wait(host, "document.querySelector('#login_form_magic')", "host login");
-  await host.navigate("/users/register");
-  await wait(host, "document.querySelector('#registration_form') && globalThis.liveSocket?.isConnected()", "registration");
+  await wait(host, "document.querySelector('#auth-password')", "host login");
   const email = `rooms-browser-${Date.now()}@example.test`;
-  await host.fill('#registration_form input[type="email"]', email);
-  await host.click("#registration_form button");
-  await wait(host, "location.pathname === '/users/log-in' && document.querySelector('#login_form_magic')", "registration email");
-  const mailbox = await fetch(`${app}/dev/mailbox/json`).then(response => response.json());
-  const mail = mailbox.data.find(item => item.text_body?.includes(email));
-  assert(mail, "local confirmation email");
-  const magicURL = mail.text_body.match(/https?:\/\/[^\s]+\/users\/log-in\/[^\s]+/)[0];
-  await host.navigate(new URL(magicURL).pathname);
-  await wait(host, "document.querySelector('#confirmation_form') && globalThis.liveSocket?.isConnected()", "confirmation page");
-  await host.click("#confirmation_form button");
+  await registerHost(host, app, email);
   await wait(host, "document.querySelector('#account-email') && document.querySelector('#room-panel')?.dataset.ready === 'true'", "authenticated workspace");
   await host.click("#open-create-room");
   await wait(host, "document.querySelector('#create-room-dialog')?.open", "authenticated create modal");
@@ -227,7 +219,7 @@ try {
     tracksEnded: __rtcTracks.length > 0 && __rtcTracks.every(track => track.readyState === 'ended')
   })), {once: true})`);
   await replacement.click("#leave-room");
-  await wait(replacement, "location.pathname === '/' && document.querySelector('#room-panel')?.dataset.ready === 'true' && !document.querySelector('#select-source').disabled", "explicit leave returns home");
+  await wait(replacement, "location.pathname === '/watch' && document.querySelector('#room-panel')?.dataset.ready === 'true' && !document.querySelector('#select-source').disabled", "explicit leave returns to the workspace");
   assert.deepEqual(await replacement.evaluate("JSON.parse(sessionStorage.getItem('leave-cleanup'))"), {peersClosed: true, tracksEnded: true});
   await wait(replacement, "!document.querySelector('.conference-tile') && !document.querySelector('#conference-audio audio')", "explicit leave clears viewer panels");
   await wait(host, connected(1), "guest seat released");
@@ -277,9 +269,10 @@ try {
 
   const logout = await tab(returningHost.context);
   await logout.navigate("/");
-  await wait(logout, "document.querySelector('#room-panel')?.dataset.ready === 'true'", "logout tab");
+  await wait(logout, "document.querySelector('#landing #open-workspace') && document.querySelector('#profile-menu-trigger')", "signed-in landing page");
   await logout.click("#profile-menu-trigger");
   await logout.click("#log-out");
+  await wait(logout, "location.pathname === '/' && document.querySelector('#landing') && document.querySelector('#log-in')", "logged-out landing page");
   await wait(returningHost, "document.querySelector('#room-status').textContent.includes('sign-in expired')", "logout disconnects idle room socket");
   await wait(invited, connected(1), "guests see host disconnect");
   console.log("PASS: logout in another tab ends idle authenticated membership");

@@ -2,7 +2,6 @@ defmodule ReviewProject.Accounts.UserNotifier do
   import Swoosh.Email
 
   alias ReviewProject.Mailer
-  alias ReviewProject.Accounts.User
 
   # Delivers the email using the application mailer.
   defp deliver(recipient, subject, body) do
@@ -18,47 +17,35 @@ defmodule ReviewProject.Accounts.UserNotifier do
     end
   end
 
-  @doc """
-  Deliver instructions to log in with a magic link.
-  """
-  def deliver_login_instructions(user, url) do
-    case user do
-      %User{confirmed_at: nil} -> deliver_confirmation_instructions(user, url)
-      _ -> deliver_magic_link_instructions(user, url)
-    end
-  end
-
-  defp deliver_magic_link_instructions(user, url) do
-    deliver(user.email, "Log in instructions", """
-
-    ==============================
-
+  def deliver_instructions(user, "confirm", url) do
+    deliver(user.email, "Confirm your Review account", """
     Hi #{user.email},
 
-    You can log into your account by visiting the URL below:
+    Enter your password at the link below to confirm your email and log in to Review.
+    This link expires in 24 hours.
 
     #{url}
 
-    If you didn't request this email, please ignore this.
-
-    ==============================
+    If you didn't create this account, ignore this email.
     """)
   end
 
-  defp deliver_confirmation_instructions(user, url) do
-    deliver(user.email, "Confirmation instructions", """
-
-    ==============================
-
+  def deliver_instructions(user, "reset", url) do
+    deliver(user.email, "Set or reset your Review password", """
     Hi #{user.email},
 
-    You can confirm your account by visiting the URL below:
+    Choose a password for your Review account using this link within 30 minutes.
 
     #{url}
 
-    If you didn't create an account with us, please ignore this.
+    If you didn't request this change, ignore this email. Your account hasn't changed.
+    """)
+  end
 
-    ==============================
+  def password_changed(user) do
+    deliver(user.email, "Your Review password was reset", """
+    Your password for #{user.email} was reset and your sessions were signed out.
+    If this wasn't you, reset your password immediately from the Review login page.
     """)
   end
 end

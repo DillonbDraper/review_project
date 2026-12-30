@@ -24,7 +24,7 @@ defmodule ReviewProjectWeb.Hologram.SettingsPageTest do
     test "sends logged out visitors to log in and returns afterwards", %{conn: conn} do
       conn = get(conn, @settings)
 
-      assert redirected_to(conn) == ~p"/users/log-in"
+      assert redirected_to(conn) == "/users/log-in"
       assert get_session(conn, :user_return_to) == @settings
 
       assert get_session(conn, "phoenix_flash") == %{
@@ -38,7 +38,8 @@ defmodule ReviewProjectWeb.Hologram.SettingsPageTest do
 
       assert document |> LazyHTML.query("title") |> LazyHTML.text() == "Account settings · Review"
       assert count(document, ~s|.skip-link[href="#settings"]|) == 1
-      assert count(document, ~s|#home-link[href="/"]|) == 1
+      assert count(document, ~s|#home-link[href="/watch"]|) == 1
+      assert count(document, ~s|#back-to-workspace[href="/watch"]|) == 1
       assert count(document, "#account-menu #profile-menu-trigger") == 1
       assert count(document, "#username-form #username-input") == 1
 

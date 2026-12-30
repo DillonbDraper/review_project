@@ -35,7 +35,7 @@ defmodule ReviewProjectWeb.RoomControllerTest do
           "/rooms/../users"
         ] do
       response = get(conn, "/room-sign-in", return_to: destination)
-      assert get_session(response, :user_return_to) == "/"
+      assert get_session(response, :user_return_to) == "/watch"
     end
   end
 

@@ -79,7 +79,7 @@ export class SpikeBrowser {
     this.appOrigins.add(new URL(url).origin);
     let tab;
     if (this.kind === "firefox") {
-      const {context} = await this.send("browsingContext.create", {type: "tab"});
+      const {context} = await this.send("browsingContext.create", {type: "tab", userContext: browserContextId});
       tab = {context};
       await this.send("browsingContext.setViewport", {context, viewport: {width: 1440, height: 1000}});
     } else {

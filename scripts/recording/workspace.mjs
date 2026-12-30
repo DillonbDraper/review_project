@@ -1,3 +1,4 @@
+import {loginFixture} from "../lib/auth.mjs";
 import {readFile, writeFile} from "node:fs/promises";
 import {join} from "node:path";
 import {gunzipSync} from "node:zlib";
@@ -87,7 +88,7 @@ function installRecordingFixture() {
   };
 }
 
-export async function page(browser, {url = app + "/"} = {}) {
+export async function page(browser, {url = app + "/watch"} = {}) {
   const preload = "(" + installRecordingFixture.toString() + ")()";
   if (browser.kind === "firefox") {
     // Keep the host in the default profile so reopening a tab exercises recovery.
@@ -106,7 +107,7 @@ export async function page(browser, {url = app + "/"} = {}) {
   }
   // Guests each get their own cookie jar and browser storage.
   const context =
-    url === app + "/"
+    url === app + "/watch"
       ? undefined
       : (await browser.send("Target.createBrowserContext", {disposeOnDetach: true})).browserContextId;
   const {targetId} = await browser.send("Target.createTarget", {
@@ -174,18 +175,7 @@ export async function createRoom(browser, {empty = false} = {}) {
   );
   if (!(await evaluate(host, "!!document.getElementById('account-email')"))) {
     const fixture = JSON.parse(await readFile(join(output, "login.json"), "utf8"));
-    await evaluate(host, "location.href=" + JSON.stringify(app + "/users/log-in/" + fixture.login_token));
-    // The transport may connect before the LiveView has joined and bound
-    // phx-submit. Wait for the login form's own view on slower hosts.
-    await until(
-      () =>
-        evaluate(
-          host,
-          "!!document.querySelector('#confirmation_form button,#login_form button')?.closest('.phx-connected')",
-        ),
-      "fixture login",
-    );
-    await evaluate(host, "document.querySelector('#confirmation_form button,#login_form button').click()");
+    await loginFixture(host, app, fixture);
   }
   await until(
     () =>

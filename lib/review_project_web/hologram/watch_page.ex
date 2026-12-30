@@ -12,7 +12,7 @@ defmodule ReviewProjectWeb.Hologram.WatchPage do
     WorkspaceLayout
   }
 
-  route "/"
+  route "/watch"
   layout WorkspaceLayout
 
   middleware UserAuth, :mount_current_scope

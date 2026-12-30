@@ -23,12 +23,12 @@ defmodule ReviewProject.AccountsTest do
     end
 
     test "does not return the user if the password is not valid" do
-      user = user_fixture() |> set_password()
+      user = user_fixture()
       refute Accounts.get_user_by_email_and_password(user.email, "invalid")
     end
 
     test "returns the user if the email and password are valid" do
-      %{id: id} = user = user_fixture() |> set_password()
+      %{id: id} = user = user_fixture()
 
       assert %User{id: ^id} =
                Accounts.get_user_by_email_and_password(user.email, valid_user_password())
@@ -77,11 +77,11 @@ defmodule ReviewProject.AccountsTest do
       assert "has already been taken" in errors_on(changeset).email
     end
 
-    test "registers users without password" do
+    test "registers unconfirmed users with a hashed password" do
       email = unique_user_email()
       {:ok, user} = Accounts.register_user(valid_user_attributes(email: email))
       assert user.email == email
-      assert is_nil(user.hashed_password)
+      assert User.valid_password?(user, valid_user_password())
       assert is_nil(user.confirmed_at)
       assert is_nil(user.password)
     end
@@ -233,57 +233,99 @@ defmodule ReviewProject.AccountsTest do
     end
   end
 
-  describe "get_user_by_magic_link_token/1" do
-    setup do
-      user = user_fixture()
-      {encoded_token, _hashed_token} = generate_user_magic_link_token(user)
-      %{user: user, token: encoded_token}
-    end
+  describe "email credentials" do
+    test "requires a password and matching confirmation" do
+      attrs = valid_user_attributes()
 
-    test "returns user by token", %{user: user, token: token} do
-      assert session_user = Accounts.get_user_by_magic_link_token(token)
-      assert session_user.id == user.id
-    end
-
-    test "does not return user for invalid token" do
-      refute Accounts.get_user_by_magic_link_token("oops")
-    end
-
-    test "does not return user for expired token", %{token: token} do
-      {1, nil} = Repo.update_all(UserToken, set: [inserted_at: ~N[2020-01-01 00:00:00]])
-      refute Accounts.get_user_by_magic_link_token(token)
-    end
-  end
-
-  describe "login_user_by_magic_link/1" do
-    test "confirms user and expires tokens" do
-      user = unconfirmed_user_fixture()
-      refute user.confirmed_at
-      {encoded_token, hashed_token} = generate_user_magic_link_token(user)
-
-      assert {:ok, {user, [%{token: ^hashed_token}]}} =
-               Accounts.login_user_by_magic_link(encoded_token)
-
-      assert user.confirmed_at
-    end
-
-    test "returns user and (deleted) token for confirmed user" do
-      user = user_fixture()
-      assert user.confirmed_at
-      {encoded_token, _hashed_token} = generate_user_magic_link_token(user)
-      assert {:ok, {^user, []}} = Accounts.login_user_by_magic_link(encoded_token)
-      # one time use only
-      assert {:error, :not_found} = Accounts.login_user_by_magic_link(encoded_token)
-    end
-
-    test "raises when unconfirmed user has password set" do
-      user = unconfirmed_user_fixture()
-      {1, nil} = Repo.update_all(User, set: [hashed_password: "hashed"])
-      {encoded_token, _hashed_token} = generate_user_magic_link_token(user)
-
-      assert_raise RuntimeError, ~r/magic link log in is not allowed/, fn ->
-        Accounts.login_user_by_magic_link(encoded_token)
+      for invalid <- [
+            Map.delete(attrs, :password),
+            Map.delete(attrs, :password_confirmation),
+            %{attrs | password_confirmation: "different"}
+          ] do
+        assert {:error, _} = Accounts.register_user(invalid)
       end
+    end
+
+    test "requires both proofs to activate an account, once" do
+      user = unconfirmed_user_fixture()
+      {token, _} = generate_email_token(user, "confirm")
+      refute Accounts.get_user_by_email_and_password(user.email, valid_user_password())
+      assert {:error, :invalid_password} = Accounts.confirm_user(token, "bad")
+      refute Accounts.get_user!(user.id).confirmed_at
+
+      assert {:error, :invalid_token} =
+               Accounts.reset_user_password(token, valid_user_attributes())
+
+      assert {:ok, {confirmed, [_]}} = Accounts.confirm_user(token, valid_user_password())
+      assert confirmed.confirmed_at
+      assert Accounts.get_user_by_email_and_password(user.email, valid_user_password())
+      assert {:error, :invalid_token} = Accounts.confirm_user(token, valid_user_password())
+    end
+
+    test "rejects expired, obsolete, malformed and wrong-address links" do
+      user = unconfirmed_user_fixture()
+
+      for {context, minutes} <- [{"confirm", 1441}, {"reset", 31}] do
+        {encoded, hash} = generate_email_token(user, context)
+        assert Accounts.email_token_user(encoded, context)
+        offset_user_token(hash, -minutes, :minute)
+        refute Accounts.email_token_user(encoded, context)
+        refute Accounts.email_token_user("bad", context)
+      end
+
+      {old, _} = generate_email_token(user, "login")
+      refute Accounts.email_token_user(old, "confirm")
+      refute Accounts.email_token_user(old, "reset")
+      {token, _} = generate_email_token(user, "reset")
+      Repo.update_all(User, set: [email: unique_user_email()])
+      refute Accounts.email_token_user(token, "reset")
+    end
+
+    test "reset works for legacy accounts, revokes all sessions and is single use" do
+      user = user_fixture()
+      Repo.update_all(User, set: [hashed_password: nil])
+      session = Accounts.generate_user_session_token(user)
+      {token, _} = generate_email_token(user, "reset")
+      {other, _} = generate_email_token(user, "reset")
+      assert {:error, :invalid_token} = Accounts.confirm_user(token, valid_user_password())
+
+      assert {:error, %Ecto.Changeset{}} =
+               Accounts.reset_user_password(token, %{password: valid_user_password()})
+
+      assert Accounts.get_user_by_session_token(session)
+
+      assert {:ok, {saved, expired}} =
+               Accounts.reset_user_password(token, valid_user_attributes())
+
+      assert length(expired) == 3
+      assert saved.id == user.id
+      refute Accounts.get_user_by_session_token(session)
+      refute Accounts.email_token_user(other, "reset")
+
+      assert {:error, :invalid_token} =
+               Accounts.reset_user_password(token, valid_user_attributes())
+
+      assert Accounts.get_user_by_email_and_password(user.email, valid_user_password())
+    end
+
+    test "limits mail separately by account and purpose" do
+      user = unconfirmed_user_fixture()
+
+      for _ <- 1..3,
+          do:
+            assert(
+              {:ok, _} =
+                Accounts.deliver_instructions(user.email, "confirm", &Function.identity/1)
+            )
+
+      assert {:error, :rate_limited} =
+               Accounts.deliver_instructions(
+                 String.upcase(user.email),
+                 "confirm",
+                 &Function.identity/1
+               )
+
+      assert {:ok, _} = Accounts.deliver_instructions(user.email, "reset", &Function.identity/1)
     end
   end
 
@@ -325,7 +367,8 @@ defmodule ReviewProject.AccountsTest do
 
     test "confirms an existing unconfirmed user and expires their tokens" do
       user = unconfirmed_user_fixture()
-      {_encoded_token, hashed_token} = generate_user_magic_link_token(user)
+      Repo.update_all(User, set: [hashed_password: nil])
+      {_encoded_token, hashed_token} = generate_email_token(user, "confirm")
       attrs = valid_identity_attributes(email: user.email)
 
       assert {:ok, {user, [%{token: ^hashed_token}]}} = Accounts.login_user_by_identity(attrs)
@@ -343,7 +386,6 @@ defmodule ReviewProject.AccountsTest do
 
     test "does not link an unconfirmed user with a password" do
       user = unconfirmed_user_fixture()
-      {1, nil} = Repo.update_all(User, set: [hashed_password: "hashed"])
       attrs = valid_identity_attributes(email: user.email)
 
       assert {:error, :email_taken} = Accounts.login_user_by_identity(attrs)
@@ -367,7 +409,7 @@ defmodule ReviewProject.AccountsTest do
     end
   end
 
-  describe "deliver_login_instructions/2" do
+  describe "deliver_instructions/3" do
     setup do
       %{user: unconfirmed_user_fixture()}
     end
@@ -375,14 +417,14 @@ defmodule ReviewProject.AccountsTest do
     test "sends token through notification", %{user: user} do
       token =
         extract_user_token(fn url ->
-          Accounts.deliver_login_instructions(user, url)
+          Accounts.deliver_instructions(user.email, "confirm", url)
         end)
 
       {:ok, token} = Base.url_decode64(token, padding: false)
       assert user_token = Repo.get_by(UserToken, token: :crypto.hash(:sha256, token))
       assert user_token.user_id == user.id
       assert user_token.sent_to == user.email
-      assert user_token.context == "login"
+      assert user_token.context == "confirm"
     end
   end
 

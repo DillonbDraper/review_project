@@ -134,7 +134,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
               <button id="leave-room" type="button" class="secondary-button" $click="leave" disabled={@busy}>{%if @busy}Leaving…{%else}Leave room{/if}</button>
             {%else}
               <button id="open-join-room" type="button" class="primary-button" $click="open_join" disabled={@busy}>Join room</button>
-              <a href="/" class="secondary-button">Back home</a>
+              <a href="/watch" class="secondary-button">Back to workspace</a>
             {/if}
           </div>
         </div>
@@ -876,7 +876,7 @@ defmodule ReviewProjectWeb.Hologram.RoomPanel do
 
   defp leave_completed(component) do
     component = ended(component, %{reason: "left"})
-    JS.call(:Browser, :navigate, ["/"])
+    JS.call(:Browser, :navigate, ["/watch"])
     component
   end
 

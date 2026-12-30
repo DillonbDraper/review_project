@@ -11,7 +11,7 @@ defmodule ReviewProjectWeb.UserOAuthController do
   def request(conn, _params), do: provider_unavailable(conn)
 
   def callback(%{assigns: %{ueberauth_auth: %Ueberauth.Auth{} = auth}} = conn, _params) do
-    case Accounts.login_user_by_identity(identity_attrs(auth)) do
+    case Accounts.login_user_by_identity(conn.assigns.current_scope, identity_attrs(auth)) do
       {:ok, {user, tokens_to_disconnect}} ->
         UserAuth.disconnect_sessions(tokens_to_disconnect)
 
@@ -19,19 +19,24 @@ defmodule ReviewProjectWeb.UserOAuthController do
         |> put_flash(:info, "Welcome!")
         |> UserAuth.log_in_user(user, %{"remember_me" => "true"})
 
+      {:error, :wrong_account} ->
+        conn
+        |> put_flash(:error, "Choose the Google account for your current Review session.")
+        |> redirect(to: "/users/log-in")
+
       {:error, :email_taken} ->
         conn
         |> put_flash(
           :error,
           "An account already uses #{auth.info.email}. Log in with your email to continue."
         )
-        |> put_flash(:email, auth.info.email)
-        |> redirect(to: ~p"/users/log-in")
+        |> put_session(:auth_email, auth.info.email)
+        |> redirect(to: "/users/log-in")
 
       {:error, :email_not_verified} ->
         conn
         |> put_flash(:error, "Your Google account's email address has not been verified.")
-        |> redirect(to: ~p"/users/log-in")
+        |> redirect(to: "/users/log-in")
 
       {:error, _reason} ->
         log_in_failed(conn)
@@ -76,12 +81,12 @@ defmodule ReviewProjectWeb.UserOAuthController do
   defp log_in_failed(conn) do
     conn
     |> put_flash(:error, "Could not log in with Google. Please try again.")
-    |> redirect(to: ~p"/users/log-in")
+    |> redirect(to: "/users/log-in")
   end
 
   defp provider_unavailable(conn) do
     conn
     |> put_flash(:error, "That log in method is not available.")
-    |> redirect(to: ~p"/users/log-in")
+    |> redirect(to: "/users/log-in")
   end
 end

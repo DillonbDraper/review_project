@@ -9,7 +9,7 @@ const report={date:new Date().toISOString(),browser:b.version,checks:[],result:'
 const check=label=>{report.checks.push(label);console.log('PASS',label);};
 const evalAt=(tab,expression)=>b.evaluate(tab,expression);
 try{
- const tab=await b.open(app,'ReviewProjectWeb.Hologram.WatchPage');
+ const tab=await b.open(app + "/watch",'ReviewProjectWeb.Hologram.WatchPage');
  await until(()=>evalAt(tab,"document.getElementById('room-panel')?.dataset.ready==='true'"),'workspace');
  await b.click(tab,'upload-replay');
  await until(()=>evalAt(tab,"document.getElementById('replay-dialog').open"),'replay dialog');

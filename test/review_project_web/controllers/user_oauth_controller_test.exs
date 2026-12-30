@@ -2,7 +2,6 @@ defmodule ReviewProjectWeb.UserOAuthControllerTest do
   # Not async, as some tests change the application environment.
   use ReviewProjectWeb.ConnCase, async: false
 
-  import Phoenix.LiveViewTest
   import ReviewProject.AccountsFixtures
 
   alias ReviewProject.Accounts
@@ -25,7 +24,7 @@ defmodule ReviewProjectWeb.UserOAuthControllerTest do
     test "rejects unknown providers", %{conn: conn} do
       conn = get(conn, ~p"/users/auth/github")
 
-      assert redirected_to(conn) == ~p"/users/log-in"
+      assert redirected_to(conn) == "/users/log-in"
       assert Phoenix.Flash.get(conn.assigns.flash, :error) =~ "not available"
     end
   end
@@ -34,7 +33,7 @@ defmodule ReviewProjectWeb.UserOAuthControllerTest do
     test "rejects callbacks without the request's state", %{conn: conn} do
       conn = get(conn, ~p"/users/auth/google/callback?code=code&state=forged")
 
-      assert redirected_to(conn) == ~p"/users/log-in"
+      assert redirected_to(conn) == "/users/log-in"
       assert Phoenix.Flash.get(conn.assigns.flash, :error) =~ "Could not log in with Google"
       refute get_session(conn, :user_token)
     end
@@ -43,11 +42,21 @@ defmodule ReviewProjectWeb.UserOAuthControllerTest do
       auth = google_auth()
       conn = callback(conn, auth)
 
-      assert redirected_to(conn) == "/"
+      assert redirected_to(conn) == "/watch"
       assert Phoenix.Flash.get(conn.assigns.flash, :info) == "Welcome!"
       assert {user, _} = Accounts.get_user_by_session_token(get_session(conn, :user_token))
       assert user.email == auth.info.email
       assert conn.resp_cookies["_review_project_web_user_remember_me"]
+    end
+
+    test "reauthentication cannot switch users or create another account", %{conn: conn} do
+      user = user_fixture()
+      auth = google_auth()
+      conn = conn |> log_in_user(user) |> callback(auth)
+      assert redirected_to(conn) == "/users/log-in"
+      refute Accounts.get_user_by_email(auth.info.email)
+      assert {original, _} = Accounts.get_user_by_session_token(get_session(conn, :user_token))
+      assert original.id == user.id
     end
 
     test "logs in an existing user with a Gmail address", %{conn: conn} do
@@ -75,9 +84,9 @@ defmodule ReviewProjectWeb.UserOAuthControllerTest do
       user = user_fixture()
       conn = callback(conn, google_auth(email: user.email))
 
-      assert redirected_to(conn) == ~p"/users/log-in"
+      assert redirected_to(conn) == "/users/log-in"
       assert Phoenix.Flash.get(conn.assigns.flash, :error) =~ "already uses #{user.email}"
-      assert Phoenix.Flash.get(conn.assigns.flash, :email) == user.email
+      assert get_session(conn, :auth_email) == user.email
       refute get_session(conn, :user_token)
     end
 
@@ -85,7 +94,7 @@ defmodule ReviewProjectWeb.UserOAuthControllerTest do
       auth = google_auth(raw_info: %{"email_verified" => false})
       conn = callback(conn, auth)
 
-      assert redirected_to(conn) == ~p"/users/log-in"
+      assert redirected_to(conn) == "/users/log-in"
       assert Phoenix.Flash.get(conn.assigns.flash, :error) =~ "not been verified"
       refute Accounts.get_user_by_email(auth.info.email)
     end
@@ -101,16 +110,15 @@ defmodule ReviewProjectWeb.UserOAuthControllerTest do
     test "does not redirect to Google", %{conn: conn} do
       conn = get(conn, ~p"/users/auth/google")
 
-      assert redirected_to(conn) == ~p"/users/log-in"
+      assert redirected_to(conn) == "/users/log-in"
       assert Phoenix.Flash.get(conn.assigns.flash, :error) =~ "not available"
     end
 
     test "hides the Google log in link", %{conn: conn} do
-      {:ok, lv, _html} = live(conn, ~p"/users/log-in")
-      refute has_element?(lv, "#google-log-in")
-
-      {:ok, lv, _html} = live(conn, ~p"/users/register")
-      refute has_element?(lv, "#google-log-in")
+      for path <- ["/users/log-in", "/users/register"] do
+        document = conn |> get(path) |> html_response(200) |> LazyHTML.from_document()
+        assert Enum.empty?(LazyHTML.query(document, "#google-log-in"))
+      end
     end
   end
 

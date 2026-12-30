@@ -104,8 +104,8 @@ export async function verifyRoomChat({host, guest, wait, call, roomURL}) {
   assert.equal(sequences[0], 1);
   console.log("PASS: continuous ordered conversation keeps all messages and preserves reading position");
 
-  await guest.navigate("/");
-  await wait(guest, "location.pathname === '/' && document.querySelector('#room-panel')?.dataset.ready === 'true'", "leave room page for home");
+  await guest.navigate("/watch");
+  await wait(guest, "location.pathname === '/watch' && document.querySelector('#room-panel')?.dataset.ready === 'true'", "leave room page for workspace");
   await guest.evaluate("history.back()");
   await wait(guest, connected, "history navigation restores live membership");
   await wait(guest, contains("New message while reading the conversation"), "restored page has current chat");

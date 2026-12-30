@@ -17,7 +17,7 @@ async function clickNode(tab,expression){
 }
 const cursor=tab=>evaluate(tab,"(()=>{const c=document.getElementById('drawing-canvas');const value=getComputedStyle(c).cursor;const encoded=value.match(/data:image\\/svg\\+xml,([^\"]+)/)?.[1];const svg=encoded?new DOMParser().parseFromString(decodeURIComponent(encoded),'image/svg+xml'):null;return {value,height:c.getBoundingClientRect().height,radius:Number(svg?.querySelector('circle')?.getAttribute('r')),cx:Number(svg?.querySelector('circle')?.getAttribute('cx'))}})()");
 try{
- const tab=await b.open(app,'ReviewProjectWeb.Hologram.WatchPage');
+ const tab=await b.open(app + "/watch",'ReviewProjectWeb.Hologram.WatchPage');
  await until(()=>evaluate(tab,"document.getElementById('room-panel')?.dataset.ready==='true'"),'workspace');
  await b.click(tab,'upload-replay');
  await until(()=>evaluate(tab,"document.getElementById('replay-dialog').open"),'replay dialog');
@@ -57,7 +57,7 @@ try{
  await clickNode(tab,"document.getElementById('video-stage')");
  await until(()=>evaluate(tab,"!document.getElementById('drawing-rgb-host').matches(':popover-open')"),'outside stage click closes palette');
  check('clicking elsewhere on the stage also closes the palette');
- await b.navigate(tab,app,'ReviewProjectWeb.Hologram.WatchPage');
+ await b.navigate(tab,app + "/watch",'ReviewProjectWeb.Hologram.WatchPage');
  assert.equal(await evaluate(tab,"document.getElementById('drawing-rgb-picker')===null"),true);
  check('navigation releases picker resources without browser errors');
  report.errors=b.errors;assert.deepEqual(report.errors,[]);report.result='pass';

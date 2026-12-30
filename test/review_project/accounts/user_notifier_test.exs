@@ -11,12 +11,11 @@ defmodule ReviewProject.Accounts.UserNotifierTest do
     user = %User{email: "recipient@example.org"}
     url = "https://example.org/account/token"
 
-    for {deliver, recipient, subject} <- [
-          {&UserNotifier.deliver_login_instructions/2, user, "Confirmation instructions"},
-          {&UserNotifier.deliver_login_instructions/2, %{user | confirmed_at: DateTime.utc_now()},
-           "Log in instructions"}
+    for {context, subject} <- [
+          {"confirm", "Confirm your Review account"},
+          {"reset", "Set or reset your Review password"}
         ] do
-      assert {:ok, email} = deliver.(recipient, url)
+      assert {:ok, email} = UserNotifier.deliver_instructions(user, context, url)
       assert email.from == sender
       assert email.to == [{"", user.email}]
       assert email.subject == subject

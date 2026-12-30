@@ -3,8 +3,55 @@ defmodule ReviewProjectWeb.PageControllerTest do
 
   alias Hologram.Assets.PathRegistry
 
-  test "GET / serves the Hologram video workspace", %{conn: conn} do
+  test "GET / introduces Review without mounting the room", %{conn: conn} do
     document = conn |> get("/") |> html_response(200) |> LazyHTML.from_document()
+
+    for selector <- [
+          ~s|.skip-link[href="#landing"]|,
+          "#landing h1",
+          ~s|#open-workspace[href="/watch"]|,
+          ~s|#open-workspace-bottom[href="/watch"]|,
+          "#landing-sources",
+          "#landing-drawing",
+          "#landing-room",
+          "#log-in",
+          "#sign-up"
+        ] do
+      assert document |> LazyHTML.query(selector) |> Enum.count() == 1
+    end
+
+    assert document
+           |> LazyHTML.query("#workspace, #room-panel, #video-panel, #chat-panel")
+           |> Enum.empty?()
+
+    images =
+      LazyHTML.query(document, ~s|#landing img[loading="lazy"][width][height][alt]:not([alt=""])|)
+
+    assert Enum.count(images) == 5
+
+    assert document |> LazyHTML.query("#landing-sources img") |> LazyHTML.attribute("src") == [
+             "/images/landing/player.webp"
+           ]
+
+    for path <- LazyHTML.attribute(images, "src") do
+      assert String.starts_with?(path, "/images/landing/")
+      assert get(build_conn(), path).status == 200
+    end
+  end
+
+  test "signed-in visitors see the tour and account menu", %{conn: conn} do
+    user = ReviewProject.AccountsFixtures.user_fixture()
+
+    document =
+      conn |> log_in_user(user) |> get("/") |> html_response(200) |> LazyHTML.from_document()
+
+    assert document |> LazyHTML.query("#landing #open-workspace") |> Enum.count() == 1
+    assert document |> LazyHTML.query("#profile-menu-trigger") |> Enum.count() == 1
+    assert document |> LazyHTML.query("#log-in, #sign-up, #room-panel") |> Enum.empty?()
+  end
+
+  test "GET /watch serves the Hologram video workspace", %{conn: conn} do
+    document = conn |> get("/watch") |> html_response(200) |> LazyHTML.from_document()
 
     for selector <- ["#workspace", "#switch-video-form", "#chat-form"] do
       assert document |> LazyHTML.query(selector) |> Enum.count() == 1
@@ -41,7 +88,7 @@ defmodule ReviewProjectWeb.PageControllerTest do
   end
 
   test "both workspace bundles register the playback event handler used by VideoPanel" do
-    for path <- ["/", "/rooms/#{Ecto.UUID.generate()}"] do
+    for path <- ["/watch", "/rooms/#{Ecto.UUID.generate()}"] do
       [src] =
         build_conn()
         |> get(path)
@@ -64,20 +111,22 @@ defmodule ReviewProjectWeb.PageControllerTest do
   test "test assets are isolated and every referenced Hologram bundle is served", %{conn: conn} do
     assert {:error, :einval} = File.read_link(Application.app_dir(:review_project, "priv"))
 
-    scripts =
-      conn
-      |> get("/")
-      |> html_response(200)
-      |> LazyHTML.from_document()
-      |> LazyHTML.query("script[src^='/hologram/']")
-      |> LazyHTML.attribute("src")
+    for page <- ["/", "/watch"] do
+      scripts =
+        conn
+        |> get(page)
+        |> html_response(200)
+        |> LazyHTML.from_document()
+        |> LazyHTML.query("script[src^='/hologram/']")
+        |> LazyHTML.attribute("src")
 
-    assert length(scripts) >= 3
+      assert length(scripts) >= 3
 
-    for path <- scripts do
-      asset = get(build_conn(), path)
-      assert asset.status == 200, "missing Hologram bundle: #{path}"
-      assert get_resp_header(asset, "content-type") == ["text/javascript"]
+      for path <- scripts do
+        asset = get(build_conn(), path)
+        assert asset.status == 200, "missing Hologram bundle: #{path}"
+        assert get_resp_header(asset, "content-type") == ["text/javascript"]
+      end
     end
   end
 end

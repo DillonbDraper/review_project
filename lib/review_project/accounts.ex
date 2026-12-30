@@ -41,7 +41,7 @@ defmodule ReviewProject.Accounts do
   def get_user_by_email_and_password(email, password)
       when is_binary(email) and is_binary(password) do
     user = Repo.get_by(User, email: email)
-    if User.valid_password?(user, password), do: user
+    if User.valid_password?(user, password) and not is_nil(user.confirmed_at), do: user
   end
 
   @doc """
@@ -160,61 +160,85 @@ defmodule ReviewProject.Accounts do
     Repo.one(query, log: false)
   end
 
-  @doc """
-  Gets the user with the given magic link token.
-  """
-  def get_user_by_magic_link_token(token) do
-    with {:ok, query} <- UserToken.verify_magic_link_token_query(token),
-         {user, _token} <- Repo.one(query) do
-      user
-    else
-      _ -> nil
+  ## Email verification and password recovery
+
+  def email_token_user(token, context) do
+    case UserToken.verify_email_token_query(token, context) do
+      {:ok, query} -> Repo.one(query, log: false)
+      :error -> nil
     end
   end
 
-  @doc """
-  Logs the user in by magic link.
+  def confirm_user(token, password) do
+    with %User{confirmed_at: nil} = user <- email_token_user(token, "confirm"),
+         true <- is_binary(password) and User.valid_password?(user, password) do
+      consume_email_token(user, token, "confirm", User.confirm_changeset(user))
+    else
+      false -> {:error, :invalid_password}
+      _ -> {:error, :invalid_token}
+    end
+  end
 
-  There are three cases to consider:
-
-  1. The user has already confirmed their email. They are logged in
-     and the magic link is expired.
-
-  2. The user has not confirmed their email and no password is set.
-     In this case, the user gets confirmed, logged in, and all tokens -
-     including session ones - are expired. In theory, no other tokens
-     exist but we delete all of them for best security practices.
-
-  3. The user has not confirmed their email but a password is set.
-     This cannot happen in the default implementation but may be the
-     source of security pitfalls. See the "Mixing magic link and password registration" section of
-     `mix help phx.gen.auth`.
-  """
-  def login_user_by_magic_link(token) do
-    {:ok, query} = UserToken.verify_magic_link_token_query(token)
-
-    case Repo.one(query) do
-      # Prevent session fixation attacks by disallowing magic links for unconfirmed users with password
-      {%User{confirmed_at: nil, hashed_password: hash}, _token} when not is_nil(hash) ->
-        raise """
-        magic link log in is not allowed for unconfirmed users with a password set!
-
-        This cannot happen with the default implementation, which indicates that you
-        might have adapted the code to a different use case. Please make sure to read the
-        "Mixing magic link and password registration" section of `mix help phx.gen.auth`.
-        """
-
-      {%User{confirmed_at: nil} = user, _token} ->
-        user
-        |> User.confirm_changeset()
-        |> update_user_and_delete_all_tokens()
-
-      {user, token} ->
-        Repo.delete!(token)
-        {:ok, {user, []}}
-
+  def reset_user_password(token, attrs) do
+    case email_token_user(token, "reset") do
       nil ->
-        {:error, :not_found}
+        {:error, :invalid_token}
+
+      user ->
+        changeset = User.password_changeset(user, attrs, require_confirmation: true)
+        changeset = if user.confirmed_at, do: changeset, else: User.confirm_changeset(changeset)
+        consume_email_token(user, token, "reset", changeset)
+    end
+  end
+
+  # Hash outside the transaction. Serialize consumers on the account, then
+  # recheck the token after any competing password change has committed.
+  defp consume_email_token(user, token, context, changeset) do
+    Repo.transact(fn ->
+      Repo.one(from u in User, where: u.id == ^user.id, lock: "FOR UPDATE")
+
+      if email_token_user(token, context) do
+        update_user_and_delete_all_tokens(changeset)
+      else
+        {:error, :invalid_token}
+      end
+    end)
+  end
+
+  @doc "Issue at most three messages per account and purpose in a rolling hour."
+  def deliver_instructions(email, context, url_fun) when context in ["confirm", "reset"] do
+    result =
+      Repo.transact(fn ->
+        user = Repo.one(from u in User, where: u.email == ^email, lock: "FOR UPDATE")
+
+        cond do
+          is_nil(user) ->
+            {:error, :unavailable}
+
+          context == "confirm" and (user.confirmed_at != nil or is_nil(user.hashed_password)) ->
+            {:error, :unavailable}
+
+          true ->
+            issue_email_token(user, context)
+        end
+      end)
+
+    with {:ok, {user, token}} <- result do
+      UserNotifier.deliver_instructions(user, context, url_fun.(token))
+    end
+  end
+
+  defp issue_email_token(user, context) do
+    recent =
+      from t in UserToken,
+        where: t.user_id == ^user.id and t.context == ^context and t.inserted_at > ago(1, "hour")
+
+    if Repo.aggregate(recent, :count) < 3 do
+      {encoded, token} = UserToken.build_email_token(user, context)
+      Repo.insert!(token, log: false)
+      {:ok, {user, encoded}}
+    else
+      {:error, :rate_limited}
     end
   end
 
@@ -239,13 +263,13 @@ defmodule ReviewProject.Accounts do
      linked to the identity.
 
   3. A user has the email address and the provider is authoritative for it. The
-     identity is linked and the user is logged in. As with magic links, an
-     unconfirmed user gets confirmed and all of their tokens are expired.
+     identity is linked and the user is logged in. An unconfirmed account
+     can only be linked if it has no password.
 
   4. Otherwise, the identity is not linked, as merely verified addresses may
      have changed hands since. The user must log in with their email instead.
   """
-  def login_user_by_identity(%{provider: provider, uid: uid} = attrs)
+  def login_user_by_identity(scope \\ nil, %{provider: provider, uid: uid} = attrs)
       when is_binary(provider) and is_binary(uid) do
     Repo.transact(fn ->
       identity_user =
@@ -256,10 +280,17 @@ defmodule ReviewProject.Accounts do
             select: u
         )
 
-      if identity_user do
-        {:ok, {identity_user, []}}
-      else
-        link_or_register_user_by_identity(attrs)
+      result =
+        if identity_user,
+          do: {:ok, {identity_user, []}},
+          else: link_or_register_user_by_identity(attrs)
+
+      case result do
+        {:ok, {user, _}} when not is_nil(scope) and user.id != scope.user.id ->
+          {:error, :wrong_account}
+
+        _ ->
+          result
       end
     end)
   end
@@ -287,8 +318,7 @@ defmodule ReviewProject.Accounts do
 
   defp link_or_register_user_by_identity(_attrs), do: {:error, :email_not_verified}
 
-  # Unconfirmed users with a password cannot exist by default, see
-  # login_user_by_magic_link/1, so they are never linked.
+  # Never activate a password chosen by someone else through Google sign-in.
   defp link_user_identity(%User{confirmed_at: nil, hashed_password: nil} = user, attrs) do
     with {:ok, {user, expired_tokens}} <-
            user
@@ -311,16 +341,6 @@ defmodule ReviewProject.Accounts do
     user
     |> UserIdentity.link_changeset(provider, uid)
     |> Repo.insert()
-  end
-
-  @doc """
-  Delivers the magic link login instructions to the given user.
-  """
-  def deliver_login_instructions(%User{} = user, magic_link_url_fun)
-      when is_function(magic_link_url_fun, 1) do
-    {encoded_token, user_token} = UserToken.build_email_token(user, "login")
-    Repo.insert!(user_token)
-    UserNotifier.deliver_login_instructions(user, magic_link_url_fun.(encoded_token))
   end
 
   @doc """

@@ -34,16 +34,16 @@ defmodule ReviewProjectWeb.Hologram.FlashGroupTest do
   end
 
   test "the watch page shows the log in message instead of a later Phoenix page", %{conn: conn} do
-    user = user_fixture() |> set_password()
+    user = user_fixture()
 
     conn =
-      post(conn, ~p"/users/log-in", %{
+      post(conn, ~p"/users/session", %{
         "user" => %{"email" => user.email, "password" => valid_user_password()}
       })
 
-    assert redirected_to(conn) == "/"
+    assert redirected_to(conn) == "/watch"
 
-    conn = get(conn, "/")
+    conn = get(conn, "/watch")
     document = conn |> html_response(200) |> LazyHTML.from_document()
     assert document |> LazyHTML.query("#flash-info") |> LazyHTML.text() =~ "Welcome back!"
 

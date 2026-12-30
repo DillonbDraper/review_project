@@ -1,9 +1,15 @@
 # Production account email (Resend)
 
 Production uses the native `Swoosh.Adapters.Resend` adapter and existing Req API
-client; no additional Resend SDK is needed. Confirmation, magic-link login, and
-email-change messages share the fixed application-config sender
-`{"ReviewProject", "noreply@whatgrabsme.org"}` in `config/config.exs`.
+client. Confirmation, password recovery and password change notifications use
+`{"Review Project", "noreply@whatgrabsme.org"}` in `config/config.exs`.
+
+Confirmation links expire after 24 hours and require the registration password.
+Recovery links expire after 30 minutes. Submitting a new password verifies
+the address, invalidates all sessions and outstanding links, and returns the
+user to login. Both flows limit issuance to three messages per address and
+purpose per rolling hour. Login by email link has been retired. Previously
+issued login links lead to password setup without authenticating the user.
 
 ## Required runtime variable
 

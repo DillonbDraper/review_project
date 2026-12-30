@@ -49,7 +49,7 @@ defmodule ReviewProjectWeb.Hologram.SettingsPage do
     <main id="settings" class="workspace-shell settings-shell">
       <div class="settings-column">
         <div class="settings-intro">
-          <a id="back-to-workspace" href="/" class="settings-back"><span aria-hidden="true">←</span> Back to workspace</a>
+          <a id="back-to-workspace" href="/watch" class="settings-back"><span aria-hidden="true">←</span> Back to workspace</a>
           <p class="eyebrow">YOUR ACCOUNT</p>
           <h1 class="settings-title">Account settings</h1>
           <p id="settings-email" class="settings-lede">Signed in as <strong>{@email}</strong></p>

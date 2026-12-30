@@ -1,6 +1,7 @@
 // Local-only full room harness. Generate PLAYBACK_FIXTURE with scripts/playback_fixture.exs.
 // CHROME_DEBUG_URL=http://127.0.0.1:9322 APP_URL=http://localhost:4100
 // MEDIA_FILE=sample-30s-720p.mp4 PARTICIPANTS=5 node scripts/direct_file_browser_test.mjs
+import {loginFixture} from "./lib/auth.mjs";
 import assert from 'node:assert/strict';
 import {skipFunctionProfiles} from './conference_browser_instrumentation.mjs';
 import {readFile, writeFile, stat} from 'node:fs/promises';
@@ -36,12 +37,10 @@ const open=async url=>{
 };
 try{
  report.browser=browser.version;
- const host=await open(app);
+ const host=await open(app + "/watch");
  await browser.send('Page.addScriptToEvaluateOnNewDocument', {source: synthetic}, host.session);
  const fixture=JSON.parse(await readFile(process.env.PLAYBACK_FIXTURE || '/tmp/review-direct-file-fixture.json','utf8'));
- await browser.send('Page.navigate',{url:app+'/users/log-in/'+fixture.login_token},host.session);
- await until(()=>browser.evaluate(host,"!!document.querySelector('#confirmation_form button,#login_form button') && liveSocket.isConnected()"),'login');
- await browser.evaluate(host,"document.querySelector('#confirmation_form button,#login_form button').id='file-test-login'");await browser.click(host,'file-test-login');
+ await loginFixture(host, app, fixture);
  await until(()=>browser.evaluate(host,"document.getElementById('room-panel')?.dataset.ready==='true'"),'workspace');
  const file=resolve(process.env.MEDIA_FILE || 'sample-30s-720p.mp4'), info=await stat(file);
  await pickSourceFile(host,file);
@@ -225,7 +224,7 @@ try{
   await browser.evaluate(host,"(()=>{const v=document.querySelector('#video-player-host video');v.focus();v.currentTime=1})()");
   await until(async()=> (await Promise.all(tabs.map(sample))).every(s=>s.state===1&&s.position<5),'reset before late join');
   const leaving=tabs.at(-1);await leaving.browser.click(leaving,'leave-room');
-  await until(()=>leaving.browser.evaluate(leaving,"location.pathname==='/'"),'leave releases a seat');
+  await until(()=>leaving.browser.evaluate(leaving,"location.pathname === '/watch'"),'leave releases a seat');
   const context=(await browser.send('Target.createBrowserContext')).browserContextId;contexts.push(context);
   const late=await browser.open(invite,'ReviewProjectWeb.Hologram.RoomPage',context);
   await late.browser.evaluate(late,synthetic);

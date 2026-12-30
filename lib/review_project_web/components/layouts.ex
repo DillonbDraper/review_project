@@ -57,10 +57,10 @@ defmodule ReviewProjectWeb.Layouts do
             </li>
           <% else %>
             <li>
-              <.link href={~p"/users/register"} class={header_link_class()}>Register</.link>
+              <.link href="/users/register" class={header_link_class()}>Register</.link>
             </li>
             <li>
-              <.link href={~p"/users/log-in"} class={header_link_class()}>Log in</.link>
+              <.link href="/users/log-in" class={header_link_class()}>Log in</.link>
             </li>
           <% end %>
           <li class="hidden sm:block">

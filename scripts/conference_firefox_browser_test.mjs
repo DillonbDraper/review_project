@@ -1,5 +1,6 @@
 // Focused real-workspace Firefox media/TURN test. Use an isolated profile which
 // trusts the local relay CA and has fake media devices/permission configured.
+import {registerHost} from "./lib/auth.mjs";
 import assert from "node:assert/strict";
 import {conferenceInstrumentation, conferenceTrace} from "./conference_browser_instrumentation.mjs";
 import {verifyCredentialRenewal, receiving} from "./room_conference_browser_scenarios.mjs";
@@ -82,19 +83,8 @@ try {
   await call("session.subscribe", {events: ["log.entryAdded"]});
   await call("script.addPreloadScript", {functionDeclaration: `() => {${conferenceInstrumentation(mode, process.env.CONFERENCE_RELAY_URL)}}`});
   const host = await tab();
-  await host.navigate("/users/register");
-  await wait(host, "document.querySelector('#registration_form') && document.querySelector('[data-phx-main]')?.classList.contains('phx-connected')", "register host");
   const email = `conference-firefox-${Date.now()}@example.test`;
-  await host.fill('#registration_form input[type=email]', email);
-  await wait(host, "!document.querySelector('.phx-change-loading') && !document.querySelector('#registration_form button').disabled", "registration validation settled");
-  await host.click('#registration_form button');
-  await wait(host, "location.pathname === '/users/log-in'", "registration complete");
-  const mailbox = await fetch(`${app}/dev/mailbox/json`).then(r => r.json());
-  const mail = mailbox.data.find(item => item.text_body?.includes(email));
-  assert(mail);
-  await host.navigate(new URL(mail.text_body.match(/https?:\/\/[^\s]+\/users\/log-in\/[^\s]+/)[0]).pathname);
-  await wait(host, "document.querySelector('#confirmation_form') && document.querySelector('[data-phx-main]')?.classList.contains('phx-connected')", "confirm host");
-  await host.click('#confirmation_form button');
+  await registerHost(host, app, email);
   await wait(host, "document.querySelector('#account-email') && document.querySelector('#room-panel')?.dataset.ready === 'true'", "host workspace");
   await host.click('#open-create-room');
   await wait(host, "document.querySelector('#create-room-dialog')?.open", "create room");

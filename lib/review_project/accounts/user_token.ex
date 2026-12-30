@@ -6,9 +6,7 @@ defmodule ReviewProject.Accounts.UserToken do
   @hash_algorithm :sha256
   @rand_size 32
 
-  # It is very important to keep the magic link token expiry short,
-  # since someone with access to the email may take over the account.
-  @magic_link_validity_in_minutes 15
+  @email_validity_minutes %{"confirm" => 24 * 60, "reset" => 30}
   @session_validity_in_days 14
 
   schema "users_tokens" do
@@ -94,33 +92,22 @@ defmodule ReviewProject.Accounts.UserToken do
      }}
   end
 
-  @doc """
-  Checks if the token is valid and returns its underlying lookup query.
+  @doc "Only accept an unexpired token for this purpose and current address."
+  def verify_email_token_query(token, context) when is_binary(token) and byte_size(token) == 43 do
+    with {:ok, decoded} <- Base.url_decode64(token, padding: false),
+         {:ok, minutes} <- Map.fetch(@email_validity_minutes, context) do
+      hash = :crypto.hash(@hash_algorithm, decoded)
 
-  If found, the query returns a tuple of the form `{user, token}`.
-
-  The given token is valid if it matches its hashed counterpart in the
-  database. This function also checks whether the token has expired. The context
-  of a magic link token is always "login".
-  """
-  def verify_magic_link_token_query(token) do
-    case Base.url_decode64(token, padding: false) do
-      {:ok, decoded_token} ->
-        hashed_token = :crypto.hash(@hash_algorithm, decoded_token)
-
-        query =
-          from token in by_token_and_context_query(hashed_token, "login"),
-            join: user in assoc(token, :user),
-            where: token.inserted_at > ago(^@magic_link_validity_in_minutes, "minute"),
-            where: token.sent_to == user.email,
-            select: {user, token}
-
-        {:ok, query}
-
-      :error ->
-        :error
+      {:ok,
+       from(t in by_token_and_context_query(hash, context),
+         join: u in assoc(t, :user),
+         where: t.inserted_at > ago(^minutes, "minute") and t.sent_to == u.email,
+         select: u
+       )}
     end
   end
+
+  def verify_email_token_query(_, _), do: :error
 
   defp by_token_and_context_query(token, context) do
     from UserToken, where: [token: ^token, context: ^context]

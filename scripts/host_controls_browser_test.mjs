@@ -1,4 +1,5 @@
 // Local-only acceptance: real Hologram, native canvas and room channel.
+import {loginFixture} from "./lib/auth.mjs";
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
@@ -73,7 +74,7 @@ async function pointer(tab, y, type) {
 }
 try {
   const host = await browser.open(
-    app,
+    app + "/watch",
     "ReviewProjectWeb.Hologram.WatchPage",
     (await browser.send("Target.createBrowserContext")).browserContextId,
   );
@@ -83,24 +84,7 @@ try {
       "utf8",
     ),
   );
-  await browser.send(
-    "Page.navigate",
-    { url: app + "/users/log-in/" + fixture.login_token },
-    host.session,
-  );
-  await until(
-    () =>
-      evaluate(
-        host,
-        "document.querySelector('#confirmation_form button,#login_form button')&&globalThis.liveSocket?.isConnected()",
-      ),
-    "login form",
-  );
-  await evaluate(
-    host,
-    "document.querySelector('#confirmation_form button,#login_form button').id='drawing-login'",
-  );
-  await browser.click(host, "drawing-login");
+  await loginFixture(host, app, fixture);
   await until(
     () =>
       evaluate(

@@ -10,22 +10,26 @@ path = System.get_env("PLAYBACK_FIXTURE", "/tmp/review-playback-prod-fixture.jso
 existing = if File.exists?(path), do: path |> File.read!() |> Jason.decode!(), else: %{}
 user = existing["user_id"] && Repo.get(Accounts.User, existing["user_id"])
 
+password = Base.url_encode64(:crypto.strong_rand_bytes(24), padding: false)
+attrs = %{password: password, password_confirmation: password}
+
 user =
   if user do
     unless String.starts_with?(user.email, "playback-") and
              String.ends_with?(user.email, "@example.test"),
            do: raise("Refusing to reuse an unrelated account")
 
-    user
+    {:ok, {updated, _}} = Accounts.update_user_password(user, attrs)
+    updated
   else
     {:ok, user} =
-      Accounts.register_user(%{email: "playback-#{Ecto.UUID.generate()}@example.test"})
+      Accounts.register_user(Map.put(attrs, :email, "playback-#{Ecto.UUID.generate()}@example.test"))
 
     user
   end
 
-{encoded, token} = Accounts.UserToken.build_email_token(user, "login")
-Repo.insert!(token)
-File.write!(path, Jason.encode!(%{email: user.email, login_token: encoded, user_id: user.id}))
+user = if user.confirmed_at, do: user, else: Repo.update!(Accounts.User.confirm_changeset(user))
+File.touch!(path)
 File.chmod!(path, 0o600)
-IO.puts("Playback login fixture written to #{path}; no email was sent.")
+File.write!(path, Jason.encode!(%{email: user.email, password: password, user_id: user.id}))
+IO.puts("Playback login fixture written to #{path}. No email was sent.")

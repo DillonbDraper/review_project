@@ -58,7 +58,9 @@ done
 [[ "$ready" == true ]] || { echo 'Release health check failed'; docker logs "$app"; exit 1; }
 html=$(mktemp)
 trap 'rm -f "$html"; cleanup' EXIT
-curl -fsS -H 'X-Forwarded-Proto: https' "$base/" > "$html"
+for page in / /watch; do
+  curl -fsS -H 'X-Forwarded-Proto: https' "$base$page" >> "$html"
+done
 node scripts/staging_assets.mjs "$html" | while IFS= read -r path; do
   curl -fsS -H 'X-Forwarded-Proto: https' "$base$path" >/dev/null
 done

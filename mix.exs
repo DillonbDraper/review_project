@@ -154,7 +154,8 @@ defmodule ReviewProject.MixProject do
           File.cp_r!("priv", target)
 
         {:error, :einval} ->
-          :ok
+          # Refresh screenshots and icons in an existing isolated test build.
+          File.cp_r!("priv/static/images", Path.join(target, "static/images"))
       end
     end
   end

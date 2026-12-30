@@ -3,7 +3,7 @@
 See the [public STUN/TURN deployment plan](public-turn-deployment-plan.md) for the
 proposed home-hosted NixOS setup, DNS/certificates, forwarding, and public checks.
 
-Room admission works without microphone, camera, or relay availability. With no
+Room admission works without a microphone or relay. With no
 configuration, WebRTC tries direct connections. To provide STUN and authenticated
 TURN, set `CONFERENCE_ICE_CONFIG` to the absolute path of a server-side JSON file:
 
@@ -37,7 +37,7 @@ the working configuration, show a retry action, and retry after five seconds.
 An initial credential failure permits direct connections while retries continue.
 
 Each pair also creates an unused negotiated data channel, from Elixir, so an
-all-inactive audio/video answer can still establish an ICE transport in Firefox.
+inactive audio answer can still establish an ICE transport in Firefox.
 It carries no application data and closes with the peer.
 
 A disconnected peer gets three seconds to recover naturally. Failed paths (or
@@ -47,11 +47,11 @@ gets fifteen seconds to connect; recovery then stops and offers **Retry call
 connection**. Only the affected pair is replaced. The server advances a pair
 version at both endpoints and rejects obsolete signals and duplicate resets.
 
-Signaling loss immediately closes peers and releases devices. The same page
-remembers which devices were enabled and reacquires them after admission is
-restored. Pending permission requests are not remembered. Device errors remain
-independent and retryable. Navigation, reload, explicit leave, seat replacement,
-logout, and page removal clear these preferences. Peer replacement alone keeps
+Signaling loss immediately closes peers and releases the microphone. The same page
+reacquires a previously enabled microphone after admission is
+restored. Pending permission requests are not remembered. Microphone errors are
+retryable. Navigation, reload, explicit leave, seat replacement,
+logout, and page removal clear this preference. Peer replacement alone keeps
 local capture, other peers, the review iframe, and chat intact.
 
 ## Staging metadata and secret injection (deployment prerequisite)
@@ -126,16 +126,18 @@ APP_URL=http://localhost:4000 CHROME_DEBUG_URL=http://127.0.0.1:9234 \
 `CONFERENCE_RELAY=udp|tcp|tls` forces relay selection in the test's constructor
 and configuration wrapper; the product always uses the normal `all` policy.
 With a 60-second local credential lifetime, this exercises five renewals across
-more than two lifetimes with advancing RTP, displayed video, and a newly selected relay allocation after
-each renewal. It also checks
-failed pair replacement, same-page signaling recovery, and denied device resume.
+more than two lifetimes with advancing audio RTP and a newly selected relay
+allocation after each renewal. It also checks failed pair replacement,
+same-page signaling recovery and denied microphone access on rejoin.
 `CONFERENCE_FOCUSED=1` skips the later five-person/chat/lifecycle regression flow
 when repeating transport checks. TURN TLS requires the browser to trust the
 relay certificate; an HTTPS page certificate bypass does not establish that
 trust.
 
+For direct Firefox testing set `CONFERENCE_RELAY=""` and use a separate
+profile with a simulated microphone and a BiDi debugging endpoint.
 For a focused Firefox TLS workspace check, launch a separate Firefox profile
-with fake capture devices, trust the local CA in that profile's NSS database,
+with a simulated microphone, trust the local CA in that profile's NSS database,
 and expose its BiDi debugging endpoint. A loopback relay additionally requires
 `media.peerconnection.ice.loopback=true` in that isolated test profile because
 [Firefox blocks loopback STUN/TURN by default](https://bugzilla.mozilla.org/show_bug.cgi?id=1973521).
@@ -172,7 +174,21 @@ Keep background-tab behavior in ordinary browser regression coverage. This closu
 does not replace the remaining public-network, Edge/Safari, real-device, and
 multi-hour verification gates.
 
-## Local evidence (2026-10-30)
+## Microphone-only checks (2026-12-27)
+
+On Linux with simulated microphones and direct local connections, Chrome 159
+passed five-person voice, speaker highlighting, stable seat colors, host
+restrictions and peer recovery. Five-person MP4 and Slippi replay checks met
+the 0.5-second settled sync target with microphones active. The browser harness
+filters Hologram's development-only per-function logs to avoid flooding the
+debugging connection during these checks.
+
+Firefox 162 passed two-way voice after joining as a listener. Chrome and
+Firefox hosts each recorded all five voices with four Chrome guests. These
+checks leave physical devices, public networks, relay retesting, Edge and
+Safari unverified.
+
+## Historical audio and camera evidence (2026-10-30)
 
 - `mix precommit`: 314 ExUnit tests passed; native bridge: 9 Node tests passed.
 - Chrome 155: full real-workspace flow over forced UDP relay, including five

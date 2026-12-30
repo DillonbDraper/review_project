@@ -8,10 +8,10 @@ export function replayAssetPaths(manifest=replayManifest){
  return ['/assets/slippi/manifest.json','/assets/slippi/NOTICES.txt','/assets/slippi/provenance.json',...urls];
 }
 export function assetPaths(html) {
-  const paths = [...new Set([...html.matchAll(/(?:src|href)=["'](\/[^"']+\.(?:js|css)(?:\?[^"']*)?)["']/g)].map(match => match[1]))];
+  const paths = [...new Set([...html.matchAll(/(?:src|href)=["'](\/[^"']+\.(?:js|css|webp)(?:\?[^"']*)?)["']/g)].map(match => match[1]))];
   if (!paths.some(path => /\.css(?:\?|$)/.test(path)) ||
       !paths.some(path => /hologram.*\.js(?:\?|$)/.test(path))) {
-    throw new Error("Home must reference CSS and Hologram JavaScript assets");
+    throw new Error("Pages must reference CSS and Hologram JavaScript assets");
   }
   if (paths.some(path => path.startsWith("//") || path.includes("..") || /[\s\\]/.test(path))) {
     throw new Error("Unsafe asset URL");
